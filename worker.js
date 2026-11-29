@@ -97,6 +97,13 @@ export default {
 
     const asset = await env.ASSETS.fetch(request);
     const headers = new Headers(asset.headers);
+    // Always serve the homepage as UTF-8 and prevent browsers/CDNs from
+    // keeping an old copy after a new static-site deployment.
+    if (url.pathname === "/" || url.pathname.endsWith(".html")) {
+      headers.set("Content-Type", "text/html; charset=utf-8");
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("Pragma", "no-cache");
+    }
     headers.set("Cross-Origin-Opener-Policy", "same-origin");
     headers.set("Cross-Origin-Embedder-Policy", "credentialless");
     headers.set("Origin-Agent-Cluster", "?1");
