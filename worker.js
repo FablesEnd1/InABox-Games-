@@ -69,6 +69,24 @@ function injectAppsScriptBridge(html) {
             });
           })
           .then(function (result) {
+            // Add the hosted Unity title to the normal catalog response so it
+            // appears in the library without needing a separate Apps Script row.
+            if (property === "getGames" && Array.isArray(result)) {
+              var howToFishUrl = "https://inabox-games.fables-end.workers.dev/games/how-to-fish.html";
+              var alreadyListed = result.some(function (game) {
+                return game && (game.playUrl === howToFishUrl || game.url === howToFishUrl ||
+                  String(game.title || "").toLowerCase() === "how to fish");
+              });
+              if (!alreadyListed) {
+                result.push({
+                  title: "How to Fish",
+                  url: howToFishUrl,
+                  playUrl: howToFishUrl,
+                  hasEmbed: false,
+                  embedCode: ""
+                });
+              }
+            }
             if (onSuccess) onSuccess(result);
           })
           .catch(function (error) {
