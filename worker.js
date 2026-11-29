@@ -104,9 +104,7 @@ export default {
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
       headers.set("Pragma", "no-cache");
     }
-    headers.set("Cross-Origin-Opener-Policy", "same-origin");
-    headers.set("Cross-Origin-Embedder-Policy", "credentialless");
-    headers.set("Origin-Agent-Cluster", "?1");
+    // Keep the browser default cross-origin policy so third-party game iframes can load.
     return new Response(asset.body, {
       status:asset.status,
       statusText:asset.statusText,
