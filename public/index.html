@@ -1137,6 +1137,46 @@
   </div>
 
   <script>
+    // Cloudflare-hosted compatibility layer for the Apps Script frontend API.
+    // Each google.script.run access gets independent success/failure handlers.
+    (function installInABoxAppsScriptBridge() {
+      if (window.google && window.google.script && window.google.script.run) return;
+      const runApi = () => {
+        let onSuccess = null;
+        let onFailure = null;
+        let runner;
+        runner = new Proxy({}, {
+          get(_target, property) {
+            if (property === "withSuccessHandler") return callback => { onSuccess = callback; return runner; };
+            if (property === "withFailureHandler") return callback => { onFailure = callback; return runner; };
+            if (property === "withUserObject") return () => runner;
+            if (typeof property !== "string" || property.startsWith("_")) return undefined;
+            return (...args) => {
+              fetch("/__inabox_api", {
+                method: "POST",
+                headers: { "Content-Type": "application/json; charset=utf-8", "Accept": "application/json" },
+                body: JSON.stringify({ method: property, args })
+              })
+              .then(async response => {
+                const payload = await response.json();
+                if (!response.ok || !payload || payload.ok !== true) {
+                  throw new Error(payload && payload.error ? payload.error : "Apps Script request failed (HTTP " + response.status + ").");
+                }
+                return payload.result;
+              })
+              .then(result => { if (typeof onSuccess === "function") onSuccess(result); })
+              .catch(error => { if (typeof onFailure === "function") onFailure(error); else console.error("InABox API error:", error); });
+            };
+          }
+        });
+        return runner;
+      };
+      window.google = window.google || {};
+      window.google.script = window.google.script || {};
+      Object.defineProperty(window.google.script, "run", { configurable: true, get: runApi });
+    })();
+  </script>
+<script>
     const manualThumbnails = {
       "20 Minutes Till Dawn":
         "https://i.gadgets360cdn.com/products/large/ss3f37d8549730771edb65138436191cd111d002991920x1080-1422x800-1687761061616.jpg",
