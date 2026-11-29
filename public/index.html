@@ -1342,16 +1342,24 @@
 
     function handleGameEscape(event) {
       if (event.key !== "Escape" || !gamePlayerModal.classList.contains("open")) return;
+      const inFullscreen = gamePlayerShell.classList.contains("is-fullscreen") ||
+        gamePlayerShell.classList.contains("is-fullscreen-fallback") ||
+        document.fullscreenElement === gamePlayerShell ||
+        document.webkitFullscreenElement === gamePlayerShell;
+      if (!inFullscreen) {
+        closeGame();
+        return;
+      }
       if (!fullscreenEscapeArmed) {
         fullscreenEscapeArmed = true;
-        fullscreenEscapeHint.textContent = "Press Esc again to exit the game";
+        fullscreenEscapeHint.textContent = "Press Esc again to exit fullscreen";
         fullscreenEscapeHint.classList.add("visible");
         clearTimeout(fullscreenEscapeTimer);
         fullscreenEscapeTimer = setTimeout(() => {
           fullscreenEscapeArmed = false;
           fullscreenEscapeHint.classList.remove("visible");
         }, 2200);
-        // Let the first Escape reach the game so its own pause/menu can open.
+        // First Escape is deliberately allowed through to the game (pause/menu).
         return;
       }
       event.preventDefault();
@@ -1360,7 +1368,12 @@
       fullscreenEscapeArmed = false;
       clearTimeout(fullscreenEscapeTimer);
       fullscreenEscapeHint.classList.remove("visible");
-      closeGame();
+      if (document.fullscreenElement === gamePlayerShell && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      gamePlayerShell.classList.remove("is-fullscreen", "is-fullscreen-fallback");
+      fullscreenButton.textContent = "Fullscreen";
+      syncGameFullscreenUi();
     }
 
     function attachGameFrameEscape(frame) {
@@ -1427,31 +1440,16 @@
       gamePlayerShell.classList.toggle("is-fullscreen", active || gamePlayerShell.classList.contains("is-fullscreen-fallback"));
       fullscreenButton.textContent = active || gamePlayerShell.classList.contains("is-fullscreen-fallback") ? "Exit Fullscreen" : "Fullscreen";
     }
-    fullscreenButton.addEventListener("click", async () => {
+    fullscreenButton.addEventListener("click", () => {
       fullscreenEscapeArmed = false;
       clearTimeout(fullscreenEscapeTimer);
       fullscreenEscapeHint.classList.remove("visible");
-      const current = document.fullscreenElement || document.webkitFullscreenElement;
-      if (current === gamePlayerShell) {
-        try {
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        } catch (error) { console.warn("Could not exit browser fullscreen:", error); }
+      // Use the viewport-filling player mode instead of browser-native fullscreen.
+      // Native fullscreen reserves Escape for the browser, preventing the game
+      // from receiving the first press for its own pause/menu.
+      if (gamePlayerShell.classList.contains("is-fullscreen")) {
         gamePlayerShell.classList.remove("is-fullscreen-fallback", "is-fullscreen");
-        syncGameFullscreenUi();
-        return;
-      }
-      try {
-        const request = gamePlayerShell.requestFullscreen || gamePlayerShell.webkitRequestFullscreen ||
-          gamePlayerShell.mozRequestFullScreen || gamePlayerShell.msRequestFullscreen;
-        if (!request) throw new Error("Fullscreen is not supported by this browser.");
-        const result = request.call(gamePlayerShell, { navigationUI: "hide" });
-        if (result && typeof result.then === "function") await result;
-        gamePlayerShell.classList.remove("is-fullscreen-fallback");
-        gamePlayerShell.classList.add("is-fullscreen");
-      } catch (error) {
-        // Keep a viewport-filling fallback for browsers/embeds that deny the Fullscreen API.
-        console.warn("Browser fullscreen was denied; using the in-page fullscreen view:", error);
+      } else {
         gamePlayerShell.classList.add("is-fullscreen-fallback", "is-fullscreen");
       }
       syncGameFullscreenUi();
@@ -1462,20 +1460,7 @@
         gamePlayerShell.classList.remove("is-fullscreen-fallback");
         gamePlayerShell.classList.add("is-fullscreen");
       } else if (!gamePlayerShell.classList.contains("is-fullscreen-fallback")) {
-        const wasFullscreen = gamePlayerShell.classList.contains("is-fullscreen");
         gamePlayerShell.classList.remove("is-fullscreen");
-        // Browsers consume the first Escape to leave native fullscreen before
-        // page scripts can see it. Count that as the first of the two presses.
-        if (wasFullscreen && gamePlayerModal.classList.contains("open")) {
-          fullscreenEscapeArmed = true;
-          fullscreenEscapeHint.textContent = "Press Esc again to exit the game";
-          fullscreenEscapeHint.classList.add("visible");
-          clearTimeout(fullscreenEscapeTimer);
-          fullscreenEscapeTimer = setTimeout(() => {
-            fullscreenEscapeArmed = false;
-            fullscreenEscapeHint.classList.remove("visible");
-          }, 2200);
-        }
       }
       syncGameFullscreenUi();
     }
