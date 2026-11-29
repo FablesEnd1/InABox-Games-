@@ -2,7 +2,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -878,6 +877,33 @@
       body.card-hover-float #games .card:hover, body.card-hover-flip #games .card:hover { transform:none !important; }
       body.card-hover-zoom #games .card:hover .cover img { transform:none !important; }
     }
+    /* Complete Settings previews so all ten hover choices visibly match the live cards. */
+    .pick-tile[data-effect="pulse"]:hover .hv-card {
+      animation:settingsPreviewPulse .85s ease-in-out infinite;
+      border-color:var(--user-outline,#2dd4bf);
+    }
+    @keyframes settingsPreviewPulse {
+      0%,100% { box-shadow:0 0 5px var(--user-outline,#2dd4bf); }
+      50% { box-shadow:0 0 7px 3px var(--user-outline,#2dd4bf),0 0 22px 7px color-mix(in srgb,var(--user-outline,#2dd4bf) 65%,transparent); }
+    }
+    .pick-tile[data-effect="float"]:hover .hv-card {
+      transform:translateY(-8px) rotate(-2deg);
+      box-shadow:0 14px 18px rgba(0,0,0,.55);
+    }
+    .pick-tile[data-effect="zoom"]:hover .hv-card { transform:scale(1.16); }
+    .pick-tile[data-effect="flip"]:hover .hv-card {
+      transform:perspective(260px) rotateY(-12deg) rotateX(4deg) translateY(-3px);
+      box-shadow:10px 12px 16px rgba(0,0,0,.55);
+    }
+    .pick-tile[data-effect="none"]:hover .hv-card {
+      transform:none; filter:none; animation:none; box-shadow:0 0 0 1px rgba(0,0,0,.6);
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .pick-tile[data-effect="pulse"]:hover .hv-card { animation:none; }
+      .pick-tile[data-effect="float"]:hover .hv-card,
+      .pick-tile[data-effect="zoom"]:hover .hv-card,
+      .pick-tile[data-effect="flip"]:hover .hv-card { transform:none; }
+    }
     .site-settings-field select#settings-opening-page { width:100%; }
 
     /* ===== Settings tile pickers, previews, help panel ===== */
@@ -901,13 +927,26 @@
     .pick-tile[data-effect="pop"] .hv-card { transition:transform .35s cubic-bezier(.34,1.8,.5,1), filter .25s ease; }
     .pick-tile[data-effect="pop"]:hover .hv-card { transform:scale(1.14); filter:brightness(1.12); }
     .bg-thumb { display:grid; place-items:center; width:100%; aspect-ratio:1.6/1; border-radius:7px; border:1px solid rgba(255,255,255,.16); background-size:cover; background-position:center; font-size:20px; }
-    .cur-thumb { display:block; width:100%; height:36px; background-repeat:no-repeat; background-position:center; background-size:28px 28px; font-size:22px; line-height:36px; }
+    .cur-thumb { display:block; width:100%; height:44px; background-repeat:no-repeat; background-position:center; background-size:36px 36px; font-size:28px; line-height:44px; }
     .site-settings-field .pick-tile.cursor-tile, .site-settings-field .pick-tile.cursor-tile * { cursor:var(--tile-cursor,auto) !important; }
     .site-settings-backdrop.previewing-bg { background:transparent !important; }
     .site-settings-backdrop.previewing-bg .site-settings-panel { opacity:.2; transition:opacity .2s; }
     #bg-preview-badge { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:100600; padding:8px 14px; border-radius:999px; background:rgba(0,0,0,.78); color:#fff; font-weight:800; font-size:13px; border:1px solid var(--user-outline,#2dd4bf); pointer-events:none; display:none; }
     .site-settings-backdrop.previewing-bg #bg-preview-badge { display:block; }
     #personal-background-layer.bg-previewing > * { visibility:hidden; }
+    .game-player-shell.is-fullscreen {
+      position:fixed !important; inset:0 !important; z-index:2147483600 !important;
+      width:100vw !important; height:100vh !important; height:100dvh !important;
+      max-width:none !important; max-height:none !important; border:0 !important;
+    }
+    .fullscreen-escape-hint {
+      display:none; position:absolute; left:50%; bottom:22px; transform:translateX(-50%);
+      z-index:2147483647; padding:10px 16px; border:1px solid rgba(45,212,191,.8);
+      border-radius:999px; background:rgba(0,0,0,.82); color:#fff;
+      font:700 13px/1.2 system-ui,sans-serif; pointer-events:none;
+      box-shadow:0 6px 24px rgba(0,0,0,.45); white-space:nowrap;
+    }
+    .fullscreen-escape-hint.visible { display:block; }
     .game-player-shell { position:relative; }
     .game-player-help-btn { width:36px; padding:7px 0; text-align:center; border-radius:50%; font-size:16px; line-height:1; }
     .game-player-help-btn.active { background:#0f766e; border-color:#2dd4bf; }
@@ -998,7 +1037,8 @@
          aria-label="Filter games by letter">
       <button class="letter-btn active" data-letter="all">ALL</button>
       <button class="letter-btn" data-letter="A">A</button>
-      <button class="letter-btn" data-letter="B">B</button>      <button class="letter-btn" data-letter="C">C</button>
+      <button class="letter-btn" data-letter="B">B</button>
+      <button class="letter-btn" data-letter="C">C</button>
       <button class="letter-btn" data-letter="D">D</button>
       <button class="letter-btn" data-letter="E">E</button>
       <button class="letter-btn" data-letter="F">F</button>
@@ -1047,7 +1087,7 @@
         <button id="game-player-download" class="game-player-action" type="button">Download</button>
         <button id="game-player-close" class="game-player-action" type="button">Exit Game</button>
       </div>
-      <iframe id="game-player-frame" class="game-player-frame" credentialless allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; clipboard-read; clipboard-write; cross-origin-isolated" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <iframe id="game-player-frame" class="game-player-frame" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
   </div>
 
@@ -1095,44 +1135,6 @@
     <button id="admin-exit-button" type="button">Turn Off Admin Mode</button>
   </div>
 
-  <script>
-    // Apps Script google.script.run compatibility bridge for the Cloudflare test host.
-    (function installAppsScriptBridge() {
-      function makeRunner(successHandler, failureHandler, userObject) {
-        return new Proxy({}, {
-          get: function (_target, property) {
-            if (property === "withSuccessHandler") return handler => makeRunner(handler, failureHandler, userObject);
-            if (property === "withFailureHandler") return handler => makeRunner(successHandler, handler, userObject);
-            if (property === "withUserObject") return value => makeRunner(successHandler, failureHandler, value);
-            if (typeof property !== "string") return undefined;
-            return function () {
-              const args = Array.prototype.slice.call(arguments);
-              fetch("/__inabox_api", {
-                method: "POST",
-                headers: {"Content-Type":"application/json"},
-                body: JSON.stringify({method:property,args:args})
-              }).then(async response => {
-                const body = await response.text();
-                let data;
-                try { data = JSON.parse(body); }
-                catch (_) { throw new Error("The Apps Script bridge returned an unreadable response."); }
-                if (!response.ok || !data || data.ok !== true) throw new Error(data && data.error || "Apps Script request failed ("+response.status+").");
-                return data.result;
-              }).then(result => {
-                if (typeof successHandler === "function") successHandler(result, userObject);
-              }).catch(error => {
-                if (typeof failureHandler === "function") failureHandler(error, userObject);
-                else console.error("Apps Script bridge call failed:", property, error);
-              });
-            };
-          }
-        });
-      }
-      window.google = window.google || {};
-      window.google.script = window.google.script || {};
-      window.google.script.run = makeRunner(null,null,null);
-    })();
-  </script>
   <script>
     const manualThumbnails = {
       "20 Minutes Till Dawn":
@@ -1183,7 +1185,7 @@
     }
 
     const gamePlayerModal = document.getElementById("game-player-modal");
-    const gamePlayerFrame = document.getElementById("game-player-frame");
+    let gamePlayerFrame = document.getElementById("game-player-frame");
     const gamePlayerTitle = document.getElementById("game-player-title");
 
     let activeGame = null;
@@ -1328,10 +1330,38 @@
         .getGameEmbed(game.url);
     }
 
+    const gamePlayerShell = document.querySelector(".game-player-shell");
+    let fullscreenEscapeArmed = false;
+    let fullscreenEscapeTimer = null;
+    const fullscreenEscapeHint = document.createElement("div");
+    fullscreenEscapeHint.className = "fullscreen-escape-hint";
+    fullscreenEscapeHint.setAttribute("role", "status");
+    fullscreenEscapeHint.setAttribute("aria-live", "polite");
+    fullscreenEscapeHint.textContent = "Press Esc again to exit fullscreen";
+    gamePlayerShell.appendChild(fullscreenEscapeHint);
+
+    function destroyGameFrame() {
+      const oldFrame = gamePlayerFrame;
+      try { oldFrame.contentWindow.postMessage({ type:"inabox-stop-game" }, "*"); } catch (_) {}
+      try { oldFrame.contentWindow.stop(); } catch (_) {}
+      try { oldFrame.src = "about:blank"; } catch (_) {}
+      oldFrame.removeAttribute("srcdoc");
+      oldFrame.onload = null;
+      // Replacing the iframe destroys its browsing context, stopping scripts,
+      // audio, video, workers and game loops that may survive a simple hide.
+      const freshFrame = oldFrame.cloneNode(false);
+      freshFrame.src = "about:blank";
+      oldFrame.replaceWith(freshFrame);
+      gamePlayerFrame = freshFrame;
+    }
+
     function closeGame() {
       if (!gamePlayerModal.classList.contains("open")) return;
-      gamePlayerFrame.src = "about:blank";
-      gamePlayerFrame.removeAttribute("srcdoc");
+      destroyGameFrame();
+      gamePlayerShell.classList.remove("is-fullscreen");
+      fullscreenEscapeArmed = false;
+      clearTimeout(fullscreenEscapeTimer);
+      fullscreenEscapeHint.classList.remove("visible");
       gamePlayerModal.classList.remove("open");
       document.body.classList.remove("game-active");
       activeGame = null;
@@ -1339,17 +1369,20 @@
       if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
       requestAnimationFrame(() => {
         window.scrollTo({left:0, top:gameReturnScrollY, behavior:"auto"});
-        if (randomImagePool.length > 1 && !randomImageTimer) randomImageTimer = setInterval(updateRandomCardImage, 2200);
+        if (randomImagePool.length > 1 && !randomImageTimer) randomImageTimer = setInterval(updateRandomCardImage, 750);
       });
     }
 
     document.getElementById("game-player-close").addEventListener("click", closeGame);
-    const gamePlayerShell = document.querySelector(".game-player-shell");
     document.getElementById("game-player-fullscreen").addEventListener("click", () => {
-      if (gamePlayerShell.requestFullscreen) gamePlayerShell.requestFullscreen().catch(() => {});
+      gamePlayerShell.classList.toggle("is-fullscreen");
+      fullscreenEscapeArmed = false;
+      clearTimeout(fullscreenEscapeTimer);
+      fullscreenEscapeHint.classList.remove("visible");
     });
     document.addEventListener("fullscreenchange", () => {
-      gamePlayerShell.classList.toggle("is-fullscreen", document.fullscreenElement === gamePlayerShell);
+      if (document.fullscreenElement === gamePlayerShell) gamePlayerShell.classList.add("is-fullscreen");
+      else if (!fullscreenEscapeArmed) gamePlayerShell.classList.remove("is-fullscreen");
     });
     document.getElementById("game-player-download").addEventListener("click", () => {
       if (!activeGame) return;
@@ -1374,7 +1407,29 @@
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
     });
     gamePlayerModal.addEventListener("click", event => { if (event.target === gamePlayerModal) closeGame(); });
-    document.addEventListener("keydown", event => { if (event.key === "Escape" && gamePlayerModal.classList.contains("open")) closeGame(); });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !gamePlayerModal.classList.contains("open")) return;
+      if (gamePlayerShell.classList.contains("is-fullscreen")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!fullscreenEscapeArmed) {
+          fullscreenEscapeArmed = true;
+          fullscreenEscapeHint.classList.add("visible");
+          clearTimeout(fullscreenEscapeTimer);
+          fullscreenEscapeTimer = setTimeout(() => {
+            fullscreenEscapeArmed = false;
+            fullscreenEscapeHint.classList.remove("visible");
+          }, 1800);
+          return;
+        }
+        fullscreenEscapeArmed = false;
+        clearTimeout(fullscreenEscapeTimer);
+        fullscreenEscapeHint.classList.remove("visible");
+        gamePlayerShell.classList.remove("is-fullscreen");
+        return;
+      }
+      closeGame();
+    });
 
     const addGameBackdrop = document.getElementById("add-game-backdrop");
     document.getElementById("admin-add-game").addEventListener("click", () => addGameBackdrop.classList.add("open"));
@@ -1606,20 +1661,24 @@
       openGame(game);
     }
 
+    const randomImageCache = new Map();
+    let randomImagePreloadRun = 0;
+
     function collectRandomImages() {
-      // Include every distinct saved artwork candidate across the whole catalog.
-      // The preview image pool is independent from the playable-game selection.
+      // The preview artwork cycles independently from the game selected by the Random button.
       const unique = new Map();
       allGames.forEach(game => {
         const visibleCover = candidatesFor(game)[0] || "";
-        if (visibleCover && !unique.has(visibleCover)) unique.set(visibleCover, { url:visibleCover, title:game.title || "Game artwork" });
+        if (visibleCover && !unique.has(visibleCover)) {
+          unique.set(visibleCover, { url:visibleCover, title:game.title || "Game artwork" });
+        }
       });
+
       const nextPool = [...unique.values()];
       const nextSignature = nextPool.map(item => item.url).join("\n");
       if (nextSignature === randomImagePoolSignature) {
-        // A previous game-open action may have paused the timer. Ensure it is running.
         if (nextPool.length > 1 && !randomImageTimer && !gamePlayerModal.classList.contains("open")) {
-          randomImageTimer = setInterval(updateRandomCardImage, 2200);
+          randomImageTimer = setInterval(updateRandomCardImage, 750);
         }
         return;
       }
@@ -1630,12 +1689,39 @@
 
       if (randomImageTimer) clearInterval(randomImageTimer);
       randomImageTimer = null;
+      randomImageCache.clear();
+      randomShownItem = null;
+      randomShownImg = null;
+
+      // Preload a rotating sample so the visible card can change on the requested
+      // 750 ms beat without waiting for a fresh network request on every change.
+      const run = ++randomImagePreloadRun;
+      const preloadList = nextPool.slice();
+      for (let i = preloadList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [preloadList[i], preloadList[j]] = [preloadList[j], preloadList[i]];
+      }
+      preloadList.slice(0, Math.min(48, preloadList.length)).forEach(item => {
+        const img = new Image();
+        img.alt = "Random game artwork preview: " + item.title;
+        img.referrerPolicy = "no-referrer";
+        img.onload = () => {
+          if (run !== randomImagePreloadRun) return;
+          randomImageCache.set(item.url, { item, img });
+          if (!randomShownImg) updateRandomCardImage();
+        };
+        img.onerror = () => {
+          if (run === randomImagePreloadRun) randomImageCache.delete(item.url);
+        };
+        img.src = item.url;
+      });
+
       const card = document.getElementById("random-game-card");
       if (card && randomImagePool.length) updateRandomCardImage();
-      if (randomImagePool.length > 1) randomImageTimer = setInterval(updateRandomCardImage, 2200);
+      if (randomImagePool.length > 1) randomImageTimer = setInterval(updateRandomCardImage, 750);
     }
 
-    let randomImageLoading = false, randomShownItem = null, randomShownImg = null;
+    let randomShownItem = null, randomShownImg = null;
     function paintRandomCover(cover, img, item) {
       cover.replaceChildren();
       img.className = "random-card-image";
@@ -1646,38 +1732,20 @@
       cover.appendChild(tag);
       cover.dataset.imageStatus = "loaded";
     }
-    // Shows a different random game's artwork every second. The old version started a new
-    // request every second and ignored any image that took longer than a second to load, so
-    // the picture often never changed. Now a load in progress is never cancelled.
+
     function updateRandomCardImage() {
       const card = document.getElementById("random-game-card");
-      if (!card || !randomImagePool.length) return;
-      if (randomImageLoading) return;
-      let choices = randomImagePool.filter(item => item.url !== lastRandomImageUrl);
-      if (!choices.length) choices = randomImagePool;
-      const item = choices[Math.floor(Math.random() * choices.length)];
-      randomImageLoading = true;
-      const img = new Image();
-      img.alt = "Random game artwork preview: " + item.title;
-      img.referrerPolicy = "no-referrer";
-      let finished = false;
-      const finish = ok => {
-        if (finished) return;
-        finished = true; clearTimeout(timer); randomImageLoading = false;
-        if (!ok) return;
-        lastRandomImageUrl = item.url; randomShownItem = item; randomShownImg = img;
-        const liveCard = document.getElementById("random-game-card");
-        const cover = liveCard && liveCard.querySelector(".cover");
-        if (cover) paintRandomCover(cover, img, item);
-      };
-      const timer = setTimeout(() => finish(false), 6000);
-      img.onload = () => finish(true);
-      img.onerror = () => {
-        randomImagePool = randomImagePool.filter(candidate => candidate.url !== item.url);
-        randomImagePoolSignature = randomImagePool.map(candidate => candidate.url).join("\n");
-        finish(false);
-      };
-      img.src = item.url;
+      if (!card || !randomImageCache.size || gamePlayerModal.classList.contains("open")) return;
+      const loaded = [...randomImageCache.values()];
+      let choices = loaded.filter(entry => entry.item.url !== lastRandomImageUrl);
+      if (!choices.length) choices = loaded;
+      if (!choices.length) return;
+      const chosen = choices[Math.floor(Math.random() * choices.length)];
+      lastRandomImageUrl = chosen.item.url;
+      randomShownItem = chosen.item;
+      randomShownImg = chosen.img;
+      const cover = card.querySelector(".cover");
+      if (cover) paintRandomCover(cover, chosen.img, chosen.item);
     }
 
     function createFallback(title) {
@@ -2035,7 +2103,8 @@
         console.warn("Could not load shared alternate artwork:", error);
       }
 
-      const options = [...new Set([...localOptions, ...serverOptions])]        .filter(url => url && url !== current);
+      const options = [...new Set([...localOptions, ...serverOptions])]
+        .filter(url => url && url !== current);
       if (!options.length) {
         button.disabled = false;
         button.textContent = "No saved alternate";
@@ -2127,8 +2196,10 @@
       if (/shooter|gun|archero|sniper|zombie|bullet|combat|bacon may die|20 minutes till dawn|vampire survivors|zombs|survivor|doom|ultrakill|deadshot|awesome tanks|castle crasher|gang beasts|0v0/.test(s)) add("Action");
 
       // PC Games is an additional platform collection, not a replacement genre.
-      // Include recognizable PC-first / PC-native titles and keep their genres too.
-      if (/balatro|hollow knight|gang beasts|20 minutes till dawn|castle crashers?|terraria|minecraft|cuphead|undertale|celeste|stardew valley|slay the spire|binding of isaac|super meat boy|spelunky|broforce|risk of rain|dead cells|vampire survivors|ultrakill|portal|half-life|team fortress|counter strike|left 4 dead|don.?t starve|enter the gungeon|hades|ori and|limbo|inside|fez|papers please|factorio|rimworld|the escapists|human fall flat|little nightmares|hollowknight|terraria|geometry dash|brawlhalla/.test(s)) add("PC Games");
+      // Match game titles (not arbitrary URL fragments) and include more well-known
+      // PC-first / PC-native releases while preserving every genre tag above.
+      const pcTitle = t.replace(/[^a-z0-9]+/g, " ").trim();
+      if (/(^| )(balatro|hollow knight|gang beasts|20 minutes till dawn|castle crashers?|terraria|minecraft|cuphead|undertale|deltarune|celeste|stardew valley|slay the spire|binding of isaac|super meat boy|spelunky|broforce|risk of rain( 2)?|dead cells|vampire survivors|ultrakill|portal( 2)?|half life( 2)?|team fortress( 2)?|counter strike( 2)?|left 4 dead( 2)?|dont starve|don t starve|enter the gungeon|hades( 2)?|ori and the blind forest|ori and the will of the wisps|limbo|inside|fez|papers please|factorio|rimworld|the escapists( 2)?|human fall flat|little nightmares( 2)?|geometry dash|brawlhalla|among us|phasmophobia|lethal company|content warning|buckshot roulette|subnautica|raft|the forest|sons of the forest|satisfactory|valheim|unturned|garrys mod|gmod|project zomboid|cities skylines|euro truck simulator( 2)?|american truck simulator|the sims( 4)?|dota 2|league of legends|path of exile( 2)?|warframe|destiny 2|apex legends|teamfight tactics|osu|clone hero|five nights at freddys|fnaf|slime rancher( 2)?|terraria|dont starve together|don t starve together|the binding of isaac rebirth|binding of isaac rebirth|hotline miami( 2)?|inscryption|cult of the lamb|undertale yellow|pizza tower|rain world|noita|terraria|shapez( 2)?|mindustry|worldbox|people playground|teardown|totally accurate battle simulator|tabs|besiege|poly bridge( 2)?|human resource machine|baba is you|unpacking|a short hike|dave the diver|core keeper|forager|moonlighter|oxygen not included|prison architect|papers please|faster than light|ftl|into the breach|darkest dungeon( 2)?|loop hero|monster train|griftlands|inscryption|the witness|talos principle|superliminal|stanley parable|the beginner s guide|firewatch|gone home|what remains of edith finch|outer wilds|disco elysium|hades|dead by daylight|rust|ark survival|7 days to die|garry s mod|trackmania|geometry dash|brawlhalla|roblox|krunker|shell shockers|ev io|buildnow gg|1v1 lol)( |$)/.test(" " + pcTitle + " ")) add("PC Games");
 
       // Give uncategorized casual browser games a useful home; there is no
       // generic catch-all genre bucket anymore.
@@ -2561,7 +2632,13 @@
         let style = document.getElementById(cursorCssId);
         if (!style) { style = document.createElement("style"); style.id = cursorCssId; document.head.appendChild(style); }
         if (v.cursor === "default") style.textContent = "";
-        else style.textContent = `html,body,body *{cursor:${cursorValues[v.cursor]} !important}`;
+        else style.textContent = `
+          html, body, body * { cursor:${cursorValues[v.cursor]} !important; }
+          input, textarea, select, [contenteditable="true"], [contenteditable="true"] * { cursor:text !important; }
+          button, a, [role="button"], .pick-tile, .category-chip, .favorite-toggle,
+          .game-player-action, .artwork-tool-button { cursor:pointer !important; }
+          button:disabled, [aria-disabled="true"] { cursor:not-allowed !important; }
+        `;
       }
       customFileInput.addEventListener("change", () => {
         const file = customFileInput.files && customFileInput.files[0];
