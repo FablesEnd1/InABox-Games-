@@ -1359,7 +1359,12 @@
           fullscreenEscapeArmed = false;
           fullscreenEscapeHint.classList.remove("visible");
         }, 2200);
-        // First Escape is deliberately allowed through to the game (pause/menu).
+        // Keep native fullscreen active while still allowing the game's own
+        // keydown listeners to receive Escape and open its pause/menu.
+        if (document.fullscreenElement === gamePlayerShell ||
+            document.webkitFullscreenElement === gamePlayerShell) {
+          event.preventDefault();
+        }
         return;
       }
       event.preventDefault();
@@ -1440,16 +1445,30 @@
       gamePlayerShell.classList.toggle("is-fullscreen", active || gamePlayerShell.classList.contains("is-fullscreen-fallback"));
       fullscreenButton.textContent = active || gamePlayerShell.classList.contains("is-fullscreen-fallback") ? "Exit Fullscreen" : "Fullscreen";
     }
-    fullscreenButton.addEventListener("click", () => {
+    fullscreenButton.addEventListener("click", async () => {
       fullscreenEscapeArmed = false;
       clearTimeout(fullscreenEscapeTimer);
       fullscreenEscapeHint.classList.remove("visible");
-      // Use the viewport-filling player mode instead of browser-native fullscreen.
-      // Native fullscreen reserves Escape for the browser, preventing the game
-      // from receiving the first press for its own pause/menu.
-      if (gamePlayerShell.classList.contains("is-fullscreen")) {
+      const current = document.fullscreenElement || document.webkitFullscreenElement;
+      if (current === gamePlayerShell) {
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } catch (error) { console.warn("Could not exit browser fullscreen:", error); }
         gamePlayerShell.classList.remove("is-fullscreen-fallback", "is-fullscreen");
-      } else {
+        syncGameFullscreenUi();
+        return;
+      }
+      try {
+        const request = gamePlayerShell.requestFullscreen || gamePlayerShell.webkitRequestFullscreen ||
+          gamePlayerShell.mozRequestFullScreen || gamePlayerShell.msRequestFullscreen;
+        if (!request) throw new Error("Fullscreen is not supported by this browser.");
+        const result = request.call(gamePlayerShell, { navigationUI: "hide" });
+        if (result && typeof result.then === "function") await result;
+        gamePlayerShell.classList.remove("is-fullscreen-fallback");
+        gamePlayerShell.classList.add("is-fullscreen");
+      } catch (error) {
+        console.warn("Browser fullscreen was denied; using the in-page fullscreen view:", error);
         gamePlayerShell.classList.add("is-fullscreen-fallback", "is-fullscreen");
       }
       syncGameFullscreenUi();
