@@ -166,9 +166,20 @@ function revokeAllAdminDevices_() {
 const GAME_CATALOG_FILE = "InABoxGames_GameCatalog_v2.json";
 
 function getGames() {
+  // Reuse the assembled public catalog for five minutes. Building it otherwise
+  // requires multiple Drive searches and reading the artwork JSON on every visit.
+  const cache = CacheService.getScriptCache();
+  const cacheKey = "INABOX_PUBLIC_GAMES_V1";
+  try {
+    const cached = cache.get(cacheKey);
+    if (cached) return JSON.parse(cached);
+  } catch (cacheReadError) {
+    console.warn("Game-list cache read failed: " + cacheReadError);
+  }
+
   const catalog = loadGameCatalog_();
   const savedByUrl = loadSavedGamesArtwork().games || {};
-  return catalog.map(game => {
+  const games = catalog.map(game => {
     const entry = savedByUrl[game.url] || {};
     const candidates = (entry.imageCandidates || entry.thumbnails || [])
       .filter(u => !/archive\.org\/services\/img\//i.test(String(u)));
@@ -190,6 +201,16 @@ function getGames() {
       hasSavedArtwork: ordered.length > 0
     };
   });
+
+  // Apps Script cache entries have a 100 KB per-key limit. Skip oversized
+  // catalogs rather than failing the game-list request.
+  try {
+    const serialized = JSON.stringify(games);
+    if (serialized.length < 95000) cache.put(cacheKey, serialized, 300);
+  } catch (cacheWriteError) {
+    console.warn("Game-list cache write failed: " + cacheWriteError);
+  }
+  return games;
 }
 
 
@@ -550,6 +571,7 @@ function loadGameCatalog_() {
   const games=buildGameCatalogFromGoogleSites_(); saveGameCatalog_(games); return games;
 }
 function saveGameCatalog_(games) {
+  try { CacheService.getScriptCache().remove("INABOX_PUBLIC_GAMES_V1"); } catch (_) {}
   const payload=JSON.stringify({version:3,updatedAt:new Date().toISOString(),games:games});
   let file=getGameCatalogFile_();
   if (file) file.setContent(payload);
@@ -1301,6 +1323,7 @@ function loadSavedGamesArtwork() {
 }
 
 function saveSavedGamesArtwork_(gamesByUrl) {
+  try { CacheService.getScriptCache().remove("INABOX_PUBLIC_GAMES_V1"); } catch (_) {}
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
