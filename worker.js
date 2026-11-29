@@ -18,6 +18,50 @@ async function wait(ms) {
 // script.googleusercontent.com URL. Handle that redirect explicitly so the
 // POST is sent only once, then retrieve the temporary response as a GET.
 // Fetch the raw Index.html source from Apps Script, not its HtmlService iframe wrapper.
+
+function injectAppsScriptBridge(html) {
+  if (html.includes("InABox Apps Script bridge")) return html;
+  const bridge = `<script>
+  (function () {
+    window.google = window.google || {};
+    window.google.script = window.google.script || {};
+    function makeRunner(success, failure, userObject) {
+      return new Proxy({}, {
+        get: function (_, method) {
+          if (method === "withSuccessHandler") return function (fn) { return makeRunner(fn, failure, userObject); };
+          if (method === "withFailureHandler") return function (fn) { return makeRunner(success, fn, userObject); };
+          if (method === "withUserObject") return function (obj) { return makeRunner(success, failure, obj); };
+          if (method === "then") return undefined;
+          return function () {
+            var args = Array.prototype.slice.call(arguments);
+            fetch("/__inabox_api", {
+              method: "POST",
+              headers: {"Content-Type":"application/json"},
+              body: JSON.stringify({method:String(method), args:args})
+            }).then(function (response) {
+              return response.json().then(function (data) {
+                if (!response.ok || !data || data.ok !== true) {
+                  throw new Error(data && data.error ? data.error : "Apps Script request failed.");
+                }
+                return data.result;
+              });
+            }).then(function (result) {
+              if (typeof success === "function") success(result, userObject);
+            }).catch(function (error) {
+              if (typeof failure === "function") failure(error, userObject);
+              else console.error("InABox Apps Script bridge:", error);
+            });
+          };
+        }
+      });
+    }
+    window.google.script.run = makeRunner(null, null, null);
+  })();
+  </script>`;
+  const headEnd = html.toLowerCase().lastIndexOf("</head>");
+  return headEnd >= 0 ? html.slice(0, headEnd) + bridge + html.slice(headEnd) : bridge + html;
+}
+
 async function serveAppsScriptPage(env) {
   const configuredEndpoint = env.APPS_SCRIPT_EXEC_URL;
   if (!configuredEndpoint) return null;
@@ -181,13 +225,16 @@ export default {
 
     const asset = await env.ASSETS.fetch(request);
     const headers = new Headers(asset.headers);
+    let assetBody = asset.body;
     if (url.pathname === "/" || url.pathname.endsWith(".html")) {
       headers.set("Content-Type", "text/html; charset=utf-8");
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
       headers.set("Pragma", "no-cache");
+      const assetHtml = await asset.text();
+      assetBody = injectAppsScriptBridge(assetHtml);
     }
     // Keep the browser default cross-origin policy so third-party game iframes can load.
-    return new Response(asset.body, {
+    return new Response(assetBody, {
       status:asset.status,
       statusText:asset.statusText,
       headers
