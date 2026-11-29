@@ -31,7 +31,10 @@ async function serveAppsScriptPage(env) {
     });
     if (!upstream.ok) return null;
     let html = await upstream.text();
-    if (!/<html[\\s>]/i.test(html) || !/<\\/html>/i.test(html)) return null;
+    const lowerHtml = html.toLowerCase();
+    if (!lowerHtml.includes("<html") || !lowerHtml.includes("</html>")) return null;
+    // A non-raw HtmlService response is Google's wrapper, not the Index.html document.
+    if (lowerHtml.includes("sandboxframe") || lowerHtml.includes("usercodeapppanel")) return null;
 
     // Provide the google.script.run interface used by Index.html via the
     // existing allow-listed Apps Script POST API.
@@ -72,7 +75,8 @@ async function serveAppsScriptPage(env) {
       window.google.script.run = makeRunner(null, null, null);
     })();
     </script>`;
-    if (/<\\/head>/i.test(html)) html = html.replace(/<\\/head>/i, bridge + "</head>");
+    const headEnd = html.toLowerCase().lastIndexOf("</head>");
+    if (headEnd >= 0) html = html.slice(0, headEnd) + bridge + html.slice(headEnd);
     else html = bridge + html;
 
     const headers = new Headers(upstream.headers);
