@@ -213,13 +213,23 @@ export default {
 
     const asset = await env.ASSETS.fetch(request);
     const headers = new Headers(asset.headers);
-    if (url.pathname === "/" || url.pathname.endsWith(".html")) {
+    const isHtml = url.pathname === "/" || url.pathname.endsWith(".html");
+    let body = asset.body;
+    if (isHtml) {
       headers.set("Content-Type", "text/html; charset=utf-8");
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
       headers.set("Pragma", "no-cache");
+      // The static fallback uses google.script.run too. Give it the same API
+      // bridge as the live Apps Script page, otherwise its game list stays
+      // on "Loading…" forever when the raw Apps Script page cannot be fetched.
+      const html = await asset.text();
+      body = injectAppsScriptBridge(html);
+      headers.delete("Content-Encoding");
+      headers.delete("Content-Length");
+      headers.set("X-InABox-Page-Source", "static-fallback-with-api-bridge");
     }
     // Keep the browser default cross-origin policy so third-party game iframes can load.
-    return new Response(asset.body, {
+    return new Response(body, {
       status:asset.status,
       statusText:asset.statusText,
       headers
