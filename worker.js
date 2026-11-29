@@ -17,6 +17,79 @@ async function wait(ms) {
 // Apps Script ContentService responds to POST with a redirect to a temporary
 // script.googleusercontent.com URL. Handle that redirect explicitly so the
 // POST is sent only once, then retrieve the temporary response as a GET.
+// Fetch the raw Index.html source from Apps Script, not its HtmlService iframe wrapper.
+async function serveAppsScriptPage(env) {
+  const configuredEndpoint = env.APPS_SCRIPT_EXEC_URL;
+  if (!configuredEndpoint) return null;
+  try {
+    const pageUrl = new URL(configuredEndpoint);
+    pageUrl.searchParams.set("raw", "1");
+    const upstream = await fetch(pageUrl.toString(), {
+      method: "GET",
+      headers: {"Accept":"text/html, text/plain;q=0.9", "Cache-Control":"no-cache"},
+      redirect: "follow"
+    });
+    if (!upstream.ok) return null;
+    let html = await upstream.text();
+    if (!/<html[\\s>]/i.test(html) || !/<\\/html>/i.test(html)) return null;
+
+    // Provide the google.script.run interface used by Index.html via the
+    // existing allow-listed Apps Script POST API.
+    const bridge = `<script>
+    (function () {
+      window.google = window.google || {};
+      window.google.script = window.google.script || {};
+      function makeRunner(success, failure, userObject) {
+        return new Proxy({}, {
+          get: function (_, method) {
+            if (method === "withSuccessHandler") return function (fn) { return makeRunner(fn, failure, userObject); };
+            if (method === "withFailureHandler") return function (fn) { return makeRunner(success, fn, userObject); };
+            if (method === "withUserObject") return function (obj) { return makeRunner(success, failure, obj); };
+            if (method === "then") return undefined;
+            return function () {
+              var args = Array.prototype.slice.call(arguments);
+              fetch("/__inabox_api", {
+                method: "POST",
+                headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({method:String(method), args:args})
+              }).then(function (response) {
+                return response.json().then(function (data) {
+                  if (!response.ok || !data || data.ok !== true) {
+                    throw new Error(data && data.error ? data.error : "Apps Script request failed.");
+                  }
+                  return data.result;
+                });
+              }).then(function (result) {
+                if (typeof success === "function") success(result, userObject);
+              }).catch(function (error) {
+                if (typeof failure === "function") failure(error, userObject);
+                else console.error("InABox Apps Script bridge:", error);
+              });
+            };
+          }
+        });
+      }
+      window.google.script.run = makeRunner(null, null, null);
+    })();
+    </script>`;
+    if (/<\\/head>/i.test(html)) html = html.replace(/<\\/head>/i, bridge + "</head>");
+    else html = bridge + html;
+
+    const headers = new Headers(upstream.headers);
+    headers.delete("Content-Encoding");
+    headers.delete("Content-Length");
+    headers.delete("Content-Security-Policy");
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    headers.set("Pragma", "no-cache");
+    headers.set("X-InABox-Page-Source", "google-apps-script-raw");
+    return new Response(html, {status:200, headers});
+  } catch (error) {
+    console.error("Could not load the raw Apps Script homepage:", error);
+    return null;
+  }
+}
+
 async function callAppsScript(request, env) {
   const endpoint = env.APPS_SCRIPT_EXEC_URL;
   if (!endpoint) return jsonResponse({ok:false,error:"The Apps Script URL is not configured in Cloudflare."}, 500);
@@ -93,6 +166,13 @@ export default {
         return new Response("Method Not Allowed", {status:405, headers:{Allow:"POST"}});
       }
       return callAppsScript(request, env);
+    }
+
+    // Always prefer the currently deployed Apps Script Index.html.
+    // The static asset remains a fallback if the Apps Script endpoint is unavailable.
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      const livePage = await serveAppsScriptPage(env);
+      if (livePage) return livePage;
     }
 
     const asset = await env.ASSETS.fetch(request);
