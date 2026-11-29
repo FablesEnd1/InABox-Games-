@@ -649,6 +649,25 @@
     .site-settings-panel { width:min(440px,100%); max-height:90vh; overflow:auto; padding:22px; border:1px solid var(--border); border-radius:16px; background:#111827; color:#f8fafc; box-shadow:0 20px 70px rgba(0,0,0,.6); }
     .site-settings-panel h2 { margin:0 0 8px; }
     .site-settings-panel p { color:#aab6c8; font-size:13px; line-height:1.5; }
+    .settings-hover-preview { display:grid; gap:8px; margin-top:5px; padding:12px; border:1px solid rgba(45,212,191,.35); border-radius:11px; background:rgba(3,12,16,.55); }
+    .settings-hover-preview-label { color:#5eead4; font-size:11px; font-weight:850; text-transform:uppercase; letter-spacing:.08em; }
+    .settings-hover-preview-card { position:relative; overflow:hidden; min-height:116px; padding:0; border:1px solid var(--user-outline,#2dd4bf); border-radius:10px; background:#101719; transform-origin:center; transition:transform .25s ease,box-shadow .25s ease,filter .25s ease; }
+    .settings-hover-preview-art { height:74px; display:grid; place-items:center; color:#9ca3af; font-size:12px; font-weight:900; letter-spacing:.18em; background:radial-gradient(circle at 50% 30%,rgba(45,212,191,.25),transparent 55%),linear-gradient(135deg,#1b2930,#080d11); }
+    .settings-hover-preview-title { padding:7px 10px 0; color:#f8fafc; font-size:13px; font-weight:800; }
+    .settings-hover-preview-subtitle { padding:2px 10px 8px; color:#7dd3c7; font-size:10px; font-weight:750; }
+    .settings-hover-preview p { margin:0; font-size:11px; }
+    .settings-hover-preview-card.preview-active { border-color:#5eead4; }
+    .settings-hover-preview-card.preview-active.effect-lift { transform:translateY(-7px); box-shadow:0 14px 28px rgba(0,0,0,.4),0 0 0 1px var(--user-outline); }
+    .settings-hover-preview-card.preview-active.effect-glow { box-shadow:0 0 10px var(--user-outline),0 0 28px color-mix(in srgb,var(--user-outline) 42%,transparent); }
+    .settings-hover-preview-card.preview-active.effect-tilt { transform:perspective(650px) rotateX(5deg) rotateY(-7deg) translateY(-3px); box-shadow:0 16px 28px #0009; }
+    .settings-hover-preview-card.preview-active.effect-shine { box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 0 20px var(--user-outline); }
+    .settings-hover-preview-card.preview-active.effect-pop { transform:scale(1.045); filter:brightness(1.12); }
+    .settings-hover-preview-card.preview-active.effect-pulse { animation:settingsPreviewPulse 1s ease-in-out infinite alternate; }
+    .settings-hover-preview-card.preview-active.effect-float { animation:settingsPreviewFloat 1.2s ease-in-out infinite alternate; }
+    .settings-hover-preview-card.preview-active.effect-zoom .settings-hover-preview-art { background-size:120%; }
+    .settings-hover-preview-card.preview-active.effect-flip { transform:perspective(650px) rotateY(-9deg) rotateX(3deg); }
+    @keyframes settingsPreviewPulse { to { box-shadow:0 0 24px var(--user-outline); } }
+    @keyframes settingsPreviewFloat { to { transform:translateY(-6px); } }
     .site-settings-field { display:grid; gap:8px; margin:18px 0; }
     .site-settings-field label { font-size:13px; font-weight:800; }
     .site-settings-field select { width:100%; padding:11px; border:1px solid #526078; border-radius:8px; color:#fff; background:#202b3d; }
@@ -992,7 +1011,7 @@
       <p>These choices are saved only in this browser. They do not change the site for anyone else.</p>
       <div class="site-settings-field"><label for="settings-outline">Outline color</label><input id="settings-outline" type="color" value="#19b8b0"></div>
       <div class="site-settings-field"><label for="settings-hide-home-title">Home screen title</label><select id="settings-hide-home-title"><option value="show">Show InABox Games title</option><option value="hide">Hide home screen title banner</option></select><p style="margin:0">Hides the large title banner above the game library.</p></div>
-      <div class="site-settings-field"><label for="settings-hover-effect">Game card hover effect</label><select id="settings-hover-effect"><option value="lift">Smooth lift</option><option value="glow">Neon glow</option><option value="tilt">3D tilt</option><option value="shine">Light sweep</option><option value="pop">Soft pop</option><option value="pulse">Pulse glow</option><option value="float">Float</option><option value="zoom">Artwork zoom</option><option value="flip">3D edge tilt</option><option value="none">No animation</option></select></div>
+      <div class="site-settings-field"><label for="settings-hover-effect">Game card hover effect</label><select id="settings-hover-effect"><option value="lift">Smooth lift</option><option value="glow">Neon glow</option><option value="tilt">3D tilt</option><option value="shine">Light sweep</option><option value="pop">Soft pop</option><option value="pulse">Pulse glow</option><option value="float">Float</option><option value="zoom">Artwork zoom</option><option value="flip">3D edge tilt</option><option value="none">No animation</option></select><div class="settings-hover-preview"><span class="settings-hover-preview-label">Live card preview</span><div id="settings-hover-preview-card" class="settings-hover-preview-card"><div class="settings-hover-preview-art">GAME ART</div><div class="settings-hover-preview-title">Example Game</div><div class="settings-hover-preview-subtitle">▶ PLAY GAME</div></div><p>Hover an effect above to preview how game cards will look.</p></div></div>
       <div class="site-settings-field"><label for="settings-opening-page">Default Opening Page</label><select id="settings-opening-page"><option value="home">Home</option><option value="favorites">Favorites</option></select></div>
       <div class="site-settings-field"><label for="settings-background">Background theme</label><select id="settings-background"><option value="default">Original dark</option><option value="aurora">Aurora waves</option><option value="starfield">Moving starfield</option><option value="neongrid">Neon grid</option><option value="embers">Floating embers</option><option value="ocean">Deep ocean</option><option value="sunset">Synthwave sunset</option><option value="forest">Enchanted forest</option><option value="galaxy">Purple galaxy</option><option value="custom">My uploaded background</option></select></div>
       <div class="site-settings-field"><label for="settings-custom-background">Upload your own animated background</label><input id="settings-custom-background" type="file" accept=".webm,.mp4,.gif,.webp,video/webm,video/mp4,image/gif,image/webp"><p id="settings-custom-status" style="margin:0">Use WebM or MP4 video, or an animated GIF/WebP. Max file size: 25 MB.</p><button id="settings-custom-remove" type="button">Remove uploaded background</button></div>
@@ -2302,7 +2321,7 @@
         "horror": "Horror", "racing": "Racing", "sports": "Sports", "puzzle": "Puzzle", "strategy": "Strategy",
         "multiplayer": "Multiplayer", "platformer": "Platformer", "action": "Action", "adventure": "Adventure",
         "simulation": "Simulation", "simulator": "Simulation", "fighting": "Fighting", "music": "Music & Rhythm",
-        "rhythm": "Music & Rhythm", "idle": "Idle & Clicker", "clicker": "Idle & Clicker", "casual": "Casual"
+        "rhythm": "Music & Rhythm", "idle": "Idle & Clicker", "clicker": "Idle & Clicker", "shooter": "Shooter", "survival": "Survival", "rpg": "RPG", "role playing": "RPG", "party": "Party & Board", "board game": "Party & Board", "educational": "Educational", "other": "Other"
       };
       explicitLabels.forEach(label => { if (categoryAliases[label]) add(categoryAliases[label]); });
       const platformText = [game.platform, game.platforms, game.device, game.devices, game.tags]
@@ -2316,7 +2335,12 @@
       ];
       if (/\b(pc|windows|desktop)\b/.test(platformText) || pcPatterns.some(pattern => pattern.test(pcTitle))) add("PC Games");
 
-      if (!categories.length) add("Casual");
+      if (has(/shooter|fps|first person|third person|sniper|bullet hell|gunfight/)) add("Shooter");
+      if (has(/survival|crafting|zombie survival|hunger|shelter|wilderness|resource gathering/)) add("Survival");
+      if (has(/rpg|role playing|roleplay| jrpg|mmorpg|dungeon crawler|leveling|loot|quest|fantasy|turn based/)) add("RPG");
+      if (has(/party|board game|card game|trivia|quiz|jackbox|gartic|poker|blackjack|uno|monopoly|mahjong/)) add("Party & Board");
+      if (has(/educational|learning|learn to|math|typing|geography|spelling|science|coding|programming|language/)) add("Educational");
+      if (!categories.length) add("Other");
       return categories;
     }
     function categoryForGame(game) { return categoriesForGame(game)[0]; }
@@ -2324,7 +2348,7 @@
     function renderCategoryFilters() {
       const nav = document.getElementById("game-category-filters");
       if (!nav) return;
-      const categoryOrder = ["Horror","Racing","Sports","Puzzle","Strategy","Multiplayer","Platformer","Action","Adventure","Simulation","Fighting","Music & Rhythm","Idle & Clicker","Casual","PC Games"];
+      const categoryOrder = ["Action","Adventure","RPG","Shooter","Horror","Survival","Platformer","Racing","Sports","Fighting","Multiplayer","Party & Board","Puzzle","Strategy","Simulation","Idle & Clicker","Music & Rhythm","Educational","PC Games","Other"];
       const present = new Set(allGames.flatMap(categoriesForGame));
       const categories = ["all","favorites", ...categoryOrder.filter(category => present.has(category))];
       nav.replaceChildren();
@@ -2335,14 +2359,59 @@
       });
     }
 
-    function renderGames() {
-      const query = searchInput.value.trim().toLowerCase();
+    function normalizeSearchText(value) {
+      return String(value || "").toLowerCase()
+        .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+        .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+    }
+    function searchScore(game, terms) {
+      if (!terms.length) return 0;
+      const title = normalizeSearchText(game.title || "");
+      const url = normalizeSearchText(String(game.url || "") + " " + String(game.playUrl || ""));
+      const categories = normalizeSearchText(categoriesForGame(game).join(" "));
+      const metadata = normalizeSearchText([
+        game.description, game.summary, game.genre, game.genres, game.categories,
+        game.tags, game.platform, game.platforms, game.developer, game.publisher
+      ].flatMap(v => Array.isArray(v) ? v : [v]).filter(v => typeof v === "string").join(" "));
+      const all = [title, categories, metadata, url].join(" ");
+      let score = 0;
+      for (const term of terms) {
+        if (title === term) score += 120;
+        else if (title.startsWith(term)) score += 75;
+        else if (title.split(" ").some(word => word.startsWith(term))) score += 48;
+        else if (title.includes(term)) score += 34;
+        else if (categories.split(" ").some(word => word.startsWith(term))) score += 24;
+        else if (categories.includes(term)) score += 18;
+        else if (metadata.includes(term)) score += 12;
+        else if (url.includes(term)) score += 6;
+        else {
+          // Small typo tolerance: allow a query to match a word when its letters
+          // appear in order, without requiring them to be adjacent.
+          const fuzzy = title.split(" ").some(word => {
+            let at = 0;
+            for (const ch of word) { if (ch === term[at]) at++; if (at === term.length) return true; }
+            return false;
+          });
+          if (fuzzy && term.length >= 4) score += 5;
+          else return -1;
+        }
+      }
+      return score;
+    }
 
-      const filtered = allGames.filter(game => {
-        const title = String(game.title || "Untitled Game");
-        const categoryMatch = selectedCategory === "all" || (selectedCategory === "favorites" ? favoriteGameUrls.has(String(game.url || "")) : categoriesForGame(game).includes(selectedCategory));
-        return title.toLowerCase().includes(query) && matchesLetter(title) && categoryMatch;
-      });
+    function renderGames() {
+      const query = normalizeSearchText(searchInput.value);
+      const queryTerms = query.split(" ").filter(Boolean);
+
+      const ranked = allGames.map((game, index) => ({ game, index, score: searchScore(game, queryTerms) }));
+      const filtered = ranked
+        .filter(({game, score}) => {
+          const title = String(game.title || "Untitled Game");
+          const categoryMatch = selectedCategory === "all" || (selectedCategory === "favorites" ? favoriteGameUrls.has(String(game.url || "")) : categoriesForGame(game).includes(selectedCategory));
+          return score >= 0 && matchesLetter(title) && categoryMatch;
+        })
+        .sort((a,b) => b.score - a.score || a.index - b.index)
+        .map(item => item.game);
       container.replaceChildren();
       renderCategoryFilters();
 
@@ -2837,7 +2906,13 @@
         const api = { sync, rebuild }; pickers.push(api); return api;
       }
       const tileLabel = (b, o) => { const l = document.createElement("span"); l.className = "pick-label"; l.textContent = o.textContent; b.appendChild(l); };
-      buildPicker(hoverSelect, { cols:3, hint:"Hover over a card to see the effect. Click to choose it.", render:(b, o) => { b.dataset.effect = o.value; const c = document.createElement("span"); c.className = "hv-card"; b.appendChild(c); tileLabel(b, o); } });
+      const hoverPreviewCard = document.getElementById("settings-hover-preview-card");
+      function previewHoverEffect(effect) {
+        if (!hoverPreviewCard) return;
+        hoverPreviewCard.className = "settings-hover-preview-card preview-active effect-" + (["lift","glow","tilt","shine","pop","pulse","float","zoom","flip","none"].includes(effect) ? effect : "lift");
+      }
+      function clearHoverPreview() { if (hoverPreviewCard) hoverPreviewCard.className = "settings-hover-preview-card"; }
+      buildPicker(hoverSelect, { cols:3, hint:"Hover over an effect to preview it below. Click to choose it.", render:(b, o) => { b.dataset.effect = o.value; const c = document.createElement("span"); c.className = "hv-card"; b.appendChild(c); tileLabel(b, o); }, onEnter:(v) => previewHoverEffect(v), onLeave:() => clearHoverPreview() });
       buildPicker(backgroundSelect, { cols:3, hint:"Hover a theme to preview it on the page. Click, then Save.", render:(b, o) => {
         const t = document.createElement("span"); t.className = "bg-thumb";
         if (backgrounds[o.value]) { t.style.background = backgrounds[o.value].page; t.style.backgroundSize = "cover"; }
