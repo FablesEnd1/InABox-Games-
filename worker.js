@@ -20,6 +20,78 @@ async function wait(ms) {
 // Fetch the raw Index.html source from Apps Script, not its HtmlService iframe wrapper.
 
 
+// Provide the small google.script.run interface used by the existing page.
+// This is only a JavaScript bridge; it does not alter the page's HTML or styling.
+function injectAppsScriptBridge(html) {
+  if (html.includes("window.__INABOX_APPS_SCRIPT_BRIDGE__")) return html;
+  const bridge = `<script>
+(function () {
+  if (window.__INABOX_APPS_SCRIPT_BRIDGE__) return;
+  window.__INABOX_APPS_SCRIPT_BRIDGE__ = true;
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+
+  function makeRunner() {
+    var successHandler = null;
+    var failureHandler = null;
+    var runner = new Proxy({}, {
+      get: function (_target, property) {
+        if (property === "withSuccessHandler") return function (fn) {
+          successHandler = typeof fn === "function" ? fn : null;
+          return runner;
+        };
+        if (property === "withFailureHandler") return function (fn) {
+          failureHandler = typeof fn === "function" ? fn : null;
+          return runner;
+        };
+        if (property === "withUserObject") return function () { return runner; };
+        if (typeof property !== "string") return undefined;
+
+        return function () {
+          var args = Array.prototype.slice.call(arguments);
+          var onSuccess = successHandler;
+          var onFailure = failureHandler;
+          successHandler = null;
+          failureHandler = null;
+
+          fetch("/__inabox_api", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ method: property, args: args })
+          })
+          .then(function (response) {
+            return response.text().then(function (body) {
+              var data;
+              try { data = JSON.parse(body); }
+              catch (_) { throw new Error("The game service returned an invalid response."); }
+              if (!response.ok || !data.ok) throw new Error(data.error || ("Request failed (" + response.status + ")."));
+              return data.result;
+            });
+          })
+          .then(function (result) {
+            if (onSuccess) onSuccess(result);
+          })
+          .catch(function (error) {
+            if (onFailure) onFailure({ message: error && error.message ? error.message : String(error) });
+            else console.error("InABox Apps Script call failed:", property, error);
+          });
+          return runner;
+        };
+      }
+    });
+    return runner;
+  }
+
+  Object.defineProperty(window.google.script, "run", {
+    configurable: true,
+    get: makeRunner
+  });
+})();
+</script>`;
+  if (/<\/head\s*>/i.test(html)) return html.replace(/<\/head\s*>/i, bridge + "</head>");
+  return bridge + html;
+}
+
 async function serveAppsScriptPage(env) {
   const configuredEndpoint = env.APPS_SCRIPT_EXEC_URL;
   if (!configuredEndpoint) return null;
