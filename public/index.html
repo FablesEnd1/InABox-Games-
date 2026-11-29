@@ -2317,10 +2317,10 @@
         .filter(value => typeof value === "string")
         .map(value => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
       const categoryAliases = {
-        "pc": "PC Games", "pc game": "PC Games", "pc games": "PC Games", "windows": "PC Games", "desktop": "PC Games", "computer": "PC Games",
+        "pc": "PC Games", "pc game": "PC Games", "pc games": "PC Games", "windows": "PC Games", "desktop": "PC Games", "computer": "PC Games", "computer game": "PC Games", "computer games": "PC Games", "desktop game": "PC Games", "desktop games": "PC Games", "steam deck": "PC Games", "pc only": "PC Games",
         "horror": "Horror", "racing": "Racing", "sports": "Sports", "puzzle": "Puzzle", "strategy": "Strategy",
         "multiplayer": "Multiplayer", "platformer": "Platformer", "action": "Action", "adventure": "Adventure",
-        "simulation": "Simulation", "simulator": "Simulation", "fighting": "Fighting", "music": "Music & Rhythm",
+        "simulation": "Simulation", "simulator": "Simulation", "fighting": "Fighting",
         "idle": "Idle & Clicker", "clicker": "Idle & Clicker", "shooter": "Shooter", "survival": "Survival", "rpg": "RPG", "role playing": "RPG", "party": "Party & Board", "board game": "Party & Board"
       };
       explicitLabels.forEach(label => { if (categoryAliases[label]) add(categoryAliases[label]); });
