@@ -20,6 +20,50 @@ async function wait(ms) {
 // Fetch the raw Index.html source from Apps Script, not its HtmlService iframe wrapper.
 
 
+// Install the Apps Script-compatible client bridge without changing page markup or styling.
+function injectAppsScriptBridge(html) {
+  if (html.includes("data-inabox-apps-script-bridge")) return html;
+  const bridge = `<script data-inabox-apps-script-bridge>
+  (function () {
+    window.google = window.google || {};
+    window.google.script = window.google.script || {};
+    function makeRunner(success, failure, userObject) {
+      return new Proxy({}, {
+        get: function (_, method) {
+          if (method === "withSuccessHandler") return function (fn) { return makeRunner(fn, failure, userObject); };
+          if (method === "withFailureHandler") return function (fn) { return makeRunner(success, fn, userObject); };
+          if (method === "withUserObject") return function (obj) { return makeRunner(success, failure, obj); };
+          if (method === "then") return undefined;
+          return function () {
+            var args = Array.prototype.slice.call(arguments);
+            fetch("/__inabox_api", {
+              method: "POST",
+              headers: {"Content-Type":"application/json"},
+              body: JSON.stringify({method:String(method), args:args})
+            }).then(function (response) {
+              return response.json().then(function (data) {
+                if (!response.ok || !data || data.ok !== true) {
+                  throw new Error(data && data.error ? data.error : "Apps Script request failed.");
+                }
+                return data.result;
+              });
+            }).then(function (result) {
+              if (typeof success === "function") success(result, userObject);
+            }).catch(function (error) {
+              if (typeof failure === "function") failure(error, userObject);
+              else console.error("InABox Apps Script bridge:", error);
+            });
+          };
+        }
+      });
+    }
+    window.google.script.run = makeRunner(null, null, null);
+  })();
+  </script>`;
+  const headEnd = html.toLowerCase().lastIndexOf("</head>");
+  return headEnd >= 0 ? html.slice(0, headEnd) + bridge + html.slice(headEnd) : bridge + html;
+}
+
 async function serveAppsScriptPage(env) {
   const configuredEndpoint = env.APPS_SCRIPT_EXEC_URL;
   if (!configuredEndpoint) return null;
@@ -38,49 +82,7 @@ async function serveAppsScriptPage(env) {
     // A non-raw HtmlService response is Google's wrapper, not the Index.html document.
     if (lowerHtml.includes("sandboxframe") || lowerHtml.includes("usercodeapppanel")) return null;
 
-    // Provide the google.script.run interface used by Index.html via the
-    // existing allow-listed Apps Script POST API.
-    const bridge = `<script>
-    (function () {
-      window.google = window.google || {};
-      window.google.script = window.google.script || {};
-      function makeRunner(success, failure, userObject) {
-        return new Proxy({}, {
-          get: function (_, method) {
-            if (method === "withSuccessHandler") return function (fn) { return makeRunner(fn, failure, userObject); };
-            if (method === "withFailureHandler") return function (fn) { return makeRunner(success, fn, userObject); };
-            if (method === "withUserObject") return function (obj) { return makeRunner(success, failure, obj); };
-            if (method === "then") return undefined;
-            return function () {
-              var args = Array.prototype.slice.call(arguments);
-              fetch("/__inabox_api", {
-                method: "POST",
-                headers: {"Content-Type":"application/json"},
-                body: JSON.stringify({method:String(method), args:args})
-              }).then(function (response) {
-                return response.json().then(function (data) {
-                  if (!response.ok || !data || data.ok !== true) {
-                    throw new Error(data && data.error ? data.error : "Apps Script request failed.");
-                  }
-                  return data.result;
-                });
-              }).then(function (result) {
-                if (typeof success === "function") success(result, userObject);
-              }).catch(function (error) {
-                if (typeof failure === "function") failure(error, userObject);
-                else console.error("InABox Apps Script bridge:", error);
-              });
-            };
-          }
-        });
-      }
-      window.google.script.run = makeRunner(null, null, null);
-    })();
-    </script>`;
-    const headEnd = html.toLowerCase().lastIndexOf("</head>");
-    if (headEnd >= 0) html = html.slice(0, headEnd) + bridge + html.slice(headEnd);
-    else html = bridge + html;
-
+    html = injectAppsScriptBridge(html);
     const headers = new Headers(upstream.headers);
     headers.delete("Content-Encoding");
     headers.delete("Content-Length");
@@ -187,6 +189,14 @@ export default {
       headers.set("Content-Type", "text/html; charset=utf-8");
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
       headers.set("Pragma", "no-cache");
+      if (asset.ok) {
+        const page = injectAppsScriptBridge(await asset.text());
+        headers.delete("Content-Length");
+        headers.delete("Content-Encoding");
+        headers.delete("Content-Security-Policy");
+        headers.set("X-InABox-Page-Source", "static-assets-with-apps-script-bridge");
+        return new Response(page, {status:asset.status, statusText:asset.statusText, headers});
+      }
     }
     // Keep the browser default cross-origin policy so third-party game iframes can load.
     return new Response(asset.body, {
