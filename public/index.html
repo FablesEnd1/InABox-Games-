@@ -1340,6 +1340,45 @@
     fullscreenEscapeHint.textContent = "Press Esc again to exit fullscreen";
     gamePlayerShell.appendChild(fullscreenEscapeHint);
 
+    function handleGameEscape(event) {
+      if (event.key !== "Escape" || !gamePlayerModal.classList.contains("open")) return;
+      if (!fullscreenEscapeArmed) {
+        fullscreenEscapeArmed = true;
+        fullscreenEscapeHint.textContent = "Press Esc again to exit the game";
+        fullscreenEscapeHint.classList.add("visible");
+        clearTimeout(fullscreenEscapeTimer);
+        fullscreenEscapeTimer = setTimeout(() => {
+          fullscreenEscapeArmed = false;
+          fullscreenEscapeHint.classList.remove("visible");
+        }, 2200);
+        // Let the first Escape reach the game so its own pause/menu can open.
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+      fullscreenEscapeArmed = false;
+      clearTimeout(fullscreenEscapeTimer);
+      fullscreenEscapeHint.classList.remove("visible");
+      closeGame();
+    }
+
+    function attachGameFrameEscape(frame) {
+      if (!frame) return;
+      frame.addEventListener("load", () => {
+        try {
+          const doc = frame.contentDocument;
+          if (doc && !doc.__inaboxEscapeHandlerAttached) {
+            doc.__inaboxEscapeHandlerAttached = true;
+            doc.addEventListener("keydown", handleGameEscape, true);
+          }
+        } catch (_) {
+          // Cross-origin games cannot expose their keyboard events to the host page.
+        }
+      });
+    }
+    attachGameFrameEscape(gamePlayerFrame);
+
     function destroyGameFrame() {
       const oldFrame = gamePlayerFrame;
       try { oldFrame.contentWindow.postMessage({ type:"inabox-stop-game" }, "*"); } catch (_) {}
@@ -1353,6 +1392,7 @@
       freshFrame.src = "about:blank";
       oldFrame.replaceWith(freshFrame);
       gamePlayerFrame = freshFrame;
+      attachGameFrameEscape(gamePlayerFrame);
     }
 
     function closeGame() {
@@ -1422,10 +1462,21 @@
         gamePlayerShell.classList.remove("is-fullscreen-fallback");
         gamePlayerShell.classList.add("is-fullscreen");
       } else if (!gamePlayerShell.classList.contains("is-fullscreen-fallback")) {
+        const wasFullscreen = gamePlayerShell.classList.contains("is-fullscreen");
         gamePlayerShell.classList.remove("is-fullscreen");
+        // Browsers consume the first Escape to leave native fullscreen before
+        // page scripts can see it. Count that as the first of the two presses.
+        if (wasFullscreen && gamePlayerModal.classList.contains("open")) {
+          fullscreenEscapeArmed = true;
+          fullscreenEscapeHint.textContent = "Press Esc again to exit the game";
+          fullscreenEscapeHint.classList.add("visible");
+          clearTimeout(fullscreenEscapeTimer);
+          fullscreenEscapeTimer = setTimeout(() => {
+            fullscreenEscapeArmed = false;
+            fullscreenEscapeHint.classList.remove("visible");
+          }, 2200);
+        }
       }
-      fullscreenEscapeArmed = false;
-      fullscreenEscapeHint.classList.remove("visible");
       syncGameFullscreenUi();
     }
     document.addEventListener("fullscreenchange", handleFullscreenChange);
@@ -1453,31 +1504,7 @@
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
     });
     gamePlayerModal.addEventListener("click", event => { if (event.target === gamePlayerModal) closeGame(); });
-    document.addEventListener("keydown", event => {
-      if (event.key !== "Escape" || !gamePlayerModal.classList.contains("open")) return;
-      if (document.fullscreenElement === gamePlayerShell || document.webkitFullscreenElement === gamePlayerShell) return;
-      if (gamePlayerShell.classList.contains("is-fullscreen-fallback")) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if (!fullscreenEscapeArmed) {
-          fullscreenEscapeArmed = true;
-          fullscreenEscapeHint.classList.add("visible");
-          clearTimeout(fullscreenEscapeTimer);
-          fullscreenEscapeTimer = setTimeout(() => {
-            fullscreenEscapeArmed = false;
-            fullscreenEscapeHint.classList.remove("visible");
-          }, 1800);
-          return;
-        }
-        fullscreenEscapeArmed = false;
-        clearTimeout(fullscreenEscapeTimer);
-        fullscreenEscapeHint.classList.remove("visible");
-        gamePlayerShell.classList.remove("is-fullscreen", "is-fullscreen-fallback");
-        fullscreenButton.textContent = "Fullscreen";
-        return;
-      }
-      closeGame();
-    });
+    document.addEventListener("keydown", handleGameEscape, true);
 
     const addGameBackdrop = document.getElementById("add-game-backdrop");
     document.getElementById("admin-add-game").addEventListener("click", () => addGameBackdrop.classList.add("open"));
