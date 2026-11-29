@@ -17,35 +17,6 @@ async function wait(ms) {
 // Apps Script ContentService responds to POST with a redirect to a temporary
 // script.googleusercontent.com URL. Handle that redirect explicitly so the
 // POST is sent only once, then retrieve the temporary response as a GET.
-// Serve the current homepage from the deployed Apps Script project.
-// This keeps the Cloudflare page in sync with the Apps Script Index.html
-// without requiring a separate static HTML upload or Worker redeploy.
-async function serveAppsScriptPage(env) {
-  const endpoint = env.APPS_SCRIPT_EXEC_URL;
-  if (!endpoint) return null;
-  try {
-    const upstream = await fetch(endpoint, {
-      method: "GET",
-      headers: {"Accept":"text/html", "Cache-Control":"no-cache"},
-      redirect: "follow"
-    });
-    if (!upstream.ok) return null;
-    const headers = new Headers(upstream.headers);
-    headers.set("Content-Type", "text/html; charset=utf-8");
-    headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-    headers.set("Pragma", "no-cache");
-    headers.set("X-InABox-Page-Source", "google-apps-script");
-    return new Response(upstream.body, {
-      status: upstream.status,
-      statusText: upstream.statusText,
-      headers
-    });
-  } catch (error) {
-    console.error("Could not load the Apps Script homepage:", error);
-    return null;
-  }
-}
-
 async function callAppsScript(request, env) {
   const endpoint = env.APPS_SCRIPT_EXEC_URL;
   if (!endpoint) return jsonResponse({ok:false,error:"The Apps Script URL is not configured in Cloudflare."}, 500);
@@ -122,14 +93,6 @@ export default {
         return new Response("Method Not Allowed", {status:405, headers:{Allow:"POST"}});
       }
       return callAppsScript(request, env);
-    }
-
-    // The root page is read from the deployed Apps Script project on each
-    // visit, so publishing its Index.html updates the Worker page automatically.
-    // Keep the static asset as a safety fallback if Apps Script is unavailable.
-    if (url.pathname === "/" || url.pathname === "/index.html") {
-      const livePage = await serveAppsScriptPage(env);
-      if (livePage) return livePage;
     }
 
     const asset = await env.ASSETS.fetch(request);
