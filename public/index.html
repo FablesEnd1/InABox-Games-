@@ -1786,6 +1786,8 @@
     }
 
     let randomShownItem = null, randomShownImg = null;
+    let randomImageDeck = [];
+    let randomImageDeckSignature = "";
     function paintRandomCover(cover, img, item) {
       cover.replaceChildren();
       img.className = "random-card-image";
@@ -1801,10 +1803,28 @@
       const card = document.getElementById("random-game-card");
       if (!card || !randomImageCache.size || gamePlayerModal.classList.contains("open")) return;
       const loaded = [...randomImageCache.values()];
-      let choices = loaded.filter(entry => entry.item.url !== lastRandomImageUrl);
-      if (!choices.length) choices = loaded;
-      if (!choices.length) return;
-      const chosen = choices[Math.floor(Math.random() * choices.length)];
+      // Shuffle-bag selection: every distinct loaded image appears once per
+      // round, so no image can dominate through repeated random draws.
+      const signature = loaded.map(entry => entry.item.url).sort().join("\n");
+      if (signature !== randomImageDeckSignature || !randomImageDeck.length) {
+        randomImageDeck = loaded.map(entry => entry.item.url);
+        for (let i = randomImageDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [randomImageDeck[i], randomImageDeck[j]] = [randomImageDeck[j], randomImageDeck[i]];
+        }
+        // Avoid repeating the last image at the boundary between rounds.
+        if (randomImageDeck.length > 1 && randomImageDeck[randomImageDeck.length - 1] === lastRandomImageUrl) {
+          [randomImageDeck[0], randomImageDeck[randomImageDeck.length - 1]] =
+            [randomImageDeck[randomImageDeck.length - 1], randomImageDeck[0]];
+        }
+        randomImageDeckSignature = signature;
+      }
+      const nextUrl = randomImageDeck.pop();
+      const chosen = randomImageCache.get(nextUrl);
+      if (!chosen) {
+        randomImageDeckSignature = "";
+        return updateRandomCardImage();
+      }
       lastRandomImageUrl = chosen.item.url;
       randomShownItem = chosen.item;
       randomShownImg = chosen.img;
