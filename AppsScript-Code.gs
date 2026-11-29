@@ -8,7 +8,14 @@ const SITE_PREFIX =
 const CACHE_SECONDS = 21600;
 const SAVED_ARTWORK_FILE = "InABoxGames_ArtworkCache_v1.json";
 
-function doGet() {
+function doGet(e) {
+  // Cloudflare requests the raw Index.html source so it can serve the actual
+  // page document instead of Google's HtmlService iframe wrapper.
+  if (e && e.parameter && e.parameter.raw === "1") {
+    return ContentService
+      .createTextOutput(HtmlService.createHtmlOutputFromFile("Index").getContent())
+      .setMimeType(ContentService.MimeType.TEXT);
+  }
   return HtmlService.createHtmlOutputFromFile("Index")
     .setTitle("InABox Games")
     // Allow this web app to be embedded in the GitHub Pages iframe.
