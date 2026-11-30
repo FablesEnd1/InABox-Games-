@@ -36,6 +36,16 @@ async function wait(ms) {
 // This is only a JavaScript bridge; it does not alter the page's HTML or styling.
 function injectAppsScriptBridge(html) {
   if (html.includes("window.__INABOX_APPS_SCRIPT_BRIDGE__")) return html;
+
+  // The site's COEP:credentialless policy also applies to nested frames.
+  // Mark only external/embedded game frames credentialless so third-party
+  // games can load without changing same-origin games' normal storage.
+  html = html.replace(
+    '      const needsEmbedFetch = !code && !!(game && game.hasEmbed);',
+    '      const needsEmbedFetch = !code && !!(game && game.hasEmbed);\n' +
+    '      const externalGameUrl = !!source && new URL(source, location.href).origin !== location.origin;\n' +
+    '      gamePlayerFrame.credentialless = externalGameUrl || !!code || needsEmbedFetch;'
+  );
   const bridge = `<script>
 (function () {
   if (window.__INABOX_APPS_SCRIPT_BRIDGE__) return;
