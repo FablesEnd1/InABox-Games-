@@ -42,7 +42,8 @@ function injectAppsScriptBridge(html) {
     '      const needsEmbedFetch = !code && !!(game && game.hasEmbed);',
     '      const needsEmbedFetch = !code && !!(game && game.hasEmbed);\n' +
     '      const externalGameUrl = !!source && new URL(source, location.href).origin !== location.origin;\n' +
-    '      gamePlayerFrame.credentialless = externalGameUrl || !!code || needsEmbedFetch;'
+    '      gamePlayerFrame.credentialless = externalGameUrl || !!code || needsEmbedFetch;\\n' +
+    '      gamePlayerFrame.allow = [gamePlayerFrame.allow, "cross-origin-isolated"].filter(Boolean).join("; ");'
   );
   if (html.includes("window.__INABOX_APPS_SCRIPT_BRIDGE__")) return html;
 
