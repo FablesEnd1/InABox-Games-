@@ -35,8 +35,6 @@ async function wait(ms) {
 // Provide the small google.script.run interface used by the existing page.
 // This is only a JavaScript bridge; it does not alter the page's HTML or styling.
 function injectAppsScriptBridge(html) {
-  if (html.includes("window.__INABOX_APPS_SCRIPT_BRIDGE__")) return html;
-
   // The site's COEP:credentialless policy also applies to nested frames.
   // Mark only external/embedded game frames credentialless so third-party
   // games can load without changing same-origin games' normal storage.
@@ -46,6 +44,8 @@ function injectAppsScriptBridge(html) {
     '      const externalGameUrl = !!source && new URL(source, location.href).origin !== location.origin;\n' +
     '      gamePlayerFrame.credentialless = externalGameUrl || !!code || needsEmbedFetch;'
   );
+  if (html.includes("window.__INABOX_APPS_SCRIPT_BRIDGE__")) return html;
+
   const bridge = `<script>
 (function () {
   if (window.__INABOX_APPS_SCRIPT_BRIDGE__) return;
@@ -268,10 +268,18 @@ export default {
       headers.delete("Content-Length");
       headers.set("X-InABox-Page-Source", "static-fallback-with-api-bridge");
     }
-    return withCrossOriginIsolation(new Response(body, {
+    const response = new Response(body, {
       status:asset.status,
       statusText:asset.statusText,
       headers
-    }));
+    });
+
+    // Only the top-level game library needs cross-origin isolation for
+    // SharedArrayBuffer. Applying COEP to standalone game HTML documents
+    // breaks many third-party games and their own embedded resources.
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      return withCrossOriginIsolation(response);
+    }
+    return response;
   }
 };
