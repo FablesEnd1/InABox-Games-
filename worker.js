@@ -10,6 +10,18 @@ function jsonResponse(payload, status = 200) {
   });
 }
 
+function withCrossOriginIsolation(response) {
+  const headers = new Headers(response.headers);
+  headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  headers.set("Cross-Origin-Embedder-Policy", "credentialless");
+  headers.set("Origin-Agent-Cluster", "?1");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
 async function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -226,7 +238,7 @@ export default {
     // The static asset remains a fallback if the Apps Script endpoint is unavailable.
     if (url.pathname === "/" || url.pathname === "/index.html") {
       const livePage = await serveAppsScriptPage(env);
-      if (livePage) return livePage;
+      if (livePage) return withCrossOriginIsolation(livePage);
     }
 
     const asset = await env.ASSETS.fetch(request);
@@ -246,11 +258,10 @@ export default {
       headers.delete("Content-Length");
       headers.set("X-InABox-Page-Source", "static-fallback-with-api-bridge");
     }
-    // Keep the browser default cross-origin policy so third-party game iframes can load.
-    return new Response(body, {
+    return withCrossOriginIsolation(new Response(body, {
       status:asset.status,
       statusText:asset.statusText,
       headers
-    });
+    }));
   }
 };
