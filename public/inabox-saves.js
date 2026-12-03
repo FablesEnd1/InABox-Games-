@@ -554,9 +554,25 @@
         openGame(match);
         return;
       }
-      if (Date.now() - started < 30000) setTimeout(attempt, 200);
+      if (Date.now() - started < 120000) setTimeout(attempt, 250);
     })();
   })();
+
+  // Some browsers isolate the page but not the frames inside it. Check that an
+  // embedded same-origin document really inherits isolation before relying on it.
+  var childIsolated = null;
+  function frameIsolationWorks() {
+    if (childIsolated !== null) return childIsolated;
+    childIsolated = false;
+    try {
+      var probe = document.createElement("iframe");
+      probe.style.display = "none";
+      (document.body || document.documentElement).appendChild(probe);
+      childIsolated = !!(probe.contentWindow && probe.contentWindow.crossOriginIsolated === true);
+      probe.remove();
+    } catch (_) {}
+    return childIsolated;
+  }
 
   function waitingNote(frame) {
     srcdocDesc.set.call(frame, '<!doctype html><body style="margin:0;background:#000;color:#888;font:14px system-ui,sans-serif;display:grid;place-items:center;height:100vh">Starting game...</body>');
@@ -607,9 +623,10 @@
           if (/<script/i.test(html)) {
             // Uploaded/embedded game: wants isolation for SharedArrayBuffer.
             var g = activeGameRef();
-            if (MODE === "dip" && window.crossOriginIsolated !== true && !(g && g.swfGame) && canSwitchTo("coep") &&
+            var isolatedHere = window.crossOriginIsolated === true && frameIsolationWorks();
+            if (MODE === "dip" && !isolatedHere && !(g && g.swfGame) && canSwitchTo("coep") &&
                 switchModeAndReopen("coep")) return;
-            if (MODE === "dip") {
+            if (MODE === "dip" && (isolatedHere || !canSwitchTo("coep"))) {
               // Document-Isolation-Policy keeps this game isolated without a
               // credentialless frame, so it uses the browser's normal,
               // permanent storage (localStorage, IndexedDB, OPFS, caches, and
