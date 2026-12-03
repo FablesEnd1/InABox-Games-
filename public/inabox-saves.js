@@ -365,18 +365,32 @@
   }
   window.inaboxFlushGameSaves = flushSaves;
 
-  /* ---------------- Link games: open on /play when that is safe ---------------- */
-  // A game page whose own server sends no Cross-Origin-Embedder-Policy never
-  // has cross-origin isolation, even on its own site. Opening it on the
-  // (non-isolated) /play page is therefore exactly its normal environment,
-  // and there the browser keeps its saves permanently. Games that do send
-  // COEP, or whose check fails, stay in the library player as before.
+  /* ---------------- Isolation mode (keeps link games saving in the popup) ---------------- */
+  // The library page is normally served with Document-Isolation-Policy
+  // ("dip" mode): the library and uploaded games are cross-origin isolated
+  // (SharedArrayBuffer works), while games linked from other websites load
+  // as normal iframes, so the browser keeps their saves permanently.
+  //
+  // Two rare cases need the older COOP/COEP setup ("coep" mode):
+  //   - a linked game whose own server sends Cross-Origin-Embedder-Policy
+  //     (it relies on isolation, which it only gets under coep mode);
+  //   - a browser without Document-Isolation-Policy (e.g. Firefox) opening an
+  //     uploaded game, which may need SharedArrayBuffer.
+  // Then the library reloads once in the right mode and reopens the same game
+  // in the popup. The mode is remembered in a cookie read by worker.js.
   var srcDesc = typeof HTMLIFrameElement !== "undefined" &&
     Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "src");
-  var MODE_KEY = "inabox_game_open_mode_v1";
-  var MODE_TTL = 3 * 24 * 60 * 60 * 1000;
+  var MODE = /(?:^|;\s*)inabox_mode=coep(?:;|$)/.test(document.cookie) ? "coep" : "dip";
+  var CHECK_KEY = "inabox_game_isolation_check_v1";
+  var CHECK_TTL = 3 * 24 * 60 * 60 * 1000;
+  var COEP_WORKS_KEY = "inabox_coep_mode_isolates";
+  if (MODE === "coep") {
+    try { localStorage.setItem(COEP_WORKS_KEY, String(window.crossOriginIsolated === true)); } catch (_) {}
+  }
+  function coepModeMayIsolate() {
+    try { return localStorage.getItem(COEP_WORKS_KEY) !== "false"; } catch (_) { return true; }
+  }
 
-  function routingOn() { return window.crossOriginIsolated === true && !!srcDesc && !!srcdocDesc; }
   function externalHttp(value) {
     try {
       var u = new URL(String(value), location.href);
@@ -392,70 +406,96 @@
     if (frames.length !== 1 || frames[0].hasAttribute("srcdoc")) return null;
     return externalHttp(frames[0].getAttribute("src") || "");
   }
-  function readModes() { try { return JSON.parse(localStorage.getItem(MODE_KEY) || "{}") || {}; } catch (_) { return {}; } }
-  function canOpenOnPlayPage(url) {
-    var cached = readModes()[url];
-    if (cached && Date.now() - cached.t < MODE_TTL) return Promise.resolve(cached.play);
+  function readChecks() { try { return JSON.parse(localStorage.getItem(CHECK_KEY) || "{}") || {}; } catch (_) { return {}; } }
+  // Resolves "coep" if the game's own page asks for isolation, "dip" if not,
+  // or null if it could not be checked.
+  function modeForLink(url) {
+    var cached = readChecks()[url];
+    if (cached && Date.now() - cached.t < CHECK_TTL) return Promise.resolve(cached.mode);
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
     return fetch("/__inabox_probe?url=" + encodeURIComponent(url), { signal: ctrl && ctrl.signal, cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         clearTimeout(timer);
-        if (!d || d.ok !== true) return false; // could not check: keep the old behaviour
-        var play = d.needsIsolation === false;
-        var modes = readModes(); modes[url] = { play: play, t: Date.now() };
-        try { localStorage.setItem(MODE_KEY, JSON.stringify(modes)); } catch (_) {}
-        return play;
+        if (!d || d.ok !== true) return null;
+        var mode = d.needsIsolation ? "coep" : "dip";
+        var checks = readChecks(); checks[url] = { mode: mode, t: Date.now() };
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(checks)); } catch (_) {}
+        return mode;
       })
-      .catch(function () { clearTimeout(timer); return false; });
+      .catch(function () { clearTimeout(timer); return null; });
   }
   function playerOpen() {
     var modal = document.getElementById("game-player-modal");
     return !!modal && modal.classList.contains("open");
   }
-  function css(el, prop) { try { return el ? getComputedStyle(el).getPropertyValue(prop) : ""; } catch (_) { return ""; } }
-  function goToPlayPage(frame, plan) {
-    var bar = document.querySelector(".game-player-bar");
-    var btn = document.getElementById("game-player-fullscreen");
-    var shell = document.querySelector(".game-player-shell");
-    var titleEl = document.getElementById("game-player-title");
-    var returnScroll = 0;
-    try { returnScroll = gameReturnScrollY; } catch (_) { returnScroll = window.scrollY || 0; }
-    var allow = String(frame.getAttribute("allow") || "").split(";").map(function (x) { return x.trim(); })
-      .filter(function (x) { return x && x !== "cross-origin-isolated"; }).join("; ");
-    var data = {
-      kind: plan.kind, url: plan.url, html: plan.html,
-      title: titleEl ? titleEl.textContent.trim() : "",
-      allow: allow, referrerPolicy: frame.getAttribute("referrerpolicy") || "",
-      hideBar: !!(shell && shell.classList.contains("hide-game-bar")),
-      returnScroll: returnScroll,
-      style: {
-        barBg: css(bar, "background-color"), barBorder: css(bar, "border-bottom-color"),
-        text: css(titleEl, "color"), font: css(document.body, "font-family"),
-        btnBg: css(btn, "background-color"), btnBorder: css(btn, "border-top-color"),
-        btnColor: css(btn, "color"), btnRadius: css(btn, "border-top-left-radius")
-      }
-    };
-    try { sessionStorage.setItem("inabox-play", JSON.stringify(data)); }
-    catch (_) { return false; }
-    // Leave the library tidy so Back shows it exactly as it was.
-    try { if (typeof closeGame === "function") closeGame(); } catch (_) {}
-    try { sessionStorage.setItem("inabox-return-scroll", String(returnScroll || 0)); } catch (_) {}
-    location.assign("/play");
+  function activeGameRef() {
+    try { return typeof activeGame !== "undefined" ? activeGame : null; } catch (_) { return null; }
+  }
+  function gameIdentity(game) {
+    return game ? String(game.url || game.playUrl || game.title || "") : "";
+  }
+
+  var REOPEN_KEY = "inabox-reopen-game";
+  var reopenedId = null; // the game this page reloaded for: never switch again for it
+  function canSwitchTo(mode) {
+    if (mode === MODE || !navigator.cookieEnabled) return false;
+    if (mode === "coep" && !coepModeMayIsolate()) return false; // e.g. Safari: no gain
+    return !(reopenedId && gameIdentity(activeGameRef()) === reopenedId);
+  }
+  function switchModeAndReopen(mode) {
+    var game = activeGameRef();
+    var id = gameIdentity(game);
+    if (!id) return false;
+    var scroll = 0;
+    try { scroll = gameReturnScrollY; } catch (_) { scroll = window.scrollY || 0; }
+    try {
+      sessionStorage.setItem(REOPEN_KEY, JSON.stringify({ id: id, title: game.title || "", scroll: scroll || 0 }));
+    } catch (_) { return false; }
+    document.cookie = "inabox_mode=" + mode + "; path=/; max-age=31536000; SameSite=Lax";
+    location.reload();
     return true;
   }
+  // After a mode switch: reopen the game in the popup once the catalog is loaded.
+  (function reopenAfterSwitch() {
+    var data = null;
+    try { data = JSON.parse(sessionStorage.getItem(REOPEN_KEY) || "null"); sessionStorage.removeItem(REOPEN_KEY); } catch (_) {}
+    if (!data || !data.id) return;
+    reopenedId = data.id;
+    var started = Date.now();
+    (function attempt() {
+      var list = null;
+      try { list = typeof allGames !== "undefined" ? allGames : null; } catch (_) {}
+      var match = Array.isArray(list) && list.filter(function (g) { return gameIdentity(g) === data.id; })[0];
+      if (match && typeof openGame === "function") {
+        window.scrollTo(0, data.scroll || 0);
+        openGame(match);
+        return;
+      }
+      if (Date.now() - started < 30000) setTimeout(attempt, 200);
+    })();
+  })();
+
   function waitingNote(frame) {
     srcdocDesc.set.call(frame, '<!doctype html><body style="margin:0;background:#000;color:#888;font:14px system-ui,sans-serif;display:grid;place-items:center;height:100vh">Starting game...</body>');
   }
-  function routeOrProceed(frame, plan, proceed) {
+  // In dip mode, choose storage per game: linked pages get normal permanent
+  // storage; script games get a private partition managed by the save layer
+  // above. In coep mode the page's own choice is left untouched.
+  function setCredentialless(frame, value) {
+    if (MODE === "dip" && supported) frame.credentialless = value;
+  }
+
+  function loadLink(frame, url, proceed) {
     var token = {};
     frame.__inaboxRouteToken = token;
     waitingNote(frame);
-    canOpenOnPlayPage(plan.probeUrl).then(function (play) {
+    modeForLink(url).then(function (needed) {
       if (frame.__inaboxRouteToken !== token || !frame.isConnected || !playerOpen()) return;
       frame.__inaboxRouteToken = null;
-      if (play && goToPlayPage(frame, plan)) return;
+      if (needed && canSwitchTo(needed) && switchModeAndReopen(needed)) return;
+      setCredentialless(frame, false);
       proceed();
     });
   }
@@ -476,10 +516,20 @@
         var frame = this;
         if (frame.id !== FRAME_ID) { srcdocDesc.set.call(frame, value); return; }
         frame.__inaboxRouteToken = null;
-        var url = routingOn() && playerOpen() ? wrapperFrameUrl(String(value)) : null;
-        if (url) {
-          routeOrProceed(frame, { kind: "html", html: String(value), probeUrl: url }, function () { setSrcdoc(frame, value); });
-          return;
+        var html = String(value);
+        if (playerOpen()) {
+          var url = wrapperFrameUrl(html);
+          if (url) {
+            loadLink(frame, url, function () { setSrcdoc(frame, value); });
+            return;
+          }
+          if (/<script/i.test(html)) {
+            // Uploaded/embedded game: wants isolation for SharedArrayBuffer.
+            var g = activeGameRef();
+            if (MODE === "dip" && window.crossOriginIsolated !== true && !(g && g.swfGame) && canSwitchTo("coep") &&
+                switchModeAndReopen("coep")) return;
+            setCredentialless(frame, true);
+          }
         }
         setSrcdoc(frame, value);
       }
@@ -492,32 +542,19 @@
         var frame = this;
         if (frame.id !== FRAME_ID) { srcDesc.set.call(frame, value); return; }
         frame.__inaboxRouteToken = null;
-        var url = routingOn() && playerOpen() ? externalHttp(value) : null;
+        var url = playerOpen() ? externalHttp(value) : null;
         if (url) {
-          routeOrProceed(frame, { kind: "url", url: url, probeUrl: url }, function () {
+          loadLink(frame, url, function () {
             frame.removeAttribute("srcdoc");
             srcDesc.set.call(frame, value);
           });
           return;
         }
+        if (playerOpen() && /^https?:/i.test(String(value))) setCredentialless(frame, false);
         srcDesc.set.call(frame, value);
       }
     });
   }
-
-  // Coming back from /play: return to where the person was in the library.
-  (function restoreScroll() {
-    var y = 0;
-    try { y = +sessionStorage.getItem("inabox-return-scroll") || 0; sessionStorage.removeItem("inabox-return-scroll"); } catch (_) {}
-    if (!y) return;
-    var started = Date.now();
-    (function attempt() {
-      var el = document.scrollingElement || document.documentElement;
-      if (el && el.scrollHeight >= y + window.innerHeight - 4) { window.scrollTo(0, y); return; }
-      if (Date.now() - started < 10000) setTimeout(attempt, 150);
-      else window.scrollTo(0, y);
-    })();
-  })();
 
   /* ---------------- Refresh button ---------------- */
   function refreshGame(button) {
