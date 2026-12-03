@@ -319,18 +319,6 @@
   }
 
   if (supported && srcdocDesc && srcdocDesc.set) {
-    Object.defineProperty(HTMLIFrameElement.prototype, "srcdoc", {
-      configurable: true,
-      enumerable: srcdocDesc.enumerable,
-      get: function () { return srcdocDesc.get.call(this); },
-      set: function (value) {
-        var html = String(value);
-        if (shouldWrap(this, html)) { startSavedGame(this, html); return; }
-        if (this.id === FRAME_ID) this.__inaboxSaveToken = null;
-        srcdocDesc.set.call(this, value);
-      }
-    });
-
     window.addEventListener("message", function (e) {
       var d = e.data;
       if (!d || typeof d !== "object" || typeof d.type !== "string" || d.type.indexOf("inabox-save-") !== 0) return;
@@ -376,6 +364,160 @@
     });
   }
   window.inaboxFlushGameSaves = flushSaves;
+
+  /* ---------------- Link games: open on /play when that is safe ---------------- */
+  // A game page whose own server sends no Cross-Origin-Embedder-Policy never
+  // has cross-origin isolation, even on its own site. Opening it on the
+  // (non-isolated) /play page is therefore exactly its normal environment,
+  // and there the browser keeps its saves permanently. Games that do send
+  // COEP, or whose check fails, stay in the library player as before.
+  var srcDesc = typeof HTMLIFrameElement !== "undefined" &&
+    Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "src");
+  var MODE_KEY = "inabox_game_open_mode_v1";
+  var MODE_TTL = 3 * 24 * 60 * 60 * 1000;
+
+  function routingOn() { return window.crossOriginIsolated === true && !!srcDesc && !!srcdocDesc; }
+  function externalHttp(value) {
+    try {
+      var u = new URL(String(value), location.href);
+      return /^https?:$/.test(u.protocol) && u.origin !== location.origin ? u.href : null;
+    } catch (_) { return null; }
+  }
+  // Embed code that is nothing but an <iframe> pointing at another site.
+  function wrapperFrameUrl(html) {
+    if (/<script|<object|<embed|<applet|<meta[^>]+refresh|javascript:|\son[a-z]+\s*=/i.test(html)) return null;
+    var doc;
+    try { doc = new DOMParser().parseFromString(html, "text/html"); } catch (_) { return null; }
+    var frames = doc.querySelectorAll("iframe, frame");
+    if (frames.length !== 1 || frames[0].hasAttribute("srcdoc")) return null;
+    return externalHttp(frames[0].getAttribute("src") || "");
+  }
+  function readModes() { try { return JSON.parse(localStorage.getItem(MODE_KEY) || "{}") || {}; } catch (_) { return {}; } }
+  function canOpenOnPlayPage(url) {
+    var cached = readModes()[url];
+    if (cached && Date.now() - cached.t < MODE_TTL) return Promise.resolve(cached.play);
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+    return fetch("/__inabox_probe?url=" + encodeURIComponent(url), { signal: ctrl && ctrl.signal, cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        clearTimeout(timer);
+        if (!d || d.ok !== true) return false; // could not check: keep the old behaviour
+        var play = d.needsIsolation === false;
+        var modes = readModes(); modes[url] = { play: play, t: Date.now() };
+        try { localStorage.setItem(MODE_KEY, JSON.stringify(modes)); } catch (_) {}
+        return play;
+      })
+      .catch(function () { clearTimeout(timer); return false; });
+  }
+  function playerOpen() {
+    var modal = document.getElementById("game-player-modal");
+    return !!modal && modal.classList.contains("open");
+  }
+  function css(el, prop) { try { return el ? getComputedStyle(el).getPropertyValue(prop) : ""; } catch (_) { return ""; } }
+  function goToPlayPage(frame, plan) {
+    var bar = document.querySelector(".game-player-bar");
+    var btn = document.getElementById("game-player-fullscreen");
+    var shell = document.querySelector(".game-player-shell");
+    var titleEl = document.getElementById("game-player-title");
+    var returnScroll = 0;
+    try { returnScroll = gameReturnScrollY; } catch (_) { returnScroll = window.scrollY || 0; }
+    var allow = String(frame.getAttribute("allow") || "").split(";").map(function (x) { return x.trim(); })
+      .filter(function (x) { return x && x !== "cross-origin-isolated"; }).join("; ");
+    var data = {
+      kind: plan.kind, url: plan.url, html: plan.html,
+      title: titleEl ? titleEl.textContent.trim() : "",
+      allow: allow, referrerPolicy: frame.getAttribute("referrerpolicy") || "",
+      hideBar: !!(shell && shell.classList.contains("hide-game-bar")),
+      returnScroll: returnScroll,
+      style: {
+        barBg: css(bar, "background-color"), barBorder: css(bar, "border-bottom-color"),
+        text: css(titleEl, "color"), font: css(document.body, "font-family"),
+        btnBg: css(btn, "background-color"), btnBorder: css(btn, "border-top-color"),
+        btnColor: css(btn, "color"), btnRadius: css(btn, "border-top-left-radius")
+      }
+    };
+    try { sessionStorage.setItem("inabox-play", JSON.stringify(data)); }
+    catch (_) { return false; }
+    // Leave the library tidy so Back shows it exactly as it was.
+    try { if (typeof closeGame === "function") closeGame(); } catch (_) {}
+    try { sessionStorage.setItem("inabox-return-scroll", String(returnScroll || 0)); } catch (_) {}
+    location.assign("/play");
+    return true;
+  }
+  function waitingNote(frame) {
+    srcdocDesc.set.call(frame, '<!doctype html><body style="margin:0;background:#000;color:#888;font:14px system-ui,sans-serif;display:grid;place-items:center;height:100vh">Starting game...</body>');
+  }
+  function routeOrProceed(frame, plan, proceed) {
+    var token = {};
+    frame.__inaboxRouteToken = token;
+    waitingNote(frame);
+    canOpenOnPlayPage(plan.probeUrl).then(function (play) {
+      if (frame.__inaboxRouteToken !== token || !frame.isConnected || !playerOpen()) return;
+      frame.__inaboxRouteToken = null;
+      if (play && goToPlayPage(frame, plan)) return;
+      proceed();
+    });
+  }
+
+  function setSrcdoc(frame, value) {
+    var html = String(value);
+    if (shouldWrap(frame, html)) { startSavedGame(frame, html); return; }
+    if (frame.id === FRAME_ID) frame.__inaboxSaveToken = null;
+    srcdocDesc.set.call(frame, value);
+  }
+
+  if (srcdocDesc && srcdocDesc.set && srcDesc && srcDesc.set) {
+    Object.defineProperty(HTMLIFrameElement.prototype, "srcdoc", {
+      configurable: true,
+      enumerable: srcdocDesc.enumerable,
+      get: function () { return srcdocDesc.get.call(this); },
+      set: function (value) {
+        var frame = this;
+        if (frame.id !== FRAME_ID) { srcdocDesc.set.call(frame, value); return; }
+        frame.__inaboxRouteToken = null;
+        var url = routingOn() && playerOpen() ? wrapperFrameUrl(String(value)) : null;
+        if (url) {
+          routeOrProceed(frame, { kind: "html", html: String(value), probeUrl: url }, function () { setSrcdoc(frame, value); });
+          return;
+        }
+        setSrcdoc(frame, value);
+      }
+    });
+    Object.defineProperty(HTMLIFrameElement.prototype, "src", {
+      configurable: true,
+      enumerable: srcDesc.enumerable,
+      get: function () { return srcDesc.get.call(this); },
+      set: function (value) {
+        var frame = this;
+        if (frame.id !== FRAME_ID) { srcDesc.set.call(frame, value); return; }
+        frame.__inaboxRouteToken = null;
+        var url = routingOn() && playerOpen() ? externalHttp(value) : null;
+        if (url) {
+          routeOrProceed(frame, { kind: "url", url: url, probeUrl: url }, function () {
+            frame.removeAttribute("srcdoc");
+            srcDesc.set.call(frame, value);
+          });
+          return;
+        }
+        srcDesc.set.call(frame, value);
+      }
+    });
+  }
+
+  // Coming back from /play: return to where the person was in the library.
+  (function restoreScroll() {
+    var y = 0;
+    try { y = +sessionStorage.getItem("inabox-return-scroll") || 0; sessionStorage.removeItem("inabox-return-scroll"); } catch (_) {}
+    if (!y) return;
+    var started = Date.now();
+    (function attempt() {
+      var el = document.scrollingElement || document.documentElement;
+      if (el && el.scrollHeight >= y + window.innerHeight - 4) { window.scrollTo(0, y); return; }
+      if (Date.now() - started < 10000) setTimeout(attempt, 150);
+      else window.scrollTo(0, y);
+    })();
+  })();
 
   /* ---------------- Refresh button ---------------- */
   function refreshGame(button) {
