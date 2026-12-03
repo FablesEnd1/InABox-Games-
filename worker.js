@@ -1,0 +1,330 @@
+const API_PATH = "/__inabox_api";
+
+function jsonResponse(payload, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+function withCrossOriginIsolation(response) {
+  const headers = new Headers(response.headers);
+  headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  headers.set("Cross-Origin-Embedder-Policy", "credentialless");
+  headers.set("Origin-Agent-Cluster", "?1");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
+async function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Apps Script ContentService responds to POST with a redirect to a temporary
+// script.googleusercontent.com URL. Handle that redirect explicitly so the
+// POST is sent only once, then retrieve the temporary response as a GET.
+// Fetch the raw Index.html source from Apps Script, not its HtmlService iframe wrapper.
+
+
+// Provide the small google.script.run interface used by the existing page.
+// This is only a JavaScript bridge; it does not alter the page's HTML or styling.
+function injectAppsScriptBridge(html) {
+  // The site's COEP:credentialless policy also applies to nested frames.
+  // Mark only external/embedded game frames credentialless so third-party
+  // games can load without changing same-origin games' normal storage.
+  html = html.replace(
+    '      const needsEmbedFetch = !code && !!(game && game.hasEmbed);',
+    '      const needsEmbedFetch = !code && !!(game && game.hasEmbed);\n' +
+    '      const externalGameUrl = !!source && new URL(source, location.href).origin !== location.origin;\n' +
+    '      gamePlayerFrame.credentialless = externalGameUrl || !!code || needsEmbedFetch;\n' +
+    '      gamePlayerFrame.allow = [gamePlayerFrame.allow, "cross-origin-isolated"].filter(Boolean).join("; ");'
+  );
+  if (html.includes("window.__INABOX_APPS_SCRIPT_BRIDGE__")) return html;
+
+  const bridge = `<script>
+(function () {
+  if (window.__INABOX_APPS_SCRIPT_BRIDGE__) return;
+  window.__INABOX_APPS_SCRIPT_BRIDGE__ = true;
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+
+  function makeRunner() {
+    var successHandler = null;
+    var failureHandler = null;
+    var runner = new Proxy({}, {
+      get: function (_target, property) {
+        if (property === "withSuccessHandler") return function (fn) {
+          successHandler = typeof fn === "function" ? fn : null;
+          return runner;
+        };
+        if (property === "withFailureHandler") return function (fn) {
+          failureHandler = typeof fn === "function" ? fn : null;
+          return runner;
+        };
+        if (property === "withUserObject") return function () { return runner; };
+        if (typeof property !== "string") return undefined;
+
+        return function () {
+          var args = Array.prototype.slice.call(arguments);
+          var onSuccess = successHandler;
+          var onFailure = failureHandler;
+          successHandler = null;
+          failureHandler = null;
+
+          fetch("/__inabox_api", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ method: property, args: args })
+          })
+          .then(function (response) {
+            return response.text().then(function (body) {
+              var data;
+              try { data = JSON.parse(body); }
+              catch (_) { throw new Error("The game service returned an invalid response."); }
+              if (!response.ok || !data.ok) throw new Error(data.error || ("Request failed (" + response.status + ")."));
+              return data.result;
+            });
+          })
+          .then(function (result) {
+            // Add the hosted Unity title to the normal catalog response so it
+            // appears in the library without needing a separate Apps Script row.
+            if (property === "getGames" && Array.isArray(result)) {
+              var howToFishUrl = "https://inabox-games.fables-end.workers.dev/games/how-to-fish.html";
+              var alreadyListed = result.some(function (game) {
+                return game && (game.playUrl === howToFishUrl || game.url === howToFishUrl ||
+                  String(game.title || "").toLowerCase() === "how to fish");
+              });
+              if (!alreadyListed) {
+                result.push({
+                  title: "How to Fish",
+                  url: howToFishUrl,
+                  playUrl: howToFishUrl,
+                  hasEmbed: false,
+                  embedCode: ""
+                });
+              }
+            }
+            if (onSuccess) onSuccess(result);
+          })
+          .catch(function (error) {
+            if (onFailure) onFailure({ message: error && error.message ? error.message : String(error) });
+            else console.error("InABox Apps Script call failed:", property, error);
+          });
+          return runner;
+        };
+      }
+    });
+    return runner;
+  }
+
+  Object.defineProperty(window.google.script, "run", {
+    configurable: true,
+    get: makeRunner
+  });
+})();
+</script>`;
+  if (/<\/head\s*>/i.test(html)) return html.replace(/<\/head\s*>/i, bridge + "</head>");
+  return bridge + html;
+}
+
+// Persistent game saves + the Refresh button live in /inabox-saves.js.
+// Added to the library page only (not to standalone game pages).
+function injectSaveSupport(html) {
+  if (html.includes("/inabox-saves.js")) return html;
+  const tag = '<script src="/inabox-saves.js"></script>';
+  if (/<\/head\s*>/i.test(html)) return html.replace(/<\/head\s*>/i, tag + "</head>");
+  return tag + html;
+}
+
+async function serveAppsScriptPage(env) {
+  const configuredEndpoint = env.APPS_SCRIPT_EXEC_URL;
+  if (!configuredEndpoint) return null;
+  try {
+    const pageUrl = new URL(configuredEndpoint);
+    pageUrl.searchParams.set("raw", "1");
+    const upstream = await fetch(pageUrl.toString(), {
+      method: "GET",
+      headers: {"Accept":"text/html, text/plain;q=0.9", "Cache-Control":"no-cache"},
+      redirect: "follow"
+    });
+    if (!upstream.ok) return null;
+    let html = await upstream.text();
+    const lowerHtml = html.toLowerCase();
+    if (!lowerHtml.includes("<html") || !lowerHtml.includes("</html>")) return null;
+    // A non-raw HtmlService response is Google's wrapper, not the Index.html document.
+    if (lowerHtml.includes("sandboxframe") || lowerHtml.includes("usercodeapppanel")) return null;
+
+    html = injectSaveSupport(injectAppsScriptBridge(html));
+    const headers = new Headers(upstream.headers);
+    headers.delete("Content-Encoding");
+    headers.delete("Content-Length");
+    headers.delete("Content-Security-Policy");
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    headers.set("Pragma", "no-cache");
+    headers.set("X-InABox-Page-Source", "google-apps-script-raw");
+    return new Response(html, {status:200, headers});
+  } catch (error) {
+    console.error("Could not load the raw Apps Script homepage:", error);
+    return null;
+  }
+}
+
+async function callAppsScript(request, env) {
+  const endpoint = env.APPS_SCRIPT_EXEC_URL;
+  if (!endpoint) return jsonResponse({ok:false,error:"The Apps Script URL is not configured in Cloudflare."}, 500);
+
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {"Content-Type":"application/json", "Accept":"application/json"},
+      body: request.body,
+      redirect: "manual"
+    });
+  } catch (error) {
+    return jsonResponse({ok:false,error:"Cloudflare could not contact Apps Script: " + String(error)}, 502);
+  }
+
+  let currentUrl = endpoint;
+  for (let hop = 0; hop < 5; hop++) {
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("Location");
+      if (!location) {
+        return jsonResponse({ok:false,error:"Apps Script returned HTTP " + response.status + " without a redirect location."}, 502);
+      }
+      currentUrl = new URL(location, currentUrl).toString();
+      try {
+        response = await fetch(currentUrl, {
+          method: "GET",
+          headers: {"Accept":"application/json"},
+          redirect: "manual"
+        });
+      } catch (error) {
+        return jsonResponse({ok:false,error:"Could not retrieve the Apps Script response: " + String(error)}, 502);
+      }
+      // Google has had intermittent 404s while publishing ContentService's
+      // one-time response URL. Retry only this GET, never the original POST.
+      if (response.status === 404) {
+        await wait(900);
+        try {
+          response = await fetch(currentUrl, {
+            method: "GET",
+            headers: {"Accept":"application/json"},
+            redirect: "manual"
+          });
+        } catch (error) {
+          return jsonResponse({ok:false,error:"Could not retry the Apps Script response: " + String(error)}, 502);
+        }
+      }
+      continue;
+    }
+
+    const body = await response.text();
+    let data;
+    try {
+      data = JSON.parse(body);
+    } catch (_) {
+      const contentType = response.headers.get("Content-Type") || "unknown";
+      return jsonResponse({
+        ok:false,
+        error:"Apps Script returned HTTP " + response.status + " instead of JSON (Content-Type: " + contentType + ").",
+        detail: body.slice(0, 500)
+      }, 502);
+    }
+    return jsonResponse(data, response.ok ? 200 : response.status);
+  }
+
+  return jsonResponse({ok:false,error:"Apps Script redirected too many times."}, 502);
+}
+
+// Tells the library whether a linked game's own page asks for cross-origin
+// isolation (COEP). Pages that don't can open on /play, where saves persist.
+// Any failure answers ok:false so the game keeps opening the old way.
+const PROBE_PATH = "/__inabox_probe";
+async function probeGame(request) {
+  const raw = new URL(request.url).searchParams.get("url") || "";
+  let target;
+  try { target = new URL(raw); } catch (_) { return jsonResponse({ok:false}); }
+  if (target.protocol !== "https:" && target.protocol !== "http:") return jsonResponse({ok:false});
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch(target.toString(), {
+      method: "GET",
+      redirect: "follow",
+      signal: controller.signal,
+      headers: {
+        "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+        "User-Agent": request.headers.get("User-Agent") || "Mozilla/5.0"
+      }
+    });
+    clearTimeout(timer);
+    try { if (response.body) await response.body.cancel(); } catch (_) {}
+    if (!response.ok) return jsonResponse({ok:false, status:response.status});
+    const coep = (response.headers.get("Cross-Origin-Embedder-Policy") || "").trim().toLowerCase();
+    const needsIsolation = !!coep && !coep.startsWith("unsafe-none");
+    return jsonResponse({ok:true, needsIsolation});
+  } catch (error) {
+    clearTimeout(timer);
+    return jsonResponse({ok:false});
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === PROBE_PATH) return probeGame(request);
+    if (url.pathname === API_PATH) {
+      if (request.method !== "POST") {
+        return new Response("Method Not Allowed", {status:405, headers:{Allow:"POST"}});
+      }
+      return callAppsScript(request, env);
+    }
+
+    // Always prefer the currently deployed Apps Script Index.html.
+    // The static asset remains a fallback if the Apps Script endpoint is unavailable.
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      const livePage = await serveAppsScriptPage(env);
+      if (livePage) return withCrossOriginIsolation(livePage);
+    }
+
+    const asset = await env.ASSETS.fetch(request);
+    const headers = new Headers(asset.headers);
+    const isHtml = url.pathname === "/" || url.pathname.endsWith(".html");
+    let body = asset.body;
+    if (isHtml) {
+      headers.set("Content-Type", "text/html; charset=utf-8");
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("Pragma", "no-cache");
+      // The static fallback uses google.script.run too. Give it the same API
+      // bridge as the live Apps Script page, otherwise its game list stays
+      // on "Loading…" forever when the raw Apps Script page cannot be fetched.
+      const html = await asset.text();
+      body = injectAppsScriptBridge(html);
+      if (url.pathname === "/" || url.pathname === "/index.html") body = injectSaveSupport(body);
+      headers.delete("Content-Encoding");
+      headers.delete("Content-Length");
+      headers.set("X-InABox-Page-Source", "static-fallback-with-api-bridge");
+    }
+    const response = new Response(body, {
+      status:asset.status,
+      statusText:asset.statusText,
+      headers
+    });
+
+    // Only the top-level game library needs cross-origin isolation for
+    // SharedArrayBuffer. Applying COEP to standalone game HTML documents
+    // breaks many third-party games and their own embedded resources.
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      return withCrossOriginIsolation(response);
+    }
+    return response;
+  }
+};
