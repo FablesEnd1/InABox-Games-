@@ -22,6 +22,25 @@ function withCrossOriginIsolation(response) {
   });
 }
 
+// The library page normally uses Document-Isolation-Policy: it makes the page
+// (and uploaded games inside it) cross-origin isolated for SharedArrayBuffer
+// without forcing linked games into temporary credentialless storage, so
+// their saves persist. The cookie inabox_mode=coep (set by inabox-saves.js
+// only when a game needs it) selects the older COOP/COEP isolation instead.
+function withLibraryIsolation(response, request) {
+  const cookie = request.headers.get("Cookie") || "";
+  if (/(?:^|;\s*)inabox_mode=coep(?:;|$)/.test(cookie)) return withCrossOriginIsolation(response);
+  const headers = new Headers(response.headers);
+  headers.delete("Cross-Origin-Opener-Policy");
+  headers.delete("Cross-Origin-Embedder-Policy");
+  headers.set("Document-Isolation-Policy", "isolate-and-credentialless");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
 async function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -245,8 +264,8 @@ async function callAppsScript(request, env) {
 }
 
 // Tells the library whether a linked game's own page asks for cross-origin
-// isolation (COEP). Pages that don't can open on /play, where saves persist.
-// Any failure answers ok:false so the game keeps opening the old way.
+// isolation (COEP); such games need the library's coep mode. Any failure
+// answers ok:false and the game opens in whatever mode the page is in.
 const PROBE_PATH = "/__inabox_probe";
 async function probeGame(request) {
   const raw = new URL(request.url).searchParams.get("url") || "";
@@ -292,7 +311,7 @@ export default {
     // The static asset remains a fallback if the Apps Script endpoint is unavailable.
     if (url.pathname === "/" || url.pathname === "/index.html") {
       const livePage = await serveAppsScriptPage(env);
-      if (livePage) return withCrossOriginIsolation(livePage);
+      if (livePage) return withLibraryIsolation(livePage, request);
     }
 
     const asset = await env.ASSETS.fetch(request);
@@ -323,7 +342,7 @@ export default {
     // SharedArrayBuffer. Applying COEP to standalone game HTML documents
     // breaks many third-party games and their own embedded resources.
     if (url.pathname === "/" || url.pathname === "/index.html") {
-      return withCrossOriginIsolation(response);
+      return withLibraryIsolation(response, request);
     }
     return response;
   }
