@@ -25,11 +25,12 @@ function withCrossOriginIsolation(response) {
 // The library page normally uses Document-Isolation-Policy: it makes the page
 // (and uploaded games inside it) cross-origin isolated for SharedArrayBuffer
 // without forcing linked games into temporary credentialless storage, so
-// their saves persist. The cookie inabox_mode=coep (set by inabox-saves.js
-// only when a game needs it) selects the older COOP/COEP isolation instead.
+// their saves persist. The cookie inabox_iso=coep (set by inabox-saves.js in
+// browsers that cannot isolate this way, e.g. older Chrome) selects the
+// original COOP/COEP isolation on their next visit instead.
 function withLibraryIsolation(response, request) {
   const cookie = request.headers.get("Cookie") || "";
-  if (/(?:^|;\s*)inabox_mode=coep(?:;|$)/.test(cookie)) return withCrossOriginIsolation(response);
+  if (/(?:^|;\s*)inabox_iso=coep(?:;|$)/.test(cookie)) return withCrossOriginIsolation(response);
   const headers = new Headers(response.headers);
   headers.delete("Cross-Origin-Opener-Policy");
   headers.delete("Cross-Origin-Embedder-Policy");
@@ -263,43 +264,9 @@ async function callAppsScript(request, env) {
   return jsonResponse({ok:false,error:"Apps Script redirected too many times."}, 502);
 }
 
-// Tells the library whether a linked game's own page asks for cross-origin
-// isolation (COEP); such games need the library's coep mode. Any failure
-// answers ok:false and the game opens in whatever mode the page is in.
-const PROBE_PATH = "/__inabox_probe";
-async function probeGame(request) {
-  const raw = new URL(request.url).searchParams.get("url") || "";
-  let target;
-  try { target = new URL(raw); } catch (_) { return jsonResponse({ok:false}); }
-  if (target.protocol !== "https:" && target.protocol !== "http:") return jsonResponse({ok:false});
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 6000);
-  try {
-    const response = await fetch(target.toString(), {
-      method: "GET",
-      redirect: "follow",
-      signal: controller.signal,
-      headers: {
-        "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-        "User-Agent": request.headers.get("User-Agent") || "Mozilla/5.0"
-      }
-    });
-    clearTimeout(timer);
-    try { if (response.body) await response.body.cancel(); } catch (_) {}
-    if (!response.ok) return jsonResponse({ok:false, status:response.status});
-    const coep = (response.headers.get("Cross-Origin-Embedder-Policy") || "").trim().toLowerCase();
-    const needsIsolation = !!coep && !coep.startsWith("unsafe-none");
-    return jsonResponse({ok:true, needsIsolation});
-  } catch (error) {
-    clearTimeout(timer);
-    return jsonResponse({ok:false});
-  }
-}
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === PROBE_PATH) return probeGame(request);
     if (url.pathname === API_PATH) {
       if (request.method !== "POST") {
         return new Response("Method Not Allowed", {status:405, headers:{Allow:"POST"}});
