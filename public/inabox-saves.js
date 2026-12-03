@@ -307,6 +307,71 @@
       };
     } catch (_) {}
   }
+  // Fixes for games written to be hosted at a real web address but loaded
+  // here as inline HTML (about:srcdoc):
+  //  - new URL(x, document.URL / location.href) throws because the base is
+  //    "about:srcdoc"; fall back to the page's <base> address instead. Calls
+  //    that already work are not changed.
+  //  - new Worker("https://cdn.../worker.js") is refused because workers must
+  //    be same-origin; start it through a same-origin blob wrapper instead.
+  var COMPAT_MARK = "__INABOX_COMPAT__";
+  function srcdocCompat() {
+    if (window.__inaboxCompat) return;
+    window.__inaboxCompat = true;
+    try {
+      var OrigURL = window.URL;
+      var PatchedURL = function URL(url, base) {
+        if (!(this instanceof PatchedURL)) return OrigURL(url, base); // keeps the native TypeError
+        if (arguments.length < 2 || base === undefined) return new OrigURL(url);
+        try { return new OrigURL(url, base); } catch (e) {
+          if (/^about:/i.test(String(base))) return new OrigURL(url, document.baseURI);
+          throw e;
+        }
+      };
+      Object.getOwnPropertyNames(OrigURL).forEach(function (k) {
+        if (k === "prototype" || k === "length" || k === "name") return;
+        try { PatchedURL[k] = OrigURL[k]; } catch (_) {}
+      });
+      PatchedURL.prototype = OrigURL.prototype;
+      if (OrigURL.canParse) PatchedURL.canParse = function (u, b) {
+        try { if (arguments.length < 2) new OrigURL(u); else new PatchedURL(u, b); return true; } catch (_) { return false; }
+      };
+      if (OrigURL.parse) PatchedURL.parse = function (u, b) {
+        try { return arguments.length < 2 ? new OrigURL(u) : new PatchedURL(u, b); } catch (_) { return null; }
+      };
+      window.URL = PatchedURL;
+
+      var OrigWorker = window.Worker;
+      if (OrigWorker) {
+        var PatchedWorker = function Worker(url, options) {
+          var abs = null;
+          try { abs = new OrigURL(String(url), document.baseURI); } catch (_) {}
+          if (abs && /^https?:$/.test(abs.protocol) && abs.origin !== location.origin) {
+            var href = JSON.stringify(abs.href), code;
+            if (options && options.type === "module") {
+              code = "import " + href + ";";
+            } else {
+              // Keep relative importScripts()/fetch() inside the worker pointing at its real folder.
+              code = "var __b=" + href + ",__i=self.importScripts,__f=self.fetch;" +
+                "self.importScripts=function(){return __i.apply(self,Array.prototype.map.call(arguments,function(u){return new URL(u,__b).href;}));};" +
+                "if(__f)self.fetch=function(r,o){if(typeof r==='string')r=new URL(r,__b).href;return __f.call(self,r,o);};" +
+                "importScripts(__b);";
+            }
+            var blobUrl = OrigURL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+            return new OrigWorker(blobUrl, options);
+          }
+          return new OrigWorker(url, options);
+        };
+        PatchedWorker.prototype = OrigWorker.prototype;
+        window.Worker = PatchedWorker;
+      }
+    } catch (_) {}
+  }
+  function withCompat(html) {
+    if (html.indexOf(COMPAT_MARK) !== -1) return html;
+    return insertEarly(html, "<script>/*" + COMPAT_MARK + "*/(" + srcdocCompat.toString() + ")();<\/script>");
+  }
+
   function withGuard(html) {
     return insertEarly(html, "<script>(" + storageGuard.toString() + ")();<\/script>");
   }
@@ -621,6 +686,8 @@
             return;
           }
           if (/<script/i.test(html)) {
+            html = withCompat(html);
+            value = html;
             // Uploaded/embedded game: wants isolation for SharedArrayBuffer.
             var g = activeGameRef();
             var isolatedHere = window.crossOriginIsolated === true && frameIsolationWorks();
