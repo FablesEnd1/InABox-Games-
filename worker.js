@@ -133,6 +133,15 @@ function injectAppsScriptBridge(html) {
   return bridge + html;
 }
 
+// Persistent game saves + the Refresh button live in /inabox-saves.js.
+// Added to the library page only (not to standalone game pages).
+function injectSaveSupport(html) {
+  if (html.includes("/inabox-saves.js")) return html;
+  const tag = '<script src="/inabox-saves.js"></script>';
+  if (/<\/head\s*>/i.test(html)) return html.replace(/<\/head\s*>/i, tag + "</head>");
+  return tag + html;
+}
+
 async function serveAppsScriptPage(env) {
   const configuredEndpoint = env.APPS_SCRIPT_EXEC_URL;
   if (!configuredEndpoint) return null;
@@ -151,7 +160,7 @@ async function serveAppsScriptPage(env) {
     // A non-raw HtmlService response is Google's wrapper, not the Index.html document.
     if (lowerHtml.includes("sandboxframe") || lowerHtml.includes("usercodeapppanel")) return null;
 
-    html = injectAppsScriptBridge(html);
+    html = injectSaveSupport(injectAppsScriptBridge(html));
     const headers = new Headers(upstream.headers);
     headers.delete("Content-Encoding");
     headers.delete("Content-Length");
@@ -265,6 +274,7 @@ export default {
       // on "Loading…" forever when the raw Apps Script page cannot be fetched.
       const html = await asset.text();
       body = injectAppsScriptBridge(html);
+      if (url.pathname === "/" || url.pathname === "/index.html") body = injectSaveSupport(body);
       headers.delete("Content-Encoding");
       headers.delete("Content-Length");
       headers.set("X-InABox-Page-Source", "static-fallback-with-api-bridge");
