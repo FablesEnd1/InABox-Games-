@@ -273,12 +273,93 @@
       "Loading saved data...<script>(" + restoreLoader.toString() + ")(" +
       JSON.stringify(token) + "," + JSON.stringify(location.origin) + ");<\/script></body></html>";
   }
-  function withShim(html, token) {
-    var tag = "<script>/*" + SHIM_MARK + "*/(" + saveShim.toString() + ")(" +
-      JSON.stringify(token) + "," + JSON.stringify(location.origin) + ");<\/script>";
+  function insertEarly(html, tag) {
     var m = /<head(\s[^>]*)?>/i.exec(html) || /<html(\s[^>]*)?>/i.exec(html) || /<!doctype[^>]*>/i.exec(html);
     if (m) return html.slice(0, m.index + m[0].length) + tag + html.slice(m.index + m[0].length);
     return tag + html;
+  }
+  function withShim(html, token) {
+    return insertEarly(html, "<script>/*" + SHIM_MARK + "*/(" + saveShim.toString() + ")(" +
+      JSON.stringify(token) + "," + JSON.stringify(location.origin) + ");<\/script>");
+  }
+
+  // Runs first inside a game that shares the site's own storage: lets the game
+  // save normally but stops it from wiping the site's settings, favorites and
+  // backgrounds (localStorage keys "inabox_*", databases "inabox-*").
+  function storageGuard() {
+    if (window.__inaboxStorageGuard) return;
+    window.__inaboxStorageGuard = true;
+    try {
+      var P = Storage.prototype, origClear = P.clear, origKey = P.key, origRemove = P.removeItem;
+      P.clear = function () {
+        var local = null;
+        try { local = window.localStorage; } catch (_) {}
+        if (this !== local) return origClear.call(this);
+        for (var i = this.length - 1; i >= 0; i--) {
+          var k = origKey.call(this, i);
+          if (k !== null && k.indexOf("inabox_") !== 0) origRemove.call(this, k);
+        }
+      };
+      var F = IDBFactory.prototype, origDelete = F.deleteDatabase;
+      F.deleteDatabase = function (name) {
+        if (/^inabox-/.test(String(name))) name = "__inabox_protected_no_op__";
+        return origDelete.apply(this, [name].concat(Array.prototype.slice.call(arguments, 1)));
+      };
+    } catch (_) {}
+  }
+  function withGuard(html) {
+    return insertEarly(html, "<script>(" + storageGuard.toString() + ")();<\/script>");
+  }
+
+  // Saves made by the earlier copy-based save layer are moved into the
+  // game's normal storage once, without overwriting anything already there.
+  var MIGRATED_KEY = "inabox_saves_moved_to_native_v1";
+  function createDbFromDump(d) {
+    return new Promise(function (resolve) {
+      var r = indexedDB.open(d.name, d.version || 1);
+      r.onupgradeneeded = function () {
+        try {
+          var db = r.result;
+          (d.stores || []).forEach(function (s) {
+            var opts = {};
+            if (s.keyPath !== null && s.keyPath !== undefined) opts.keyPath = s.keyPath;
+            if (s.autoIncrement) opts.autoIncrement = true;
+            var st = db.createObjectStore(s.name, opts);
+            (s.indexes || []).forEach(function (ix) {
+              st.createIndex(ix.name, ix.keyPath, { unique: !!ix.unique, multiEntry: !!ix.multiEntry });
+            });
+            var inline = opts.keyPath !== undefined;
+            (s.values || []).forEach(function (v, i) { if (inline) st.put(v); else st.put(v, s.keys[i]); });
+          });
+        } catch (e) { console.warn("InABox: could not move save database " + d.name, e); }
+      };
+      r.onsuccess = function () { r.result.close(); resolve(); };
+      r.onerror = function () { resolve(); };
+    });
+  }
+  function moveOldSave(key) {
+    var moved = {};
+    try { moved = JSON.parse(localStorage.getItem(MIGRATED_KEY) || "{}") || {}; } catch (_) {}
+    if (moved[key]) return Promise.resolve();
+    var work = readSave(key).then(function (rec) {
+      if (!rec || (!rec.ls && !rec.idb)) return;
+      if (rec.ls) Object.keys(rec.ls).forEach(function (k) {
+        try { if (localStorage.getItem(k) === null) localStorage.setItem(k, rec.ls[k]); } catch (_) {}
+      });
+      var list = indexedDB.databases ? indexedDB.databases() : Promise.resolve([]);
+      return list.then(function (existing) {
+        var names = existing.map(function (d) { return d.name; });
+        var chain = Promise.resolve();
+        (rec.idb || []).forEach(function (d) {
+          if (d && names.indexOf(d.name) === -1) chain = chain.then(function () { return createDbFromDump(d); });
+        });
+        return chain;
+      });
+    }).then(function () {
+      moved[key] = Date.now();
+      try { localStorage.setItem(MIGRATED_KEY, JSON.stringify(moved)); } catch (_) {}
+    }).catch(function (e) { console.warn("InABox: could not move old save", e); });
+    return Promise.race([work, new Promise(function (r) { setTimeout(r, 5000); })]);
   }
 
   /* ---------------- Intercept game srcdoc loads ---------------- */
@@ -528,7 +609,22 @@
             var g = activeGameRef();
             if (MODE === "dip" && window.crossOriginIsolated !== true && !(g && g.swfGame) && canSwitchTo("coep") &&
                 switchModeAndReopen("coep")) return;
-            setCredentialless(frame, true);
+            if (MODE === "dip") {
+              // Document-Isolation-Policy keeps this game isolated without a
+              // credentialless frame, so it uses the browser's normal,
+              // permanent storage (localStorage, IndexedDB, OPFS, caches, and
+              // any sites it embeds) exactly like a normal web page.
+              setCredentialless(frame, false);
+              frame.__inaboxSaveToken = null;
+              var token = {};
+              frame.__inaboxRouteToken = token;
+              moveOldSave(currentGameKey()).then(function () {
+                if (frame.__inaboxRouteToken !== token || !frame.isConnected) return;
+                frame.__inaboxRouteToken = null;
+                srcdocDesc.set.call(frame, withGuard(html));
+              });
+              return;
+            }
           }
         }
         setSrcdoc(frame, value);
