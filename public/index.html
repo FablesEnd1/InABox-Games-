@@ -2288,28 +2288,79 @@
 
     // Keep the original game order; the sort dropdown has been removed.
 
+    // Hand-picked categories for the games in the library, keyed by simplified title.
+    const curatedGameCategories = {
+      "0v0":["Platformer"], "0v0 2":["Platformer"], "0v0 dimensions":["Platformer"], "10 minutes till dawn":["Shooter", "Action", "Survival"],
+      "1v1 lol":["Shooter", "Multiplayer"], "20 minutes till dawn":["Shooter", "Action", "Survival"], "2048":["Puzzle"], "8 ball pool":["Sports", "Multiplayer"],
+      "age of war":["Strategy"], "age of war 2":["Strategy"], "alien hominid":["Action", "Shooter"], "angry birds":["Puzzle", "Arcade"],
+      "apes vs helium":["Strategy"], "appel":["Platformer"], "archero":["Action", "Shooter"], "archery world tour":["Sports"],
+      "armed with wings":["Action", "Adventure"], "armed with wings 2":["Action", "Adventure"], "atari breakout":["Arcade", "Retro"], "awesome tanks":["Action", "Shooter"],
+      "awesome tanks 2":["Action", "Shooter"], "bacon may die":["Action", "Fighting"], "bad piggies":["Puzzle"], "bad time simulator":["Action"],
+      "balatro":["Strategy"], "basket bros":["Sports", "Multiplayer"], "basket random":["Sports", "Multiplayer"], "beatblock":["Music & Rhythm"],
+      "beeswarm simulator":["Simulation", "Adventure"], "big tall small":["Platformer", "Puzzle"], "big tower tiny square":["Platformer"], "bitlife":["Simulation"],
+      "block blast":["Puzzle"], "block the pig":["Puzzle"], "bloons td 3":["Strategy"], "bloons td 5":["Strategy"],
+      "bloons td 6":["Strategy"], "bloonssupermonkey":["Action", "Shooter", "Arcade"], "bloxorz":["Puzzle"], "blumgi rocket":["Arcade"],
+      "bob the robber":["Puzzle", "Adventure"], "bob the robber 5":["Puzzle", "Adventure"], "boba simulator":["Simulation"], "bomb party":["Party & Board", "Multiplayer"],
+      "boost buddies":["Platformer", "Multiplayer"], "bounce masters":["Arcade", "Sports"], "bowmaster":["Action", "Multiplayer"], "boxel rebound":["Platformer"],
+      "brain test":["Puzzle"], "braininess":["Puzzle"], "brawl stars simulator":["Simulation", "Action"], "brotato":["Action", "Shooter", "Survival"],
+      "bunnyland":["Multiplayer", "Action"], "burrito bison":["Arcade"], "business simulator":["Simulation"], "candy clicker":["Idle & Clicker"],
+      "candy crush":["Puzzle"], "castle crashers":["Action", "Fighting", "Multiplayer"], "cat mario":["Platformer"], "celeste":["Platformer"],
+      "champion islands":["Sports", "Adventure"], "chess":["Party & Board", "Strategy"], "chicken merge":["Idle & Clicker"], "chrome dino":["Arcade"],
+      "clicker heroes":["Idle & Clicker"], "collapstle":["Puzzle"], "color switch":["Arcade"], "crash bandicoot":["Platformer", "Retro"],
+      "creative kill chamber 2":["Sandbox & Creative"], "crossy road":["Arcade"], "cut the rope":["Puzzle"], "daddy long legs":["Arcade"],
+      "deeeer simulator":["Simulation", "Action"], "deepest sword":["Adventure", "Puzzle"], "deltarune":["Adventure"], "doodle god":["Puzzle"],
+      "doodle jump":["Platformer", "Arcade"], "doom":["Shooter", "Retro"], "doom 2":["Shooter", "Retro"], "doom 2d":["Shooter", "Action"],
+      "drift boss":["Racing & Driving"], "drive mad":["Racing & Driving"], "duck duck clicker":["Idle & Clicker"], "ducklife 5":["Simulation", "Racing & Driving"],
+      "ducklife 6":["Simulation", "Racing & Driving"], "ducklife1":["Simulation", "Racing & Driving"], "ducklife2":["Simulation", "Racing & Driving"], "ducklife3":["Simulation", "Racing & Driving"],
+      "ducklife4":["Simulation", "Racing & Driving"], "eggy car":["Racing & Driving"], "emulator":["Retro"], "fancy pants adventure":["Platformer"],
+      "fantasy merger":["Puzzle"], "find the needle":["Puzzle"], "fishingfrenzy":["Simulation", "Arcade"], "forager":["Adventure", "Survival", "Simulation"],
+      "fox simulator":["Simulation"], "free rider":["Racing & Driving", "Sandbox & Creative"], "friday night funkin":["Music & Rhythm"], "fruit ninja":["Arcade"],
+      "funny shooter 2":["Shooter"], "gang beasts":["Fighting", "Multiplayer"], "geometry dash":["Platformer", "Music & Rhythm"], "getaway shootout":["Shooter", "Multiplayer"],
+      "grindcraft":["Idle & Clicker"], "gun spin":["Arcade"], "hangman":["Party & Board"], "happy wheels":["Racing & Driving", "Action"],
+      "helix jump":["Arcade"], "henry stickman fleeing the complex":["Adventure", "Puzzle"], "hole io":["Multiplayer", "Arcade"], "hollow knight":["Platformer", "Adventure", "Action"],
+      "hollow knight silksong":["Platformer", "Adventure", "Action"], "hotline miami":["Action", "Shooter"], "house of hazards":["Multiplayer", "Arcade"], "how to fish":["Simulation"],
+      "ice tower":["Platformer"], "idle ants":["Idle & Clicker"], "impossible password game":["Puzzle"], "incredibox":["Music & Rhythm", "Sandbox & Creative"],
+      "janissary battles":["Strategy"], "jelly mario":["Platformer"], "jelly truck":["Racing & Driving"], "jetpack joyride":["Arcade"],
+      "johnny upgrade":["Platformer", "Action"], "jumping shells":["Arcade"], "just shape and beats":["Music & Rhythm", "Action"], "just tanks":["Action", "Shooter", "Multiplayer"],
+      "karlson":["Shooter", "Action"], "kerbal space program":["Simulation"], "leaf blower revolution":["Idle & Clicker"], "learn to fly 2":["Arcade"],
+      "learn to fly 3":["Arcade"], "learn to fly idle":["Idle & Clicker"], "level devil":["Platformer"], "line rider":["Sandbox & Creative"],
+      "little alchemy":["Puzzle"], "little alchemy 2":["Puzzle"], "magic cat academy 2":["Arcade"], "mario kart":["Racing & Driving", "Multiplayer", "Retro"],
+      "mario party 4":["Party & Board", "Multiplayer", "Retro"], "melon sandbox":["Sandbox & Creative"], "minecraft":["Survival", "Sandbox & Creative"], "minecraft story mode":["Adventure"],
+      "minesweeper":["Puzzle"], "monkey mart":["Simulation", "Idle & Clicker"], "motox3m":["Racing & Driving"], "motox3m 2":["Racing & Driving"],
+      "murder":["Arcade"], "neon blaster":["Action", "Shooter"], "ocarina of time":["Adventure", "Retro"], "oneshot":["Adventure", "Puzzle"],
+      "orbital daggers":["Action"], "papas burgeria":["Simulation"], "papas cheeseria":["Simulation"], "papas freezeria":["Simulation"],
+      "papas pastaria":["Simulation"], "papas pizzeria":["Simulation"], "papas wingeria":["Simulation"], "paper io 2":["Multiplayer", "Arcade"],
+      "penalty kicks":["Sports"], "plague inc":["Strategy", "Simulation"], "planet clicker":["Idle & Clicker"], "plants vs zombies":["Strategy"],
+      "pokemon clicker":["Idle & Clicker"], "pokemon emerald":["Adventure", "Retro"], "pokemon fire red":["Adventure", "Retro"], "pokemon great defense 2":["Strategy"],
+      "pokemon leaf green":["Adventure", "Retro"], "pokemon mystery dungeon":["Adventure", "Retro"], "pokemon red":["Adventure", "Retro"], "pokemon ruby":["Adventure", "Retro"],
+      "pokemon saphire":["Adventure", "Retro"], "pokemon tower defense":["Strategy"], "pokemon ultimate fusion emerald":["Adventure", "Retro"], "pokemon yellow":["Adventure", "Retro"],
+      "polytrack":["Racing & Driving"], "postal 2":["Shooter"], "rabbit samurai":["Action", "Platformer"], "raft":["Survival"],
+      "ragdoll archers":["Action", "Multiplayer"], "ragdoll hit":["Fighting", "Multiplayer"], "rain world":["Platformer", "Survival", "Adventure"], "red ball 4 vol 2":["Platformer"],
+      "retrobowl":["Sports"], "riddle school year 1":["Adventure", "Puzzle"], "riddle school year 2":["Adventure", "Puzzle"], "riddle school year 3":["Adventure", "Puzzle"],
+      "riddle school year 5":["Adventure", "Puzzle"], "rimworld":["Simulation", "Strategy", "Survival"], "rodeo stampede":["Arcade"], "rooftop snipers":["Shooter", "Multiplayer"],
+      "rooftop snipers 2":["Shooter", "Multiplayer"], "rounds":["Shooter", "Multiplayer"], "run 3":["Platformer", "Arcade"], "sand art":["Sandbox & Creative"],
+      "sausage flip":["Platformer"], "sketchbook 0 4":["Sandbox & Creative"], "sketchpad":["Sandbox & Creative"], "slice master":["Arcade"],
+      "slime rancher":["Simulation", "Adventure"], "slope":["Arcade"], "slope 2":["Arcade"], "smash it":["Arcade"],
+      "smash karts":["Racing & Driving", "Multiplayer"], "snake":["Arcade", "Retro"], "snow rider 3d":["Racing & Driving", "Arcade"], "speed stars":["Sports"],
+      "spelunky":["Platformer", "Adventure"], "sprunki":["Music & Rhythm", "Sandbox & Creative"], "starbound":["Adventure", "Survival"], "stardew valley":["Simulation"],
+      "stick archers":["Action", "Multiplayer"], "stick fight the game":["Fighting", "Multiplayer"], "stickman hook":["Arcade"], "stickman parkour 3":["Platformer"],
+      "subway surfers":["Arcade"], "super mario 64":["Platformer", "Retro"], "super mario bros 3":["Platformer", "Retro"], "super mario bros star":["Platformer", "Retro"],
+      "super mario sunshine 64":["Platformer", "Retro"], "super smash flash 2":["Fighting", "Multiplayer"], "superflight":["Arcade"], "superhot":["Shooter", "Action"],
+      "swingers":["Arcade"], "tag":["Multiplayer", "Arcade"], "tanuki sunset":["Racing & Driving"], "terraria":["Survival", "Adventure"],
+      "the legend of zelda majora s mask":["Adventure", "Retro"], "the stanley parable":["Adventure"], "there is no game":["Puzzle", "Adventure"], "tiles hop":["Music & Rhythm", "Arcade"],
+      "time shooter 1":["Shooter"], "time shooter 3":["Shooter"], "tiny fishing":["Idle & Clicker"], "tomb of the mask":["Arcade"],
+      "totally accurate battle simulator":["Simulation", "Strategy"], "towerfall darkworld":["Action", "Multiplayer"], "traffic rider":["Racing & Driving"], "tube jumpers":["Multiplayer", "Arcade"],
+      "tunnel rush":["Arcade"], "tunnel rush 2":["Arcade"], "ultrakill":["Shooter", "Action"], "vampire survivors":["Action", "Survival"],
+      "vex 3":["Platformer"], "vex 6":["Platformer"], "vex x3m":["Platformer"], "watermelon suika game":["Puzzle"],
+      "worldguessr":["Puzzle"], "yohoho io":["Multiplayer", "Action"],
+    };
+    const simplifyTitle = value => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
     function categoriesForGame(game) {
-      const t = String(game.title || "").toLowerCase();
-      const u = String(game.url || "").toLowerCase();
-      const s = t + " " + u;
+      const t = simplifyTitle(game.title);
       const categories = [];
       const add = name => { if (!categories.includes(name)) categories.push(name); };
-      const has = pattern => pattern.test(s);
-
-      // A game can belong to several genres; platform tags are added separately.
-      if (has(/horror|scary|haunt|fear|granny|backrooms|fnaf|five nights|nun massacre|doors|dark deception|piggy|hello neighbor|scp|resident evil|silent hill/)) add("Horror");
-      if (has(/racing|race|drift|kart|car|bike|motorcycle|motocross|polytrack|traffic|forza|need for speed|gran turismo|trackmania|burnout|hot wheels/)) add("Racing");
-      if (has(/soccer|football|basketball|pool|golf|tennis|baseball|sports|archery|bowling|volleyball|hockey|boxing|wrestling|skateboard|skating|fifa|nba 2k|madden|rocket league/)) add("Sports");
-      if (has(/chess|2048|puzzle|wordle|sudoku|bloxorz|mahjong|brain|block blast|unblock|nonogram|crossword|jigsaw|minesweeper|connections|sokoban|tetris|sugar|angry birds|cut the rope|bad piggies|where.?s my water|flow free|color switch|impossible quiz|portal|baba is you|witness|talos principle/)) add("Puzzle");
-      if (has(/tower|strategy|war|battle|defense|kingdom|age of|bloons|plants vs zombies|civilization|worldbox|stick war|kingdom rush|balatro|roguelike|deck.?builder|card battler|starcraft|command and conquer|xcom|into the breach|total war|civilization/)) add("Strategy");
-      if (has(/multiplayer|\.io\b|1v1|2 player|two player|among us|agar|slither|shell shockers|krunker|ev\.io|buildnow|smash karts|gang beasts|brawlhalla|fall guys|fortnite|pubg|valorant|counter.?strike|overwatch|apex legends|league of legends|dota 2/)) add("Multiplayer");
-      if (has(/platform|obby|jump|parkour|mario|sonic|appel|ovo|geometry dash|subway surfers|fireboy|ice girl|run 3|vex|dadish|sausage flip|super meat boy|hollow knight|celeste|cuphead|ori and|jetpack joyride|pizza tower|rain world|shovel knight/)) add("Platformer");
-      if (has(/shooter|gun|archero|sniper|zombie|bullet|combat|bacon may die|10 minutes till dawn|20 minutes till dawn|vampire survivors|zombs|survivor|doom|ultrakill|deadshot|awesome tanks|castle crasher|gang beasts|0v0|call of duty|battlefield|halo|borderlands|destiny|warframe/)) add("Action");
-      if (has(/adventure|quest|explor|story|escape|mystery|dungeon|metroidvania|zelda|undertale|deltarune|firewatch|outer wilds|a short hike|gone home|what remains of edith finch|stanley parable|superliminal/)) add("Adventure");
-      if (has(/simulator|simulation|sim\b|farming|farm|tycoon|management|city builder|people playground|teardown|tabs|totally accurate battle simulator|sims 4|flight sim|truck simulator|powerwash|house flipper|planet coaster|planet zoo|prison architect|factorio|rimworld/)) add("Simulation");
-      if (has(/idle|clicker|incremental|cookie clicker|clicking|egg inc|adventure capitalist|antimatter dimensions|universal paperclips/)) add("Idle & Clicker");
-      if (has(/fighting|fighter|brawler|wrestling|street fighter|mortal kombat|tekken|smash bros|injustice|boxing/)) add("Fighting");
-
+      const has = pattern => pattern.test(t);
 
       // Explicit category/genre/platform metadata is honored when a catalog entry provides it.
       const explicitLabels = [game.categories, game.genres, game.genre]
@@ -2318,12 +2369,40 @@
         .map(value => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
       const categoryAliases = {
         "pc": "PC Games", "pc game": "PC Games", "pc games": "PC Games", "windows": "PC Games", "desktop": "PC Games", "computer": "PC Games", "computer game": "PC Games", "computer games": "PC Games", "desktop game": "PC Games", "desktop games": "PC Games", "steam deck": "PC Games", "pc only": "PC Games",
-        "horror": "Horror", "racing": "Racing", "sports": "Sports", "puzzle": "Puzzle", "strategy": "Strategy",
-        "multiplayer": "Multiplayer", "platformer": "Platformer", "action": "Action", "adventure": "Adventure",
-        "simulation": "Simulation", "simulator": "Simulation", "fighting": "Fighting",
-        "idle": "Idle & Clicker", "clicker": "Idle & Clicker", "shooter": "Shooter", "survival": "Survival", "rpg": "RPG", "role playing": "RPG", "party": "Party & Board", "board game": "Party & Board"
+        "action": "Action", "adventure": "Adventure", "shooter": "Shooter", "fps": "Shooter", "platformer": "Platformer",
+        "racing": "Racing & Driving", "driving": "Racing & Driving", "sports": "Sports", "fighting": "Fighting",
+        "multiplayer": "Multiplayer", "2 player": "Multiplayer", "two player": "Multiplayer", "puzzle": "Puzzle", "strategy": "Strategy",
+        "simulation": "Simulation", "simulator": "Simulation", "idle": "Idle & Clicker", "clicker": "Idle & Clicker",
+        "survival": "Survival", "horror": "Horror", "music": "Music & Rhythm", "rhythm": "Music & Rhythm",
+        "sandbox": "Sandbox & Creative", "creative": "Sandbox & Creative", "party": "Party & Board", "board game": "Party & Board",
+        "arcade": "Arcade", "retro": "Retro", "emulator": "Retro"
       };
       explicitLabels.forEach(label => { if (categoryAliases[label]) add(categoryAliases[label]); });
+
+      const curated = curatedGameCategories[t];
+      if (curated) curated.forEach(add);
+      else {
+        // Games added later: guess from whole words in the title only.
+        if (has(/\b(horror|scary|haunted|granny|backrooms|fnaf|five nights|nun massacre|doors|dark deception|piggy|hello neighbor|scp|resident evil|silent hill)\b/)) add("Horror");
+        if (has(/\b(racing|race|racer|drift|kart|karts|car|cars|truck|bike|moto\w*|motorcycle|traffic|driving|drive|polytrack|forza|trackmania|hot wheels)\b/)) add("Racing & Driving");
+        if (has(/\b(soccer|football|basketball|basket|pool|golf|tennis|baseball|sports?|archery|bowling|volleyball|hockey|skateboard|skating|penalty|fifa|nba|bowl)\b/)) add("Sports");
+        if (has(/\b(puzzle|2048|wordle|sudoku|mahjong|brain|block blast|unblock|nonogram|crossword|jigsaw|minesweeper|sokoban|tetris|riddle|cut the rope|merge|match 3|escape room|logic|maze)\b/)) add("Puzzle");
+        if (has(/\b(strategy|tower defense|td|defense|kingdom|age of|bloons|civilization|war|wars|tactics|commander|empire|conquer)\b/)) add("Strategy");
+        if (has(/\b(multiplayer|io|1v1|2 player|two player|among us|agar|slither|shell shockers|krunker|smash karts|tag|online)\b/)) add("Multiplayer");
+        if (has(/\b(platformer|obby|jump|jumper|jumping|parkour|mario|sonic|vex|run|runner|dash|ninja|climb)\b/)) add("Platformer");
+        if (has(/\b(shooter|shooting|shoot|gun|guns|sniper|snipers|fps|bullet|blaster|doom|battle royale|tanks?)\b/)) add("Shooter");
+        if (has(/\b(action|combat|zombie|zombies|survivors?|slayer|samurai|hero|heroes|stickman|ragdoll|brawl)\b/)) add("Action");
+        if (has(/\b(adventure|quest|explore|story|escape|mystery|dungeon|zelda|pokemon|legend|odyssey)\b/)) add("Adventure");
+        if (has(/\b(simulator|simulation|sim|farming|farm|tycoon|management|cooking|papa s|papas|life|business|shop|restaurant)\b/)) add("Simulation");
+        if (has(/\b(idle|clicker|incremental|tap|tapper|merge)\b/)) add("Idle & Clicker");
+        if (has(/\b(fighting|fighter|fight|brawler|wrestling|boxing|smash|kombat|tekken|street fighter)\b/)) add("Fighting");
+        if (has(/\b(survival|survive|crafting|craft|minecraft|terraria|raft|hunger)\b/)) add("Survival");
+        if (has(/\b(music|rhythm|beat|beats|funkin|piano|song|dance|sprunki|incredibox)\b/)) add("Music & Rhythm");
+        if (has(/\b(sandbox|creative|draw|drawing|paint|sketch|sketchpad|builder|build)\b/)) add("Sandbox & Creative");
+        if (has(/\b(party|board|chess|checkers|cards?|poker|solitaire|uno|trivia|quiz|hangman|bingo|monopoly)\b/)) add("Party & Board");
+        if (has(/\b(gba|nes|snes|n64|ds|emulator|retro|atari|arcade classic|ocarina)\b/)) add("Retro");
+      }
+
       const platformText = [game.platform, game.platforms, game.device, game.devices, game.tags]
         .flatMap(value => Array.isArray(value) ? value : [value])
         .filter(value => typeof value === "string")
@@ -2335,10 +2414,8 @@
       ];
       if (/\b(pc|windows|desktop)\b/.test(platformText) || pcPatterns.some(pattern => pattern.test(pcTitle))) add("PC Games");
 
-      if (has(/shooter|fps|first person|third person|sniper|bullet hell|gunfight/)) add("Shooter");
-      if (has(/survival|crafting|zombie survival|hunger|shelter|wilderness|resource gathering/)) add("Survival");
-      if (has(/rpg|role playing|roleplay| jrpg|mmorpg|dungeon crawler|leveling|loot|quest|fantasy|turn based/)) add("RPG");
-      if (has(/party|board game|card game|trivia|quiz|jackbox|gartic|poker|blackjack|uno|monopoly|mahjong/)) add("Party & Board");
+      // Every game appears under at least one genre.
+      if (!categories.some(name => name !== "PC Games")) add("Arcade");
       return categories;
     }
     function categoryForGame(game) { return categoriesForGame(game)[0]; }
@@ -2346,7 +2423,7 @@
     function renderCategoryFilters() {
       const nav = document.getElementById("game-category-filters");
       if (!nav) return;
-      const categoryOrder = ["Action","Adventure","RPG","Shooter","Horror","Survival","Platformer","Racing","Sports","Fighting","Multiplayer","Party & Board","Puzzle","Strategy","Simulation","Idle & Clicker","PC Games"];
+      const categoryOrder = ["Action","Adventure","Shooter","Platformer","Racing & Driving","Sports","Fighting","Multiplayer","Puzzle","Strategy","Simulation","Idle & Clicker","Survival","Horror","Music & Rhythm","Sandbox & Creative","Party & Board","Arcade","Retro","PC Games"];
       const present = new Set(allGames.flatMap(categoriesForGame));
       const categories = ["all","favorites", ...categoryOrder.filter(category => present.has(category))];
       nav.replaceChildren();
