@@ -2646,19 +2646,70 @@
       renderGames();
     });
 
-    google.script.run
-      .withSuccessHandler(games => {
-        allGames = Array.isArray(games) ? games : [];
-        allGames.forEach((game, index) => { if (game._originalOrder == null) game._originalOrder = index; });
+    // The last game list is kept on this device (IndexedDB, about 1.3 MB) so
+    // the library appears immediately on later visits; the fresh list is still
+    // requested every time and replaces it if anything changed.
+    const catalogCacheDb = "inabox-catalog-cache-v1";
+    function openCatalogCache() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(catalogCacheDb, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("catalog");
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    function readCachedCatalog() {
+      return openCatalogCache().then(db => new Promise(resolve => {
+        const request = db.transaction("catalog", "readonly").objectStore("catalog").get("games");
+        request.onsuccess = () => { db.close(); resolve(request.result || null); };
+        request.onerror = () => { db.close(); resolve(null); };
+      })).catch(() => null);
+    }
+    function writeCachedCatalog(json) {
+      openCatalogCache().then(db => {
+        const tx = db.transaction("catalog", "readwrite");
+        tx.objectStore("catalog").put({ json, savedAt: Date.now() }, "games");
+        tx.oncomplete = tx.onerror = () => db.close();
+      }).catch(() => {});
+    }
 
+    let catalogShown = false;
+    let shownCatalogJson = "";
+    function showCatalog(games, json) {
+      if (json === shownCatalogJson) return;
+      shownCatalogJson = json;
+      allGames = Array.isArray(games) ? games : [];
+      allGames.forEach((game, index) => { if (game._originalOrder == null) game._originalOrder = index; });
+
+      if (!catalogShown) {
+        catalogShown = true;
         // Apply the visitor's Default Opening Page now that games and favorites are loaded.
         applyInitialView();
-        // Display only artwork already saved in the catalog or supplied manually.
-        // Do not run the automatic missing-artwork lookup.
-        renderGames();
-        collectRandomImages();
+      }
+      // Display only artwork already saved in the catalog or supplied manually.
+      // Do not run the automatic missing-artwork lookup.
+      renderGames();
+      collectRandomImages();
+    }
+
+    readCachedCatalog().then(cached => {
+      if (catalogShown || !cached || typeof cached.json !== "string") return;
+      try {
+        const games = JSON.parse(cached.json);
+        if (Array.isArray(games) && games.length) showCatalog(games, cached.json);
+      } catch (_) {}
+    });
+
+    google.script.run
+      .withSuccessHandler(games => {
+        const list = Array.isArray(games) ? games : [];
+        const json = JSON.stringify(list);
+        showCatalog(list, json);
+        if (list.length) writeCachedCatalog(json);
       })
       .withFailureHandler(error => {
+        // Keep showing the saved list if the fresh one could not be loaded.
+        if (catalogShown) { console.warn("Could not refresh the game list:", error); return; }
         countPill.textContent = "Error";
         resultLabel.textContent = "Couldn't load your collection";
         container.replaceChildren();
