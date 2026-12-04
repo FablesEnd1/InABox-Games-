@@ -196,7 +196,7 @@ async function serveAppsScriptPage(env) {
   }
 }
 
-async function callAppsScript(request, env) {
+async function callAppsScript(body, env) {
   const endpoint = env.APPS_SCRIPT_EXEC_URL;
   if (!endpoint) return jsonResponse({ok:false,error:"The Apps Script URL is not configured in Cloudflare."}, 500);
 
@@ -205,7 +205,7 @@ async function callAppsScript(request, env) {
     response = await fetch(endpoint, {
       method: "POST",
       headers: {"Content-Type":"application/json", "Accept":"application/json"},
-      body: request.body,
+      body: body,
       redirect: "manual"
     });
   } catch (error) {
@@ -264,14 +264,80 @@ async function callAppsScript(request, env) {
   return jsonResponse({ok:false,error:"Apps Script redirected too many times."}, 502);
 }
 
+// ---- Game catalog cache ----
+// Building the catalog in Apps Script takes ~15 seconds (its own cache only
+// holds 100 KB, and the catalog is ~1.3 MB), so the Worker keeps the latest
+// copy in memory and serves it immediately. A copy older than five minutes
+// is still served, and refreshed in the background. Admin changes clear it.
+// Memory is per Cloudflare server and cleared when the Worker restarts, so
+// the first visitor after that waits for Apps Script once.
+const CATALOG_FRESH_MS = 5 * 60 * 1000;
+const CATALOG_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const CATALOG_CHANGING_METHODS = new Set([
+  "addGameToCatalog", "deleteGameFromCatalog", "saveGameEditsInCatalog_v2",
+  "uploadSwfGame", "uploadArtworkForGame", "setPreferredArtworkForGame"
+]);
+let catalogCache = null;      // { body: string, savedAt: number }
+let catalogRefresh = null;    // in-flight refresh promise
+let catalogGeneration = 0;    // bumps when an admin change clears the cache
+
+function refreshCatalog(env) {
+  if (catalogRefresh) return catalogRefresh;
+  const generation = catalogGeneration;
+  catalogRefresh = callAppsScript(JSON.stringify({ method: "getGames", args: [] }), env)
+    .then(async response => {
+      const text = await response.text();
+      let ok = false;
+      try { ok = response.status === 200 && JSON.parse(text).ok === true; } catch (_) {}
+      if (ok && generation === catalogGeneration) catalogCache = { body: text, savedAt: Date.now() };
+      return { status: response.status, body: text };
+    })
+    .finally(() => { catalogRefresh = null; });
+  return catalogRefresh;
+}
+
+function catalogResponse(body, status, source) {
+  return new Response(body, {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-InABox-Catalog": source
+    }
+  });
+}
+
+async function handleApi(request, env, ctx) {
+  const body = await request.text();
+  let method = "";
+  try { method = String(JSON.parse(body).method || ""); } catch (_) {}
+
+  if (method === "getGames") {
+    const age = catalogCache ? Date.now() - catalogCache.savedAt : Infinity;
+    if (catalogCache && age < CATALOG_MAX_AGE_MS) {
+      if (age > CATALOG_FRESH_MS) ctx.waitUntil(refreshCatalog(env).catch(() => {}));
+      return catalogResponse(catalogCache.body, 200, age > CATALOG_FRESH_MS ? "stale" : "fresh");
+    }
+    const result = await refreshCatalog(env);
+    return catalogResponse(result.body, result.status, "origin");
+  }
+
+  const response = await callAppsScript(body, env);
+  if (CATALOG_CHANGING_METHODS.has(method) && response.status === 200) {
+    catalogGeneration++;
+    catalogCache = null;
+  }
+  return response;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === API_PATH) {
       if (request.method !== "POST") {
         return new Response("Method Not Allowed", {status:405, headers:{Allow:"POST"}});
       }
-      return callAppsScript(request, env);
+      return handleApi(request, env, ctx);
     }
 
     // Always prefer the currently deployed Apps Script Index.html.
