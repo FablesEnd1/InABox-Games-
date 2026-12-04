@@ -281,14 +281,44 @@ let catalogCache = null;      // { body: string, savedAt: number }
 let catalogRefresh = null;    // in-flight refresh promise
 let catalogGeneration = 0;    // bumps when an admin change clears the cache
 
+// The catalog lists every game's picture links twice (imageCandidates and
+// thumbnails hold the same list), and most entries are script files picked
+// up by the artwork search, which can never show as a picture. Send one
+// list, without the script files. The page reads either list.
+const NOT_A_PICTURE = /\.(?:m?js|css|json|map|woff2?|ttf)$/i;
+
+function isPictureLink(value) {
+  if (typeof value !== "string") return true;
+  try {
+    const url = new URL(value);
+    return !NOT_A_PICTURE.test(url.pathname) && !NOT_A_PICTURE.test(url.search);
+  } catch (_) { return true; }
+}
+
+function slimGameLinks(game) {
+  if (!game || typeof game !== "object") return;
+  const list = Array.isArray(game.imageCandidates) ? game.imageCandidates
+    : Array.isArray(game.thumbnails) ? game.thumbnails : null;
+  if (!list) return;
+  game.imageCandidates = list.filter(isPictureLink);
+  delete game.thumbnails;
+}
+
 function refreshCatalog(env) {
   if (catalogRefresh) return catalogRefresh;
   const generation = catalogGeneration;
   catalogRefresh = callAppsScript(JSON.stringify({ method: "getGames", args: [] }), env)
     .then(async response => {
-      const text = await response.text();
+      let text = await response.text();
       let ok = false;
-      try { ok = response.status === 200 && JSON.parse(text).ok === true; } catch (_) {}
+      try {
+        const data = JSON.parse(text);
+        ok = response.status === 200 && data.ok === true;
+        if (ok && Array.isArray(data.result)) {
+          data.result.forEach(slimGameLinks);
+          text = JSON.stringify(data);
+        }
+      } catch (_) {}
       if (ok && generation === catalogGeneration) catalogCache = { body: text, savedAt: Date.now() };
       return { status: response.status, body: text };
     })
