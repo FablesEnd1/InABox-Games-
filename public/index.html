@@ -1118,6 +1118,66 @@
       html body:not(#_) .favorite-toggle { top:6px; right:6px; width:28px; height:28px; }
       html body:not(#_) .random-game-card .random-tag { top:6px; left:6px; font-size:10.5px; }
     }
+
+    /* ===== Game player, admin tools and dialogs: same restrained system as Settings ===== */
+    :root { --ui-bg:#10151f; --ui-raise:#161d2a; --ui-line:#253043; --ui-line-strong:#36445b; --ui-text:#e6ebf2; --ui-muted:#8e9bb0; --ui-accent:var(--user-outline,#19b8b0); --ui-danger:#e5484d; }
+    /* Game player bar */
+    html body:not(#_) .game-player-bar { flex-basis:50px; min-height:50px; gap:8px; padding:7px 10px 7px 14px; border-bottom:1px solid var(--ui-line) !important; background:#0b0f16; }
+    html body:not(#_) .game-player-title { color:var(--ui-text); font-size:14.5px; font-weight:600; letter-spacing:-.005em; }
+    html body:not(#_) .game-player-action { height:34px; padding:0 12px; border:1px solid var(--ui-line-strong) !important; border-radius:8px; background:var(--ui-raise); color:var(--ui-text); font-size:13px; font-weight:600; transition:background-color .15s,border-color .15s; }
+    html body:not(#_) .game-player-action:hover { background:#1e2737; border-color:#4a5a73 !important; }
+    html body:not(#_) .game-player-action:focus-visible { outline:2px solid var(--ui-accent); outline-offset:2px; }
+    html body:not(#_) .game-player-action:disabled { opacity:.55; cursor:wait; }
+    html body:not(#_) #game-player-close { margin-left:4px; }
+    html body:not(#_) .game-player-help-btn { width:34px; padding:0; border-radius:8px; font-size:15px; }
+    html body:not(#_) .game-player-help-btn.active { border-color:var(--ui-accent) !important; background:color-mix(in srgb,var(--ui-accent) 16%,var(--ui-raise)); }
+    @media (max-width:600px) { html body:not(#_) .game-player-bar { gap:6px; padding:6px 8px; } html body:not(#_) .game-player-action { padding:0 9px; font-size:12.5px; } html body:not(#_) #game-player-close { margin-left:0; } }
+    /* How-to-play panel */
+    html body:not(#_) .game-help-panel { padding:18px 20px 20px; border:1px solid var(--ui-line) !important; border-radius:12px; background:rgba(16,21,31,.98); box-shadow:0 24px 60px -16px rgba(0,0,0,.75); }
+    html body:not(#_) .game-help-head h3 { color:var(--ui-text); font-size:16px; font-weight:650; }
+    html body:not(#_) .game-help-panel h4 { margin:16px 0 6px; color:var(--ui-text); font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; }
+    html body:not(#_) .game-help-panel p, html body:not(#_) .game-help-panel li, html body:not(#_) .game-help-controls dd { color:#c3cddb; }
+    html body:not(#_) .game-help-controls dt { color:var(--ui-text); font-weight:600; }
+    html body:not(#_) .game-help-close { padding:4px 10px; border:1px solid var(--ui-line-strong) !important; border-radius:7px; background:var(--ui-raise); color:var(--ui-text); font-weight:600; }
+    html body:not(#_) .game-help-note { background:var(--ui-raise); color:var(--ui-muted); }
+    /* Admin bar and card tools */
+    html body:not(#_) .topbar { border-bottom:1px solid var(--ui-line) !important; background:rgba(11,15,22,.94); }
+    html body:not(#_) .topbar .brand strong { color:var(--ui-muted); font-size:13.5px; font-weight:600; }
+    html body:not(#_) .admin-add-button { padding:8px 14px; border:1px solid var(--ui-accent) !important; border-radius:8px; background:var(--ui-accent); color:#04110f; font-size:13.5px; font-weight:600; }
+    html body:not(#_) .admin-add-button:hover { filter:brightness(1.1); }
+    html body.secret-artwork-mode:not(#_) #games .card:not(#random-game-card) .admin-card-actions { border:1px solid var(--ui-line) !important; background:rgba(8,11,17,.92) !important; }
+    html body.secret-artwork-mode:not(#_) #games .card:not(#random-game-card) .admin-card-actions button { border:1px solid var(--ui-line-strong) !important; border-radius:7px !important; background:var(--ui-raise) !important; color:var(--ui-text) !important; font-size:12px !important; font-weight:600 !important; }
+    html body.secret-artwork-mode:not(#_) #games .card:not(#random-game-card) .admin-card-actions button:hover { background:#1e2737 !important; }
+    html body.secret-artwork-mode:not(#_) #games .card:not(#random-game-card) .admin-card-actions .admin-delete-button { border-color:rgba(229,72,77,.45) !important; background:rgba(229,72,77,.12) !important; color:#ff9a9e !important; }
+    html body.secret-artwork-mode:not(#_) #games .card:not(#random-game-card) .admin-card-actions .admin-delete-button:hover { background:rgba(229,72,77,.22) !important; }
+    html body:not(#_) .artwork-tool-button, html body:not(#_) .artwork-tool-button.upload-artwork, html body:not(#_) .artwork-tool-button.search-new { padding:7px 8px; border:1px solid rgba(255,255,255,.2) !important; border-radius:7px; background:rgba(8,11,17,.82) !important; color:#fff; font-size:11px; font-weight:600; backdrop-filter:blur(6px); }
+    html body:not(#_) .artwork-tool-button:hover { background:rgba(22,29,42,.95) !important; }
+    html body:not(#_) #admin-exit-button { padding:10px 20px; border:1px solid var(--ui-line-strong) !important; border-radius:9px; background:var(--ui-raise); color:var(--ui-text); font-weight:600; box-shadow:0 10px 30px -8px rgba(0,0,0,.7); }
+    html body:not(#_) #admin-exit-button:hover { background:#1e2737; }
+    /* Admin dialogs */
+    html body:not(#_) .add-game-backdrop, html body:not(#_) .edit-game-backdrop, html body:not(#_) .delete-game-backdrop, html body:not(#_) .artwork-picker-backdrop { background:rgba(3,6,12,.72); }
+    html body:not(#_) .add-game-panel, html body:not(#_) .edit-game-panel, html body:not(#_) .delete-game-panel, html body:not(#_) .artwork-picker { padding:24px; border:1px solid var(--ui-line) !important; border-radius:14px; background:var(--ui-bg); color:var(--ui-text); box-shadow:0 30px 80px -20px rgba(0,0,0,.7); }
+    html body:not(#_) .add-game-panel h2, html body:not(#_) .edit-game-panel h2, html body:not(#_) .delete-game-panel h2, html body:not(#_) .artwork-picker h3 { margin:0 0 6px; color:var(--ui-text) !important; font-size:20px; font-weight:650; letter-spacing:-.015em; }
+    html body:not(#_) .artwork-picker h3 { font-size:18px; }
+    html body:not(#_) .add-game-panel p, html body:not(#_) .edit-game-panel p, html body:not(#_) .delete-game-panel p, html body:not(#_) .artwork-picker p { color:var(--ui-muted); font-size:13px; line-height:1.5; }
+    html body:not(#_) .add-game-panel label, html body:not(#_) .edit-game-panel label, html body:not(#_) .delete-game-panel label { margin:16px 0 6px; color:var(--ui-text); font-size:13.5px; font-weight:600; }
+    html body:not(#_) .add-game-panel input:not([type=file]), html body:not(#_) .add-game-panel textarea, html body:not(#_) .edit-game-panel input:not([type=file]), html body:not(#_) .edit-game-panel textarea, html body:not(#_) .delete-game-panel input, html body:not(#_) .artwork-picker input[type=url] { padding:10px 12px; border:1px solid var(--ui-line-strong) !important; border-radius:8px; background:var(--ui-raise); color:var(--ui-text); font:inherit; font-size:13.5px; transition:border-color .15s, box-shadow .15s; }
+    html body:not(#_) .add-game-panel textarea, html body:not(#_) .edit-game-panel textarea { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.5; }
+    html body:not(#_) .add-game-panel :is(input,textarea)::placeholder, html body:not(#_) .edit-game-panel :is(input,textarea)::placeholder, html body:not(#_) .delete-game-panel input::placeholder, html body:not(#_) .artwork-picker input::placeholder { color:#6f7c90; }
+    html body:not(#_) .add-game-panel :is(input,textarea):focus, html body:not(#_) .edit-game-panel :is(input,textarea):focus, html body:not(#_) .delete-game-panel input:focus, html body:not(#_) .artwork-picker input:focus { outline:none; border-color:var(--ui-accent) !important; box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-accent) 22%,transparent); }
+    html body:not(#_) .add-game-panel input[type=file], html body:not(#_) .edit-game-panel input[type=file], html body:not(#_) .artwork-picker input[type=file] { width:100%; padding:0; border:0 !important; background:none; color:var(--ui-muted); font-size:12.5px; }
+    html body:not(#_) .add-game-panel input[type=file]::file-selector-button, html body:not(#_) .edit-game-panel input[type=file]::file-selector-button, html body:not(#_) .artwork-picker input[type=file]::file-selector-button { margin-right:10px; padding:7px 12px; border:1px solid var(--ui-line-strong); border-radius:8px; background:var(--ui-raise); color:var(--ui-text); font:inherit; font-weight:600; cursor:pointer; }
+    html body:not(#_) .add-game-actions, html body:not(#_) .edit-game-actions, html body:not(#_) .delete-game-actions, html body:not(#_) .artwork-picker-actions { gap:8px; margin-top:22px; }
+    html body:not(#_) .add-game-actions button, html body:not(#_) .edit-game-actions button, html body:not(#_) .delete-game-actions button, html body:not(#_) .artwork-picker-actions button { padding:9px 16px; border:1px solid var(--ui-line-strong) !important; border-radius:8px; background:var(--ui-raise) !important; color:var(--ui-text); font-size:13px; font-weight:600; transition:background-color .15s, filter .15s; }
+    html body:not(#_) .add-game-actions button:hover, html body:not(#_) .edit-game-actions button:hover, html body:not(#_) .delete-game-actions button:hover, html body:not(#_) .artwork-picker-actions button:hover { background:#1e2737 !important; }
+    html body:not(#_) .add-game-actions .primary, html body:not(#_) .edit-game-actions .primary, html body:not(#_) .artwork-picker-actions button.primary { border-color:var(--ui-accent) !important; background:var(--ui-accent) !important; color:#04110f; }
+    html body:not(#_) .delete-game-actions .danger { border-color:var(--ui-danger) !important; background:var(--ui-danger) !important; color:#fff; }
+    html body:not(#_) .add-game-actions .primary:hover, html body:not(#_) .edit-game-actions .primary:hover, html body:not(#_) .artwork-picker-actions button.primary:hover, html body:not(#_) .delete-game-actions .danger:hover { filter:brightness(1.1); }
+    html body:not(#_) .delete-game-actions .danger:disabled { opacity:.4; filter:none; }
+    html body:not(#_) .add-game-actions, html body:not(#_) .edit-game-actions { position:sticky; bottom:-24px; z-index:2; margin:22px -24px -24px; padding:14px 24px; border-top:1px solid var(--ui-line) !important; background:var(--ui-bg); }
+    html body.secret-artwork-mode:not(#_) > .public-settings-row { top:var(--admin-bar-h,57px); }
+    /* Empty results */
+    html body:not(#_) .empty { border:1px dashed var(--ui-line-strong) !important; border-radius:12px; background:transparent; color:var(--ui-muted); font-size:14px; }
   </style>
 </head>
 
@@ -1130,7 +1190,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand"><strong>InABox Games Admin</strong></div>
-      <button id="admin-add-game" class="admin-add-button" type="button">＋ Add Game</button>
+      <button id="admin-add-game" class="admin-add-button" type="button">Add game</button>
     </div>
   </header>
 
@@ -1233,7 +1293,7 @@
         <div id="game-player-title" class="game-player-title">Loading game...</div>
         <button id="game-player-fullscreen" class="game-player-action" type="button">Fullscreen</button>
         <button id="game-player-download" class="game-player-action" type="button">Download</button>
-        <button id="game-player-close" class="game-player-action" type="button">Exit Game</button>
+        <button id="game-player-close" class="game-player-action" type="button">Exit game</button>
       </div>
       <iframe id="game-player-frame" class="game-player-frame" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
@@ -1241,7 +1301,7 @@
 
   <div id="add-game-backdrop" class="add-game-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-game-heading">
     <form id="add-game-form" class="add-game-panel">
-      <h2 id="add-game-heading">Add a Game</h2>
+      <h2 id="add-game-heading">Add a game</h2>
       <p>Add a direct game URL or paste the complete embed HTML/code. The game and artwork are saved to the Apps Script catalog.</p>
       <label for="add-game-name">Game name</label><input id="add-game-name" required maxlength="100" placeholder="Game title">
       <label for="add-game-source">Game URL or embed code (optional when uploading a file)</label><textarea id="add-game-source" placeholder="https://example.com/game/ or paste the game's iframe/embed HTML"></textarea>
@@ -1249,23 +1309,23 @@
       <label for="add-game-swf">Or upload a Flash game (.swf, max 20 MB)</label><input id="add-game-swf" type="file" accept=".swf,application/x-shockwave-flash">
       <label for="add-game-image">Image URL (optional)</label><input id="add-game-image" type="url" placeholder="https://example.com/game-cover.jpg">
       <label for="add-game-image-file">Or upload an image</label><input id="add-game-image-file" type="file" accept="image/*">
-      <div class="add-game-actions"><button id="add-game-cancel" type="button">Cancel</button><button id="add-game-save" class="primary" type="submit">Save Game</button></div>
+      <div class="add-game-actions"><button id="add-game-cancel" type="button">Cancel</button><button id="add-game-save" class="primary" type="submit">Save game</button></div>
     </form>
   </div>
 
   <div id="delete-game-backdrop" class="delete-game-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-game-heading">
     <form id="delete-game-form" class="delete-game-panel">
-      <h2 id="delete-game-heading">Delete Game</h2>
+      <h2 id="delete-game-heading">Delete game</h2>
       <p id="delete-game-message">This will permanently remove the game from the saved catalog. Type <strong>CONFIRM</strong> to continue.</p>
       <label for="delete-game-confirmation">Type CONFIRM</label>
       <input id="delete-game-confirmation" autocomplete="off" spellcheck="false" placeholder="CONFIRM" required>
-      <div class="delete-game-actions"><button id="delete-game-cancel" type="button">Cancel</button><button id="delete-game-submit" class="danger" type="submit" disabled>Delete Game</button></div>
+      <div class="delete-game-actions"><button id="delete-game-cancel" type="button">Cancel</button><button id="delete-game-submit" class="danger" type="submit" disabled>Delete game</button></div>
     </form>
   </div>
 
   <div id="edit-game-backdrop" class="edit-game-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-game-heading">
     <form id="edit-game-form" class="edit-game-panel">
-      <h2 id="edit-game-heading">Change Game</h2>
+      <h2 id="edit-game-heading">Change game</h2>
       <p>Update the game name and its URL or embed code. Existing artwork will be kept.</p>
       <label for="edit-game-name">Game name</label>
       <input id="edit-game-name" type="text" required autocomplete="off">
@@ -1275,12 +1335,12 @@
       <input id="edit-game-html-file" type="file" accept=".html,.htm,text/html">
       <label for="edit-game-help">How to play (optional)</label>
       <textarea id="edit-game-help" spellcheck="true" style="min-height:90px" placeholder="Goal, controls, tips. One idea per line."></textarea>
-      <div class="edit-game-actions"><button id="edit-game-cancel" type="button">Cancel</button><button id="edit-game-save" class="primary" type="submit">Save Changes</button></div>
+      <div class="edit-game-actions"><button id="edit-game-cancel" type="button">Cancel</button><button id="edit-game-save" class="primary" type="submit">Save changes</button></div>
     </form>
   </div>
 
   <div id="admin-exit-wrap" aria-live="polite">
-    <button id="admin-exit-button" type="button">Turn Off Admin Mode</button>
+    <button id="admin-exit-button" type="button">Turn off admin mode</button>
   </div>
 
   <script>
@@ -1593,7 +1653,7 @@
       const active = document.fullscreenElement === gamePlayerShell ||
         document.webkitFullscreenElement === gamePlayerShell;
       gamePlayerShell.classList.toggle("is-fullscreen", active || gamePlayerShell.classList.contains("is-fullscreen-fallback"));
-      fullscreenButton.textContent = active || gamePlayerShell.classList.contains("is-fullscreen-fallback") ? "Exit Fullscreen" : "Fullscreen";
+      fullscreenButton.textContent = active || gamePlayerShell.classList.contains("is-fullscreen-fallback") ? "Exit fullscreen" : "Fullscreen";
     }
     fullscreenButton.addEventListener("click", async () => {
       fullscreenEscapeArmed = false;
@@ -1651,7 +1711,7 @@
       // "From InABox Games" button: bottom-right of the downloaded page, fades out after 10 seconds.
       // It opens this site (the address the game was downloaded from).
       const siteHome = /^https?:$/.test(location.protocol) ? location.origin + "/" : "https://inabox-games.fables-end.workers.dev/";
-      const badgeHtml = '<a id="inabox-from-badge" href="' + siteHome + '" target="_blank" rel="noopener noreferrer" style="position:fixed;right:14px;bottom:14px;z-index:2147483647;padding:9px 14px;border-radius:10px;background:#0f766e;color:#fff;font:700 13px/1 system-ui,Segoe UI,Arial,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.5);border:1px solid #2dd4bf;transition:opacity .4s">From InABox Games</a>'
+      const badgeHtml = '<a id="inabox-from-badge" href="' + siteHome + '" target="_blank" rel="noopener noreferrer" style="position:fixed;right:14px;bottom:14px;z-index:2147483647;padding:9px 14px;border-radius:10px;background:rgba(10,14,20,.86);color:#e6ebf2;font:600 13px/1 system-ui,Segoe UI,Arial,sans-serif;text-decoration:none;box-shadow:0 6px 20px -6px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);transition:opacity .4s">From InABox Games</a>'
         + '<scr' + 'ipt>setTimeout(function(){var b=document.getElementById("inabox-from-badge");if(!b)return;b.style.opacity="0";setTimeout(function(){b.remove()},450)},10000)<\/scr' + 'ipt>';
       const finalHtml = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, m => badgeHtml + m) : html + badgeHtml;
       const blob = new Blob([finalHtml], {type:"text/html"});
@@ -1818,19 +1878,19 @@
             gameBeingEdited = null;
           } else alert("The game URL could not be updated.");
           editGameSave.disabled = false;
-          editGameSave.textContent = "Save Changes";
+          editGameSave.textContent = "Save changes";
         })
         .withFailureHandler(error => {
           alert(error && error.message ? error.message : String(error));
           editGameSave.disabled = false;
-          editGameSave.textContent = "Save Changes";
+          editGameSave.textContent = "Save changes";
         })
         .saveGameEditsInCatalog_v2(adminDeviceToken, gameBeingEdited.url, editGameName.value, source, editGameHelp.value);
       };
       if (htmlFile) {
         const reader = new FileReader();
         reader.onload = () => saveSource(String(reader.result || ""));
-        reader.onerror = () => { alert("The HTML file could not be read."); editGameSave.disabled = false; editGameSave.textContent = "Save Changes"; };
+        reader.onerror = () => { alert("The HTML file could not be read."); editGameSave.disabled = false; editGameSave.textContent = "Save changes"; };
         reader.readAsText(htmlFile);
       } else {
         saveSource(editGameSource.value);
@@ -2689,7 +2749,7 @@
         const uploadImageButton = document.createElement("button");
         uploadImageButton.type = "button";
         uploadImageButton.className = "artwork-tool-button upload-artwork";
-        uploadImageButton.textContent = "Upload / Paste Image";
+        uploadImageButton.textContent = "Upload / paste image";
         uploadImageButton.setAttribute("aria-label", "Upload an image or paste an image URL for " + titleText);
         uploadImageButton.addEventListener("click", event => {
           event.preventDefault();
@@ -2736,7 +2796,7 @@
         const editButton = document.createElement("button");
         editButton.type = "button";
         editButton.className = "admin-edit-button";
-        editButton.textContent = "Change Game";
+        editButton.textContent = "Change game";
         editButton.setAttribute("aria-label", "Change game name or URL for " + titleText);
         editButton.addEventListener("click", event => {
           event.preventDefault(); event.stopPropagation();

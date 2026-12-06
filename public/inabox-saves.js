@@ -975,7 +975,7 @@
       btn.type = "button";
       btn.className = "game-player-action";
       btn.title = "Restart this game (your saves are kept)";
-      btn.textContent = "↻ Refresh";
+      btn.textContent = "Refresh";
       btn.addEventListener("click", function () { refreshGame(btn); });
       fullscreen.parentNode.insertBefore(btn, fullscreen);
     }
