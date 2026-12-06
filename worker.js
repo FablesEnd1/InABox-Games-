@@ -360,6 +360,156 @@ async function handleApi(request, env, ctx) {
   return response;
 }
 
+// ---------------- Games that run from their code ----------------
+// Games listed in public/inabox-code-games.json are not framed from their
+// own website. The page asks this endpoint for the game's HTML and runs it
+// inside the site's own popup, so the game's saves belong to this site (one
+// separate storage area per game). Only listed games can be fetched, so this
+// is not an open proxy.
+const PAGE_PATH = "/__inabox_page";
+const CODE_LIST_PATH = "/inabox-code-games.json";
+const CODE_LIST_MS = 60 * 1000;
+const MAX_PAGE_BYTES = 25 * 1024 * 1024;
+let codeList = null;
+
+async function codeGameAllowed(target, request, env) {
+  if (env.INABOX_ALLOW_ANY_CODE_PAGE === "1") return true; // local testing only
+  if (!codeList || Date.now() - codeList.at > CODE_LIST_MS) {
+    try {
+      const response = await env.ASSETS.fetch(new Request(new URL(CODE_LIST_PATH, request.url)));
+      const data = response.ok ? await response.json() : null;
+      codeList = { at: Date.now(), games: (data && data.games) || {} };
+    } catch (_) {
+      codeList = { at: Date.now(), games: {} };
+    }
+  }
+  return Object.prototype.hasOwnProperty.call(codeList.games, target);
+}
+
+// Google Apps Script web apps wrap the real page in Google's own frame;
+// the page itself is the "userHtml" value passed to goog.script.init(...).
+function appsScriptUserHtml(text) {
+  const m = /goog\.script\.init\("((?:[^"\\]|\\.)*)"/.exec(text);
+  if (!m) return null;
+  try {
+    const literal = m[1]
+      .replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => "\\u00" + h)
+      .replace(/\\([^"\\\/bfnrtu])/g, "$1");
+    const config = JSON.parse(JSON.parse('"' + literal + '"'));
+    return typeof config.userHtml === "string" ? config.userHtml : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function handleCodePage(request, env) {
+  const target = new URL(request.url).searchParams.get("url") || "";
+  let parsed;
+  try { parsed = new URL(target); } catch (_) { return jsonResponse({ ok: false, error: "bad url" }, 400); }
+  if (!/^https?:$/.test(parsed.protocol)) return jsonResponse({ ok: false, error: "bad url" }, 400);
+  if (!(await codeGameAllowed(target, request, env))) return jsonResponse({ ok: false, error: "not listed" }, 403);
+  let response;
+  try {
+    response = await fetch(parsed.href, {
+      redirect: "follow",
+      headers: { "Accept": "text/html,application/xhtml+xml", "User-Agent": "Mozilla/5.0 (InABox Games)" }
+    });
+  } catch (error) {
+    return jsonResponse({ ok: false, error: "fetch failed" }, 502);
+  }
+  const type = response.headers.get("content-type") || "";
+  if (!response.ok || !/html|xml|text\/plain/i.test(type)) {
+    return jsonResponse({ ok: false, error: "status " + response.status }, 502);
+  }
+  let html = await response.text();
+  if (html.length > MAX_PAGE_BYTES) return jsonResponse({ ok: false, error: "too large" }, 502);
+  let base = response.url || parsed.href;
+  if (/(^|\.)script\.google\.com$/i.test(new URL(base).hostname) || /(^|\.)script\.google\.com$/i.test(parsed.hostname)) {
+    const inner = appsScriptUserHtml(html);
+    if (inner === null) return jsonResponse({ ok: false, error: "no apps script page" }, 502);
+    html = inner;
+    base = parsed.href;
+  }
+  return jsonResponse({ ok: true, html, base });
+}
+
+// Some games only work when their files come from the same site as the page
+// (they read data files with fetch/XMLHttpRequest, or draw their images with
+// WebGL). For games listed with "files": "proxy", the page loads the game's
+// files through /__inabox_file/<scheme>/<host>/<path>, restricted to that
+// game's own hosts.
+const FILE_PATH = "/__inabox_file/";
+const DROP_FILE_HEADERS = ["set-cookie", "content-security-policy", "content-security-policy-report-only",
+  "x-frame-options", "content-encoding", "content-length", "transfer-encoding", "connection",
+  "strict-transport-security", "report-to", "nel", "alt-svc", "cross-origin-opener-policy",
+  "cross-origin-embedder-policy", "cross-origin-resource-policy", "access-control-allow-origin",
+  "access-control-allow-credentials", "clear-site-data"];
+
+async function proxyHostAllowed(host, request, env) {
+  if (env.INABOX_ALLOW_ANY_CODE_PAGE === "1") return true; // local testing only
+  await codeGameAllowed("", request, env); // refreshes the list
+  const games = codeList.games;
+  for (const key of Object.keys(games)) {
+    const entry = games[key] || {};
+    if (entry.files !== "proxy" && entry.files !== "page") continue;
+    let own = "";
+    try { own = new URL(key).host; } catch (_) {}
+    if (own === host || (Array.isArray(entry.hosts) && entry.hosts.indexOf(host) !== -1)) return true;
+  }
+  return false;
+}
+
+function escapeHtmlAttr(value) {
+  return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+function insertAtHeadStart(html, tag) {
+  const m = /<head(\s[^>]*)?>/i.exec(html) || /<html(\s[^>]*)?>/i.exec(html) || /<!doctype[^>]*>/i.exec(html);
+  if (m) return html.slice(0, m.index + m[0].length) + tag + html.slice(m.index + m[0].length);
+  return tag + html;
+}
+
+async function handleCodeFile(request, env, url) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  const m = /^(https?)\/([^\/?#]+)(\/[^?#]*)?$/.exec(url.pathname.slice(FILE_PATH.length));
+  if (!m) return new Response("Not Found", { status: 404 });
+  const host = m[2].toLowerCase();
+  if (!(await proxyHostAllowed(host, request, env))) return new Response("Forbidden", { status: 403 });
+  // "files": "page" games open their page here as a real document; the page
+  // asks for its storage area with ?__inabox_game=<id> (not sent upstream).
+  const params = new URLSearchParams(url.search);
+  const gameId = params.get("__inabox_game");
+  let search = url.search;
+  if (gameId !== null) {
+    params.delete("__inabox_game");
+    search = params.toString() ? "?" + params.toString() : "";
+  }
+  const target = m[1] + "://" + host + (m[3] || "/") + search;
+  const headers = { "User-Agent": "Mozilla/5.0 (InABox Games)" };
+  const range = request.headers.get("range");
+  if (range) headers.Range = range;
+  let upstream;
+  try {
+    upstream = await fetch(target, { method: request.method, headers, redirect: "follow" });
+  } catch (_) {
+    return new Response("Bad Gateway", { status: 502 });
+  }
+  const out = new Headers(upstream.headers);
+  DROP_FILE_HEADERS.forEach(name => out.delete(name));
+  out.set("Access-Control-Allow-Origin", "*");
+  if (gameId && /html/i.test(out.get("content-type") || "")) {
+    out.set("Cache-Control", "no-store");
+    const tag = '<script src="/inabox-game-frame.js" data-id="' + escapeHtmlAttr(gameId) +
+      '" data-hosts="' + escapeHtmlAttr(JSON.stringify([host])) + '"></script>';
+    const page = insertAtHeadStart(await upstream.text(), tag);
+    return withLibraryIsolation(new Response(page, { status: upstream.status, statusText: upstream.statusText, headers: out }), request);
+  }
+  if (!out.has("cache-control")) out.set("Cache-Control", "public, max-age=3600");
+  return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -368,6 +518,15 @@ export default {
         return new Response("Method Not Allowed", {status:405, headers:{Allow:"POST"}});
       }
       return handleApi(request, env, ctx);
+    }
+    if (url.pathname.startsWith(FILE_PATH)) {
+      return handleCodeFile(request, env, url);
+    }
+    if (url.pathname === PAGE_PATH) {
+      if (request.method !== "GET") {
+        return new Response("Method Not Allowed", {status:405, headers:{Allow:"GET"}});
+      }
+      return handleCodePage(request, env);
     }
 
     // Always prefer the currently deployed Apps Script Index.html.
