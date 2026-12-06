@@ -1,3 +1,5 @@
+import CODE_GAMES from "./code-games.js";
+
 const API_PATH = "/__inabox_api";
 
 function jsonResponse(payload, status = 200) {
@@ -316,6 +318,7 @@ function refreshCatalog(env) {
         ok = response.status === 200 && data.ok === true;
         if (ok && Array.isArray(data.result)) {
           data.result.forEach(slimGameLinks);
+          data.result.forEach(game => { if (game && game.playUrl) game.playUrl = gameAddress(game.playUrl); });
           text = JSON.stringify(data);
         }
       } catch (_) {}
@@ -352,38 +355,83 @@ async function handleApi(request, env, ctx) {
     return catalogResponse(result.body, result.status, "origin");
   }
 
-  const response = await callAppsScript(body, env);
+  // A game edited in Admin Mode shows its /g/<id> address; saving it
+  // unchanged keeps the real address in the catalog.
+  let sendBody = body;
+  if (method === "saveGameEditsInCatalog_v2") {
+    try {
+      const parsed = JSON.parse(body);
+      if (Array.isArray(parsed.args) && typeof parsed.args[3] === "string") {
+        parsed.args[3] = realGameAddress(parsed.args[3]);
+        sendBody = JSON.stringify(parsed);
+      }
+    } catch (_) {}
+  }
+  let response = await callAppsScript(sendBody, env);
   if (CATALOG_CHANGING_METHODS.has(method) && response.status === 200) {
     catalogGeneration++;
     catalogCache = null;
+    // Answers that describe a game use the same /g/<id> address as the list.
+    try {
+      const text = await response.text();
+      let out = text;
+      try {
+        const data = JSON.parse(text);
+        const walk = v => {
+          if (Array.isArray(v)) v.forEach(walk);
+          else if (v && typeof v === "object") {
+            if (typeof v.playUrl === "string") v.playUrl = gameAddress(v.playUrl);
+            Object.keys(v).forEach(k => walk(v[k]));
+          }
+        };
+        walk(data);
+        out = JSON.stringify(data);
+      } catch (_) {}
+      response = new Response(out, { status: response.status, headers: response.headers });
+    } catch (_) {}
   }
   return response;
 }
 
 // ---------------- Games that run from their code ----------------
-// Games listed in public/inabox-code-games.json are not framed from their
-// own website. The page asks this endpoint for the game's HTML and runs it
-// inside the site's own popup, so the game's saves belong to this site (one
-// separate storage area per game). Only listed games can be fetched, so this
-// is not an open proxy.
-const PAGE_PATH = "/__inabox_page";
-const CODE_LIST_PATH = "/inabox-code-games.json";
-const CODE_LIST_MS = 60 * 1000;
+// Link games listed in code-games.js run on this site at /g/<id> instead of
+// being framed from their own website, so their saves belong to this site.
+// Their real addresses stay inside the Worker: the game list sent to the
+// browser, the game window and downloaded games only show /g/<id>.
+//   /g/<id>          -> redirects to the game's page under /g/<id>/
+//   /g/<id>/<file>   -> the file at the same place in the game's own folder
+// Only files inside a listed game's own folder can be fetched, so this is not
+// an open proxy.
+const GAME_PATH = "/g/";
+const PAGE_CACHE_MS = 10 * 60 * 1000;
 const MAX_PAGE_BYTES = 25 * 1024 * 1024;
-let codeList = null;
+const CODE_GAME_BY_URL = {};
+Object.keys(CODE_GAMES).forEach(id => { CODE_GAME_BY_URL[CODE_GAMES[id].url] = id; });
+const pageCache = new Map(); // id -> { at, html }
+const DROP_FILE_HEADERS = ["set-cookie", "content-security-policy", "content-security-policy-report-only",
+  "x-frame-options", "content-encoding", "content-length", "transfer-encoding", "connection",
+  "strict-transport-security", "report-to", "nel", "alt-svc", "cross-origin-opener-policy",
+  "cross-origin-embedder-policy", "cross-origin-resource-policy", "access-control-allow-origin",
+  "access-control-allow-credentials", "clear-site-data", "server", "via", "x-github-request-id",
+  "x-served-by", "x-cache", "x-cache-hits", "x-timer", "x-fastly-request-id", "x-proxy-cache",
+  "cf-ray", "x-goog-hash", "x-guploader-uploadid", "location", "link", "x-origin-cache"];
 
-async function codeGameAllowed(target, request, env) {
-  if (env.INABOX_ALLOW_ANY_CODE_PAGE === "1") return true; // local testing only
-  if (!codeList || Date.now() - codeList.at > CODE_LIST_MS) {
-    try {
-      const response = await env.ASSETS.fetch(new Request(new URL(CODE_LIST_PATH, request.url)));
-      const data = response.ok ? await response.json() : null;
-      codeList = { at: Date.now(), games: (data && data.games) || {} };
-    } catch (_) {
-      codeList = { at: Date.now(), games: {} };
-    }
-  }
-  return Object.prototype.hasOwnProperty.call(codeList.games, target);
+// The address the game list uses for a listed game; anything else unchanged.
+function gameAddress(playUrl) {
+  const id = CODE_GAME_BY_URL[String(playUrl || "").trim()];
+  return id ? GAME_PATH + id : playUrl;
+}
+// The real address behind /g/<id> (used when an admin saves a game unchanged).
+function realGameAddress(value) {
+  const m = /^(?:https?:\/\/[^\/]+)?\/g\/([A-Za-z0-9_-]+)\/?$/.exec(String(value || "").trim());
+  return m && CODE_GAMES[m[1]] ? CODE_GAMES[m[1]].url : value;
+}
+
+// The folder a game's files are mirrored from, and the name of its page.
+function gameFolder(game) {
+  const u = new URL(game.url);
+  const folder = u.origin + u.pathname.slice(0, u.pathname.lastIndexOf("/") + 1);
+  return { folder, page: u.pathname.slice(u.pathname.lastIndexOf("/") + 1), search: u.search };
 }
 
 // Google Apps Script web apps wrap the real page in Google's own frame;
@@ -401,93 +449,248 @@ function appsScriptUserHtml(text) {
     return null;
   }
 }
-
-async function handleCodePage(request, env) {
-  const target = new URL(request.url).searchParams.get("url") || "";
-  let parsed;
-  try { parsed = new URL(target); } catch (_) { return jsonResponse({ ok: false, error: "bad url" }, 400); }
-  if (!/^https?:$/.test(parsed.protocol)) return jsonResponse({ ok: false, error: "bad url" }, 400);
-  if (!(await codeGameAllowed(target, request, env))) return jsonResponse({ ok: false, error: "not listed" }, 403);
-  let response;
-  try {
-    response = await fetch(parsed.href, {
-      redirect: "follow",
-      headers: { "Accept": "text/html,application/xhtml+xml", "User-Agent": "Mozilla/5.0 (InABox Games)" }
-    });
-  } catch (error) {
-    return jsonResponse({ ok: false, error: "fetch failed" }, 502);
-  }
-  const type = response.headers.get("content-type") || "";
-  if (!response.ok || !/html|xml|text\/plain/i.test(type)) {
-    return jsonResponse({ ok: false, error: "status " + response.status }, 502);
-  }
-  let html = await response.text();
-  if (html.length > MAX_PAGE_BYTES) return jsonResponse({ ok: false, error: "too large" }, 502);
-  let base = response.url || parsed.href;
-  if (/(^|\.)script\.google\.com$/i.test(new URL(base).hostname) || /(^|\.)script\.google\.com$/i.test(parsed.hostname)) {
-    const inner = appsScriptUserHtml(html);
-    if (inner === null) return jsonResponse({ ok: false, error: "no apps script page" }, 502);
-    html = inner;
-    base = parsed.href;
-  }
-  return jsonResponse({ ok: true, html, base });
-}
-
-// Some games only work when their files come from the same site as the page
-// (they read data files with fetch/XMLHttpRequest, or draw their images with
-// WebGL). For games listed with "files": "proxy", the page loads the game's
-// files through /__inabox_file/<scheme>/<host>/<path>, restricted to that
-// game's own hosts.
-const FILE_PATH = "/__inabox_file/";
-const DROP_FILE_HEADERS = ["set-cookie", "content-security-policy", "content-security-policy-report-only",
-  "x-frame-options", "content-encoding", "content-length", "transfer-encoding", "connection",
-  "strict-transport-security", "report-to", "nel", "alt-svc", "cross-origin-opener-policy",
-  "cross-origin-embedder-policy", "cross-origin-resource-policy", "access-control-allow-origin",
-  "access-control-allow-credentials", "clear-site-data"];
-
-async function proxyHostAllowed(host, request, env) {
-  if (env.INABOX_ALLOW_ANY_CODE_PAGE === "1") return true; // local testing only
-  await codeGameAllowed("", request, env); // refreshes the list
-  const games = codeList.games;
-  for (const key of Object.keys(games)) {
-    const entry = games[key] || {};
-    if (entry.files !== "proxy" && entry.files !== "page") continue;
-    let own = "";
-    try { own = new URL(key).host; } catch (_) {}
-    if (own === host || (Array.isArray(entry.hosts) && entry.hosts.indexOf(host) !== -1)) return true;
-  }
-  return false;
+function isAppsScript(url) {
+  try { return /(^|\.)script\.google\.com$/i.test(new URL(url).hostname); } catch (_) { return false; }
 }
 
 function escapeHtmlAttr(value) {
   return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }
-
 function insertAtHeadStart(html, tag) {
   const m = /<head(\s[^>]*)?>/i.exec(html) || /<html(\s[^>]*)?>/i.exec(html) || /<!doctype[^>]*>/i.exec(html);
   if (m) return html.slice(0, m.index + m[0].length) + tag + html.slice(m.index + m[0].length);
   return tag + html;
 }
 
-async function handleCodeFile(request, env, url) {
+// Runs first inside every game page, before the game's own scripts.
+// Gives the game its own storage area ("game:<id>:" localStorage keys,
+// IndexedDB databases and caches), so games never overwrite each other's
+// saves or the site's own data. In "site" mode, requests the game writes
+// with its real address are sent to /g/<id>/... as well.
+function gameFrame(ID, FOLDER, PREFIX) {
+  function storageNamespace(ID) {
+    if (window.__inaboxNamespace) return;
+    window.__inaboxNamespace = ID;
+    var P = "game:" + ID + ":";
+    try {
+      var S = Storage.prototype, real = window.localStorage;
+      var get = S.getItem, set = S.setItem, rem = S.removeItem, key = S.key;
+      var lenDesc = Object.getOwnPropertyDescriptor(S, "length");
+      var len = function (st) { return lenDesc.get.call(st); };
+      var mine = function () {
+        var out = [];
+        for (var i = 0; i < len(real); i++) {
+          var k = key.call(real, i);
+          if (k !== null && k.indexOf(P) === 0) out.push(k.slice(P.length));
+        }
+        return out;
+      };
+      var proxy;
+      var isMine = function (st) { return st === proxy || st === real; };
+      S.getItem = function (k) { return isMine(this) ? get.call(real, P + k) : get.apply(this, arguments); };
+      S.setItem = function (k, v) { return isMine(this) ? set.call(real, P + k, v) : set.apply(this, arguments); };
+      S.removeItem = function (k) { return isMine(this) ? rem.call(real, P + k) : rem.apply(this, arguments); };
+      S.key = function (i) {
+        if (!isMine(this)) return key.apply(this, arguments);
+        var list = mine(); i = Number(i) | 0;
+        return i >= 0 && i < list.length ? list[i] : null;
+      };
+      var clear = S.clear;
+      S.clear = function () {
+        if (!isMine(this)) return clear.apply(this, arguments);
+        mine().forEach(function (k) { rem.call(real, P + k); });
+      };
+      Object.defineProperty(S, "length", { configurable: true, enumerable: lenDesc.enumerable,
+        get: function () { return isMine(this) ? mine().length : lenDesc.get.call(this); } });
+      proxy = new Proxy(Object.create(S), {
+        get: function (t, prop) {
+          if (typeof prop === "symbol") return S[prop];
+          if (prop === "length") return mine().length;
+          if (prop in S) return S[prop];
+          var v = get.call(real, P + prop);
+          return v === null ? undefined : v;
+        },
+        set: function (t, prop, value) {
+          if (typeof prop === "symbol" || prop in S) return false;
+          set.call(real, P + prop, String(value));
+          return true;
+        },
+        has: function (t, prop) {
+          if (typeof prop === "symbol" || prop in S) return prop in S;
+          return get.call(real, P + prop) !== null;
+        },
+        deleteProperty: function (t, prop) {
+          if (typeof prop !== "symbol") rem.call(real, P + prop);
+          return true;
+        },
+        ownKeys: function () { return mine(); },
+        getOwnPropertyDescriptor: function (t, prop) {
+          if (typeof prop === "symbol") return undefined;
+          var v = get.call(real, P + prop);
+          return v === null ? undefined : { value: v, writable: true, enumerable: true, configurable: true };
+        },
+        defineProperty: function (t, prop, desc) {
+          if (typeof prop === "symbol" || !("value" in desc)) return false;
+          set.call(real, P + prop, String(desc.value));
+          return true;
+        }
+      });
+      Object.defineProperty(window, "localStorage", { configurable: true, enumerable: true, get: function () { return proxy; } });
+    } catch (e) { console.warn("InABox: game storage area unavailable", e); }
+    try {
+      var F = IDBFactory.prototype, open = F.open, del = F.deleteDatabase, dbs = F.databases;
+      F.open = function (name) {
+        var args = Array.prototype.slice.call(arguments); args[0] = P + String(name);
+        return open.apply(this, args);
+      };
+      F.deleteDatabase = function (name) {
+        var args = Array.prototype.slice.call(arguments); args[0] = P + String(name);
+        return del.apply(this, args);
+      };
+      if (dbs) F.databases = function () {
+        return dbs.call(this).then(function (list) {
+          return list.filter(function (d) { return d.name && d.name.indexOf(P) === 0; })
+            .map(function (d) { return { name: d.name.slice(P.length), version: d.version }; });
+        });
+      };
+      var nameDesc = Object.getOwnPropertyDescriptor(IDBDatabase.prototype, "name");
+      if (nameDesc && nameDesc.get) Object.defineProperty(IDBDatabase.prototype, "name", {
+        configurable: true, enumerable: nameDesc.enumerable,
+        get: function () { var n = nameDesc.get.call(this); return n.indexOf(P) === 0 ? n.slice(P.length) : n; }
+      });
+    } catch (e) { console.warn("InABox: game database area unavailable", e); }
+    try {
+      var C = window.CacheStorage && CacheStorage.prototype;
+      if (C) ["open", "has", "delete"].forEach(function (m) {
+        var orig = C[m];
+        C[m] = function (name) {
+          var args = Array.prototype.slice.call(arguments); args[0] = P + String(name);
+          return orig.apply(this, args);
+        };
+      });
+      if (C && C.keys) {
+        var keys = C.keys;
+        C.keys = function () {
+          return keys.call(this).then(function (list) {
+            return list.filter(function (n) { return n.indexOf(P) === 0; }).map(function (n) { return n.slice(P.length); });
+          });
+        };
+      }
+    } catch (_) {}
+  }
+
+  if (ID) storageNamespace(ID);
+  if (FOLDER) {
+    var NativeURL = window.URL;
+    var rewrite = function (value) {
+      try {
+        var u = new NativeURL(String(value), document.baseURI);
+        if (u.href.indexOf(FOLDER) === 0) return location.origin + PREFIX + u.href.slice(FOLDER.length);
+      } catch (_) {}
+      return value;
+    };
+    try {
+      var open = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (method, url) {
+        var args = Array.prototype.slice.call(arguments); args[1] = rewrite(url);
+        return open.apply(this, args);
+      };
+    } catch (_) {}
+    try {
+      var nativeFetch = window.fetch;
+      if (nativeFetch) window.fetch = function (input, init) {
+        if (typeof input === "string" || input instanceof NativeURL) input = rewrite(input);
+        else if (input && input.url && rewrite(input.url) !== input.url) input = new Request(rewrite(input.url), input);
+        return nativeFetch.call(this, input, init);
+      };
+    } catch (_) {}
+    try {
+      var imgSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+      Object.defineProperty(HTMLImageElement.prototype, "src", { configurable: true, enumerable: imgSrc.enumerable,
+        get: function () { return imgSrc.get.call(this); },
+        set: function (v) { imgSrc.set.call(this, rewrite(v)); } });
+    } catch (_) {}
+  }
+}
+const GAME_FRAME_SOURCE = gameFrame.toString();
+
+function gameFrameTag(id, folder, prefix) {
+  return "<script>(" + GAME_FRAME_SOURCE + ")(" + JSON.stringify(id) + "," + JSON.stringify(folder || "") + "," +
+    JSON.stringify(prefix) + ");<\/script>";
+}
+
+function notFound() {
+  return new Response("Not Found", { status: 404, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" } });
+}
+
+// The game's own page: from cache, or fetched (Apps Script pages unwrapped).
+async function fetchGamePage(id, game, target) {
+  const cached = pageCache.get(id);
+  if (cached && cached.target === target && Date.now() - cached.at < PAGE_CACHE_MS) return cached;
+  const response = await fetch(target, {
+    redirect: "follow",
+    headers: { "Accept": "text/html,application/xhtml+xml", "User-Agent": "Mozilla/5.0" }
+  });
+  if (!response.ok) return null;
+  let html = await response.text();
+  if (html.length > MAX_PAGE_BYTES) return null;
+  if (isAppsScript(game.url)) {
+    html = appsScriptUserHtml(html);
+    if (html === null) return null;
+  }
+  const page = { at: Date.now(), target, html, type: response.headers.get("content-type") || "text/html; charset=utf-8", finalUrl: response.url || target };
+  pageCache.set(id, page);
+  return page;
+}
+
+async function handleGame(request, env, url) {
+  const m = /^\/g\/([A-Za-z0-9_-]+)(\/.*)?$/.exec(url.pathname);
+  if (!m || !Object.prototype.hasOwnProperty.call(CODE_GAMES, m[1])) return notFound();
+  const id = m[1], game = CODE_GAMES[id], prefix = GAME_PATH + id + "/";
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
-  const m = /^(https?)\/([^\/?#]+)(\/[^?#]*)?$/.exec(url.pathname.slice(FILE_PATH.length));
-  if (!m) return new Response("Not Found", { status: 404 });
-  const host = m[2].toLowerCase();
-  if (!(await proxyHostAllowed(host, request, env))) return new Response("Forbidden", { status: 403 });
-  // "files": "page" games open their page here as a real document; the page
-  // asks for its storage area with ?__inabox_game=<id> (not sent upstream).
-  const params = new URLSearchParams(url.search);
-  const gameId = params.get("__inabox_game");
-  let search = url.search;
-  if (gameId !== null) {
-    params.delete("__inabox_game");
-    search = params.toString() ? "?" + params.toString() : "";
+  const { folder, page, search } = gameFolder(game);
+  if (m[2] === undefined) {
+    // /g/<id>: go to the game's page inside its folder (so the page's own
+    // address works the same way it does on its real website).
+    return new Response(null, { status: 302, headers: { Location: prefix + page + (url.search || ""), "Cache-Control": "no-store" } });
   }
-  const target = m[1] + "://" + host + (m[3] || "/") + search;
-  const headers = { "User-Agent": "Mozilla/5.0 (InABox Games)" };
+  const rest = m[2].slice(1); // path inside the game's folder
+  let target;
+  try { target = new URL(rest + (url.search || ""), folder).href; } catch (_) { return notFound(); }
+  if (target.indexOf(folder) !== 0) return notFound();
+  const isPage = rest === page;
+  if (isPage) {
+    const realTarget = folder + page + (url.search || search);
+    let loaded;
+    try { loaded = await fetchGamePage(id, game, realTarget); } catch (_) { loaded = null; }
+    if (!loaded) {
+      return new Response("<!doctype html><body style=\"margin:0;background:#000;color:#aaa;font:15px system-ui,sans-serif;display:grid;place-items:center;height:100vh\">This game could not be loaded right now. Try Refresh.</body>",
+        { status: 502, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+    let html = loaded.html, tags = "";
+    if (game.mode === "code" && !isAppsScript(game.url)) {
+      // Files load from the game's own website, as they did before.
+      const base = loaded.finalUrl;
+      let hasBase = false;
+      html = html.replace(/<base\b([^>]*?)\bhref\s*=\s*(["']?)([^"'\s>]*)\2([^>]*)>/i, (all, a, q, href, b) => {
+        hasBase = true;
+        let abs = base;
+        try { abs = new URL(href, base).href; } catch (_) {}
+        return "<base" + a + "href=\"" + escapeHtmlAttr(abs) + "\"" + b + ">";
+      });
+      if (!hasBase) tags += "<base href=\"" + escapeHtmlAttr(base) + "\">";
+    }
+    tags = gameFrameTag(id, game.mode === "site" ? folder : "", prefix) + tags;
+    html = insertAtHeadStart(html, tags);
+    return withLibraryIsolation(new Response(request.method === "HEAD" ? null : html, {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }
+    }), request);
+  }
+  // Any other file of the game.
+  const headers = { "User-Agent": "Mozilla/5.0" };
   const range = request.headers.get("range");
   if (range) headers.Range = range;
   let upstream;
@@ -499,14 +702,15 @@ async function handleCodeFile(request, env, url) {
   const out = new Headers(upstream.headers);
   DROP_FILE_HEADERS.forEach(name => out.delete(name));
   out.set("Access-Control-Allow-Origin", "*");
-  if (gameId && /html/i.test(out.get("content-type") || "")) {
-    out.set("Cache-Control", "no-store");
-    const tag = '<script src="/inabox-game-frame.js" data-id="' + escapeHtmlAttr(gameId) +
-      '" data-hosts="' + escapeHtmlAttr(JSON.stringify([host])) + '"></script>';
-    const page = insertAtHeadStart(await upstream.text(), tag);
-    return withLibraryIsolation(new Response(page, { status: upstream.status, statusText: upstream.statusText, headers: out }), request);
-  }
+  out.set("Referrer-Policy", "no-referrer");
   if (!out.has("cache-control")) out.set("Cache-Control", "public, max-age=3600");
+  const dest = request.headers.get("sec-fetch-dest") || "";
+  if (/html/i.test(out.get("content-type") || "") && (dest === "iframe" || dest === "document" || dest === "frame")) {
+    // Another page of the same game (for example a level page): same storage area.
+    out.set("Cache-Control", "no-store");
+    const pageHtml = insertAtHeadStart(await upstream.text(), gameFrameTag(id, game.mode === "site" ? folder : "", prefix));
+    return withLibraryIsolation(new Response(pageHtml, { status: upstream.status, headers: out }), request);
+  }
   return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
 }
 
@@ -519,14 +723,8 @@ export default {
       }
       return handleApi(request, env, ctx);
     }
-    if (url.pathname.startsWith(FILE_PATH)) {
-      return handleCodeFile(request, env, url);
-    }
-    if (url.pathname === PAGE_PATH) {
-      if (request.method !== "GET") {
-        return new Response("Method Not Allowed", {status:405, headers:{Allow:"GET"}});
-      }
-      return handleCodePage(request, env);
+    if (url.pathname.startsWith(GAME_PATH)) {
+      return handleGame(request, env, url);
     }
 
     // Always prefer the currently deployed Apps Script Index.html.

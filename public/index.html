@@ -1200,6 +1200,8 @@
     function validUrl(value) {
       if (typeof value !== "string") return "";
       const url = value.trim();
+      // Games that run on this site use a short /g/<id> address.
+      if (/^\/g\/[A-Za-z0-9_-]+$/.test(url)) return location.origin + url;
       return /^https?:\/\//i.test(url) ? url : "";
     }
 
@@ -1516,9 +1518,11 @@
       }
       const gameCode = String(activeGame.embedCode || "").trim();
       const source = validUrl(activeGame.playUrl);
-      const html = gameCode || `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>${String(activeGame.title || "Game").replace(/[&<>"]/g, "")}</title><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#000;overflow:hidden}</style></head><body><iframe src="${source}" allow="autoplay;fullscreen;gamepad;pointer-lock" allowfullscreen></iframe></body></html>`;
+      const html = gameCode || `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>${String(activeGame.title || "Game").replace(/[&<>"]/g, "")}</title><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#000;overflow:hidden}</style></head><body><iframe src="${source}" allow="autoplay;fullscreen;gamepad;pointer-lock" allowfullscreen${source.indexOf(location.origin + "/g/") === 0 ? ' sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-downloads allow-orientation-lock allow-presentation"' : ""} referrerpolicy="no-referrer"></iframe></body></html>`;
       // "From InABox Games" button: bottom-right of the downloaded page, fades out after 10 seconds.
-      const badgeHtml = '<a id="inabox-from-badge" href="https://fablesend1.github.io/InABox-Games/" target="_blank" rel="noopener noreferrer" style="position:fixed;right:14px;bottom:14px;z-index:2147483647;padding:9px 14px;border-radius:10px;background:#0f766e;color:#fff;font:700 13px/1 system-ui,Segoe UI,Arial,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.5);border:1px solid #2dd4bf;transition:opacity .4s">From InABox Games</a>'
+      // It opens this site (the address the game was downloaded from).
+      const siteHome = /^https?:$/.test(location.protocol) ? location.origin + "/" : "https://inabox-games.fables-end.workers.dev/";
+      const badgeHtml = '<a id="inabox-from-badge" href="' + siteHome + '" target="_blank" rel="noopener noreferrer" style="position:fixed;right:14px;bottom:14px;z-index:2147483647;padding:9px 14px;border-radius:10px;background:#0f766e;color:#fff;font:700 13px/1 system-ui,Segoe UI,Arial,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.5);border:1px solid #2dd4bf;transition:opacity .4s">From InABox Games</a>'
         + '<scr' + 'ipt>setTimeout(function(){var b=document.getElementById("inabox-from-badge");if(!b)return;b.style.opacity="0";setTimeout(function(){b.remove()},450)},10000)<\/scr' + 'ipt>';
       const finalHtml = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, m => badgeHtml + m) : html + badgeHtml;
       const blob = new Blob([finalHtml], {type:"text/html"});

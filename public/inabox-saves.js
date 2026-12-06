@@ -590,76 +590,17 @@
   }
 
 
-  /* ---------------- Link games that run from their code ---------------- */
-  // Games listed in /inabox-code-games.json are fetched through the Worker and
-  // run inside the popup as part of this site, instead of being framed from
-  // their own website, so their saves belong to this site. Each game gets its
-  // own storage area ("game:<id>:" keys and databases), so games never
-  // overwrite each other's saves. If the code cannot be fetched the game is
-  // opened from its link as before.
-  var codeGames = {};
-  if (window.fetch) fetch("/inabox-code-games.json", { cache: "no-cache" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) { codeGames = (d && d.games) || {}; })
-    .catch(function () {});
-
-  // Players can switch a converted game back to its original site with the
-  // "Play from original site" button; remembered in this browser.
-  var LINK_PREF_KEY = "inabox_play_from_original_v1";
-  function prefersLink(url) {
-    try { return (JSON.parse(localStorage.getItem(LINK_PREF_KEY) || "[]") || []).indexOf(url) !== -1; } catch (_) { return false; }
-  }
-  function setPrefersLink(url, on) {
-    var list = [];
-    try { list = JSON.parse(localStorage.getItem(LINK_PREF_KEY) || "[]") || []; } catch (_) {}
-    list = list.filter(function (u) { return u !== url; });
-    if (on) list.push(url);
-    try { localStorage.setItem(LINK_PREF_KEY, JSON.stringify(list)); } catch (_) {}
-  }
-
-  function codeGameFor(url) {
-    var forced = window.__inaboxCodeGameTest; // used by the test suite only
-    if (forced && forced.url === url) return forced;
-    if (!Object.prototype.hasOwnProperty.call(codeGames, url)) return null;
-    return prefersLink(url) ? null : codeGames[url];
-  }
-
-  // The game bar button: "Play from original site" while a converted game
-  // runs here, "Play on this site" when the player switched it back.
-  function updateOriginalButton(url, mode) {
-    var btn = document.getElementById("game-player-original");
-    if (!btn) return;
-    btn.__inaboxUrl = url || null;
-    btn.__inaboxMode = mode || null;
-    btn.hidden = !mode;
-    btn.textContent = mode === "code" ? "Play from original site" : "Play on this site";
-    btn.title = mode === "code"
-      ? "If this game does not work here, open it from its original website instead (saves stay on that website)"
-      : "Run this game on this site again, so its saves can be downloaded";
-  }
-
-  function escapeAttr(v) { return String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
-
-  // "files": "proxy" games load their own site's files through the Worker
-  // (/__inabox_file/...), so they count as coming from this site.
-  function proxiedUrl(href) {
+  /* ---------------- Games served at /g/<id> ---------------- */
+  // Link games that run from their code on this site open at /g/<id> (see
+  // code-games.js in the Worker). They are sandboxed: they can do everything
+  // a game needs (scripts, saves, fullscreen, pop-ups, controls) but cannot
+  // navigate the site itself away, which some games try to do.
+  function isSiteGame(value) {
     try {
-      var u = new URL(href);
-      if (!/^https?:$/.test(u.protocol)) return href;
-      return location.origin + "/__inabox_file/" + u.protocol.slice(0, -1) + "/" + u.host + u.pathname + u.search + u.hash;
-    } catch (_) { return href; }
+      var u = new URL(String(value), location.href);
+      return u.origin === location.origin && /^\/g\/[A-Za-z0-9_-]+(\/|$)/.test(u.pathname);
+    } catch (_) { return false; }
   }
-
-  // The script that gives a game its own storage area (inabox-game-frame.js).
-  function gameFrameScript(id, hosts) {
-    return "<script src=\"" + escapeAttr(location.origin + "/inabox-game-frame.js") + "\" data-id=\"" + escapeAttr(id) +
-      "\" data-hosts=\"" + escapeAttr(JSON.stringify(hosts || [])) + "\" data-origin=\"" + escapeAttr(location.origin) + "\"><\/script>";
-  }
-
-  // Converted games run as part of this site, so they are sandboxed: they can
-  // do everything a game needs (scripts, saves, fullscreen, pop-ups, controls)
-  // but cannot navigate the site itself away (some games try to "break out"
-  // of frames they are shown in).
   var GAME_SANDBOX = "allow-scripts allow-same-origin allow-forms allow-modals allow-popups " +
     "allow-popups-to-escape-sandbox allow-pointer-lock allow-downloads allow-orientation-lock " +
     "allow-presentation allow-storage-access-by-user-activation";
@@ -667,71 +608,6 @@
     // (The frame can be rebuilt from a copy, so check the attribute itself.)
     if (on) frame.setAttribute("sandbox", GAME_SANDBOX);
     else if (frame.getAttribute("sandbox") === GAME_SANDBOX) frame.removeAttribute("sandbox");
-  }
-
-  // Point the game's relative links at its real web address and give it its
-  // own storage area. Runs before any of the game's own scripts.
-  function prepareCodeHtml(html, base, info) {
-    var id = info.id || base, proxy = info.files === "proxy";
-    var hosts = [];
-    var addHost = function (href) { try { var h = new URL(href).host; if (hosts.indexOf(h) === -1) hosts.push(h); } catch (_) {} };
-    addHost(base);
-    (info.hosts || []).forEach(function (h) { if (hosts.indexOf(h) === -1) hosts.push(h); });
-    var hasBase = false;
-    html = html.replace(/<base\b([^>]*?)\bhref\s*=\s*(["']?)([^"'\s>]*)\2([^>]*)>/i, function (all, a, q, href, b) {
-      hasBase = true;
-      var abs = base;
-      try { abs = new URL(href, base).href; } catch (_) {}
-      if (proxy) { addHost(abs); abs = proxiedUrl(abs); }
-      return "<base" + a + "href=\"" + escapeAttr(abs) + "\"" + b + ">";
-    });
-    var tags = gameFrameScript(id, proxy ? hosts : []);
-    if (!hasBase) tags = "<base href=\"" + escapeAttr(proxy ? proxiedUrl(base) : base) + "\">" + tags;
-    return insertEarly(html, tags);
-  }
-
-  function loadingHtml(title) {
-    return "<!doctype html><body style=\"margin:0;background:#000;color:#888;font:14px system-ui,sans-serif;display:grid;place-items:center;height:100vh\">Loading " +
-      String(title || "game").replace(/[&<>]/g, "") + "...</body>";
-  }
-
-  function startCodeGame(frame, url, info) {
-    sandboxGame(frame, true);
-    setCredentialless(frame, false);
-    if (info.files === "page") {
-      // Served as a real page on this site at /__inabox_file/<scheme>/<host>/<path>,
-      // for games that work out their own address from location.
-      frame.removeAttribute("srcdoc");
-      srcDesc.set.call(frame, proxiedUrl(url) + (/\?/.test(proxiedUrl(url)) ? "&" : "?") + "__inabox_game=" + encodeURIComponent(info.id || url));
-      return;
-    }
-    var token = {};
-    frame.__inaboxCodeToken = token;
-    var still = function () { return frame.__inaboxCodeToken === token && frame.isConnected && playerOpen(); };
-    var title = "";
-    try { title = activeGame && activeGame.title; } catch (_) {}
-    srcdocDesc.set.call(frame, loadingHtml(title));
-    var asLink = function () {
-      if (!still()) return;
-      frame.__inaboxCodeToken = null;
-      frame.removeAttribute("srcdoc");
-      sandboxGame(frame, false);
-      setCredentialless(frame, false);
-      srcDesc.set.call(frame, url);
-    };
-    fetch("/__inabox_page?url=" + encodeURIComponent(url), { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!still()) return;
-        if (!d || !d.ok || typeof d.html !== "string") throw new Error((d && d.error) || "no page");
-        frame.__inaboxCodeToken = null;
-        frame.__inaboxKeepSandbox = true;
-        frame.srcdoc = prepareCodeHtml(d.html, d.base || url, info);
-      })
-      .catch(function (e) {
-        console.warn("InABox: opening " + url + " from its link instead (" + (e && e.message) + ")");
-        asLink();
-      });
   }
 
   if (srcdocDesc && srcdocDesc.set && srcDesc && srcDesc.set) {
@@ -743,9 +619,7 @@
         var frame = this;
         if (frame.id !== FRAME_ID) { srcdocDesc.set.call(frame, value); return; }
         frame.__inaboxRouteToken = null;
-        frame.__inaboxCodeToken = null;
-        if (frame.__inaboxKeepSandbox) frame.__inaboxKeepSandbox = false;
-        else { sandboxGame(frame, false); updateOriginalButton(null, null); }
+        sandboxGame(frame, false);
         var html = String(value);
         if (playerOpen()) {
           if (wrapperFrameUrl(html)) {
@@ -782,14 +656,12 @@
         var frame = this;
         if (frame.id === FRAME_ID) {
           frame.__inaboxRouteToken = null;
-          frame.__inaboxCodeToken = null;
-          if (playerOpen() && /^https?:/i.test(String(value))) {
-            var info = codeGameFor(String(value));
-            if (info && window.fetch) { updateOriginalButton(String(value), "code"); startCodeGame(frame, String(value), info); return; }
-            var listed = Object.prototype.hasOwnProperty.call(codeGames, String(value));
-            updateOriginalButton(String(value), listed ? "link" : null);
-            sandboxGame(frame, false);
+          if (isSiteGame(value)) {
+            sandboxGame(frame, true);
             setCredentialless(frame, false);
+          } else {
+            sandboxGame(frame, false);
+            if (playerOpen() && /^https?:/i.test(String(value))) setCredentialless(frame, false);
           }
         }
         srcDesc.set.call(frame, value);
@@ -1106,20 +978,6 @@
       btn.textContent = "↻ Refresh";
       btn.addEventListener("click", function () { refreshGame(btn); });
       fullscreen.parentNode.insertBefore(btn, fullscreen);
-    }
-
-    if (fullscreen && !document.getElementById("game-player-original")) {
-      var orig = document.createElement("button");
-      orig.id = "game-player-original";
-      orig.type = "button";
-      orig.className = "game-player-action";
-      orig.hidden = true;
-      orig.addEventListener("click", function () {
-        if (!orig.__inaboxUrl) return;
-        setPrefersLink(orig.__inaboxUrl, orig.__inaboxMode === "code");
-        refreshGame(document.getElementById("game-player-refresh"));
-      });
-      fullscreen.parentNode.insertBefore(orig, document.getElementById("game-player-refresh") || fullscreen);
     }
 
     // Save the game's latest data before "Exit Game" closes it.
