@@ -953,6 +953,23 @@
     #bg-preview-badge { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:100600; padding:8px 14px; border-radius:999px; background:rgba(0,0,0,.78); color:#fff; font-weight:800; font-size:13px; border:1px solid var(--user-outline,#2dd4bf); pointer-events:none; display:none; }
     .site-settings-backdrop.previewing-bg #bg-preview-badge { display:block; }
     #personal-background-layer.bg-previewing > * { visibility:hidden; }
+    /* Settings polish: actions stay in reach while the long panel scrolls. */
+    .site-settings-panel:focus { outline:none; }
+    .site-settings-panel { scrollbar-width:thin; scrollbar-color:#3b4a61 transparent; }
+    .site-settings-panel h2 { font-size:22px; letter-spacing:-.01em; }
+    .site-settings-panel > p:first-of-type { margin:0 0 6px; }
+    .site-settings-field + .site-settings-field { padding-top:18px; border-top:1px solid rgba(148,163,184,.12); }
+    .site-settings-field { margin:18px 0 0; }
+    .site-settings-field label, .site-settings-field > strong { font-size:14px; }
+    .site-settings-actions { position:sticky; bottom:-22px; z-index:2; align-items:center; margin:22px -22px -22px; padding:14px 22px; background:#111827; border-top:1px solid rgba(148,163,184,.18); border-radius:0 0 15px 15px; }
+    .site-settings-actions .settings-unsaved { margin-right:auto; color:#fbbf6a; font-size:12.5px; font-weight:700; }
+    .site-settings-actions button, .site-settings-field button { transition:background-color .15s, border-color .15s; }
+    .site-settings-actions button:hover, .site-settings-field button:not(.pick-tile):hover { background:#31425c; }
+    .site-settings-actions .save:hover { background:#cf7b17; }
+    .site-settings-panel button:focus-visible, .site-settings-panel select:focus-visible, .site-settings-panel input:focus-visible { outline:2px solid var(--user-outline,#2dd4bf); outline-offset:2px; }
+    .site-settings-field input[type=file]::file-selector-button { margin-right:10px; padding:8px 11px; border:1px solid #526078; border-radius:8px; color:#fff; background:#263449; font:inherit; font-weight:700; cursor:pointer; }
+    .site-settings-field input[type=file]::file-selector-button:hover { background:#31425c; }
+    @media (max-width:480px) { .site-settings-backdrop { padding:10px; } .site-settings-panel { max-height:94vh; max-height:94dvh; } }
     .game-player-shell.is-fullscreen {
       position:fixed !important; inset:0 !important; z-index:2147483600 !important;
       width:100vw !important; height:100vh !important; height:100dvh !important;
@@ -1012,7 +1029,7 @@
       <div class="site-settings-field"><label for="settings-outline">Outline color</label><input id="settings-outline" type="color" value="#19b8b0"></div>
       <div class="site-settings-field"><label for="settings-hide-home-title">Home screen title</label><select id="settings-hide-home-title"><option value="show">Show InABox Games title</option><option value="hide">Hide home screen title banner</option></select><p style="margin:0">Hides the large title banner above the game library.</p></div>
       <div class="site-settings-field"><label for="settings-hover-effect">Game card hover effect</label><select id="settings-hover-effect"><option value="lift">Smooth lift</option><option value="glow">Neon glow</option><option value="tilt">3D tilt</option><option value="shine">Light sweep</option><option value="pop">Soft pop</option><option value="pulse">Pulse glow</option><option value="float">Float</option><option value="zoom">Artwork zoom</option><option value="flip">3D edge tilt</option><option value="none">No animation</option></select><div class="settings-hover-preview"><span class="settings-hover-preview-label">Live card preview</span><div id="settings-hover-preview-card" class="settings-hover-preview-card"><div class="settings-hover-preview-art">GAME ART</div><div class="settings-hover-preview-title">Example Game</div><div class="settings-hover-preview-subtitle">▶ PLAY GAME</div></div><p>Hover an effect above to preview how game cards will look.</p></div></div>
-      <div class="site-settings-field"><label for="settings-opening-page">Default Opening Page</label><select id="settings-opening-page"><option value="home">Home</option><option value="favorites">Favorites</option></select></div>
+      <div class="site-settings-field"><label for="settings-opening-page">Default opening page</label><select id="settings-opening-page"><option value="home">Home</option><option value="favorites">Favorites</option></select></div>
       <div class="site-settings-field"><label for="settings-background">Background theme</label><select id="settings-background"><option value="default">Original dark</option><option value="aurora">Aurora waves</option><option value="starfield">Moving starfield</option><option value="neongrid">Neon grid</option><option value="embers">Floating embers</option><option value="ocean">Deep ocean</option><option value="sunset">Synthwave sunset</option><option value="forest">Enchanted forest</option><option value="galaxy">Purple galaxy</option><option value="custom">My uploaded background</option></select></div>
       <div class="site-settings-field"><label for="settings-custom-background">Upload your own animated background</label><input id="settings-custom-background" type="file" accept=".webm,.mp4,.gif,.webp,video/webm,video/mp4,image/gif,image/webp"><p id="settings-custom-status" style="margin:0">Use WebM or MP4 video, or an animated GIF/WebP. Max file size: 25 MB.</p><button id="settings-custom-remove" type="button">Remove uploaded background</button></div>
       <div id="admin-shared-background-tools" class="site-settings-field" style="display:none;border:1px solid #526078;border-radius:10px;padding:12px;background:rgba(25,184,176,.08)">
@@ -1023,7 +1040,7 @@
         <p id="settings-shared-status" style="margin:0">Upload a looping WebM or MP4 (recommended), or animated GIF/WebP. Maximum 25 MB.</p>
       </div>
       <div class="site-settings-field"><label for="settings-cursor">Cursor style</label><select id="settings-cursor"><option value="default">Default arrow</option><option value="circle">Circle</option><option value="dot">Small dot</option><option value="square">Square</option><option value="diamond">Diamond</option><option value="crosshair">Crosshair</option><option value="star">Star</option><option value="bolt">Lightning bolt</option><option value="neon">Neon arrow</option><option value="pixel">Pixel arrow</option><option value="ghost">Ghost</option></select></div>
-      <div class="site-settings-actions"><button id="settings-reset" type="button">Reset</button><button id="settings-close" type="button">Close</button><button id="settings-save" class="save" type="button">Save</button></div>
+      <div class="site-settings-actions"><span id="settings-unsaved" class="settings-unsaved" aria-live="polite"></span><button id="settings-reset" type="button">Reset</button><button id="settings-close" type="button">Close</button><button id="settings-save" class="save" type="button">Save</button></div>
     </div>
   </div>
 
@@ -3041,14 +3058,14 @@
         hoverPreviewCard.className = "settings-hover-preview-card preview-active effect-" + (["lift","glow","tilt","shine","pop","pulse","float","zoom","flip","none"].includes(effect) ? effect : "lift");
       }
       function clearHoverPreview() { if (hoverPreviewCard) hoverPreviewCard.className = "settings-hover-preview-card"; }
-      buildPicker(hoverSelect, { cols:3, hint:"Hover over an effect to preview it below. Click to choose it.", render:(b, o) => { b.dataset.effect = o.value; const c = document.createElement("span"); c.className = "hv-card"; b.appendChild(c); tileLabel(b, o); }, onEnter:(v) => previewHoverEffect(v), onLeave:() => clearHoverPreview() });
-      buildPicker(backgroundSelect, { cols:3, hint:"Hover a theme to preview it on the page. Click, then Save.", render:(b, o) => {
+      buildPicker(hoverSelect, { cols:3, hint:"Hover over an effect to preview it. Click to choose, then Save.", render:(b, o) => { b.dataset.effect = o.value; const c = document.createElement("span"); c.className = "hv-card"; b.appendChild(c); tileLabel(b, o); }, onEnter:(v) => previewHoverEffect(v), onLeave:() => clearHoverPreview() });
+      buildPicker(backgroundSelect, { cols:3, hint:"Hover over a theme to preview it on the page. Click to choose, then Save.", render:(b, o) => {
         const t = document.createElement("span"); t.className = "bg-thumb";
         if (backgrounds[o.value]) { t.style.background = backgrounds[o.value].page; t.style.backgroundSize = "cover"; }
         else { t.style.background = "linear-gradient(135deg,#243047,#111827)"; t.textContent = o.value === "custom" ? "🎞️" : "☁️"; }
         b.appendChild(t); tileLabel(b, o);
       }, onEnter:(v, label) => startBgPreview(v, label), onLeave:() => endBgPreview() });
-      buildPicker(cursorSelect, { cols:4, tileClass:"cursor-tile", hint:"Move your mouse over a choice to try that cursor. Click, then Save.", render:(b, o) => {
+      buildPicker(cursorSelect, { cols:4, tileClass:"cursor-tile", hint:"Hover over a cursor to try it. Click to choose, then Save.", render:(b, o) => {
         b.style.setProperty("--tile-cursor", cursorValues[o.value] || "auto");
         const t = document.createElement("span"); t.className = "cur-thumb";
         const m = (cursorValues[o.value] || "").match(/url\("([^"]+)"\)/);
@@ -3104,6 +3121,33 @@
       backdrop.addEventListener("click", e => { if (e.target === backdrop) { endBgPreview(); backdrop.classList.remove("open"); } });
       document.getElementById("settings-save").addEventListener("click", async () => { endBgPreview(); saved=readForm(); apply(saved); if (saved.background === "custom") { const ok = await applyCustomBackground(); if (!ok) { customStatus.textContent = "Upload a background file first."; return; } } else if (saved.background.startsWith("shared:")) { if (!applySharedBackground(saved.background.slice(7))) { sharedStatus.textContent = "That shared background is no longer available."; return; } } try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {} backdrop.classList.remove("open"); });
       document.getElementById("settings-reset").addEventListener("click", () => { endBgPreview(); saved=safeSettings({}); fillForm(saved); apply(saved); if (customObjectUrl) { URL.revokeObjectURL(customObjectUrl); customObjectUrl=""; } try { localStorage.removeItem(storageKey); localStorage.removeItem(openingPageKey); } catch (_) {} openingPageSelect.value="home"; backdrop.classList.remove("open"); });
+      // Esc closes like Close; focus moves into the panel and back to the Settings button.
+      const unsavedNote = document.getElementById("settings-unsaved");
+      const panelEl = backdrop.querySelector(".site-settings-panel");
+      const formSnapshot = () => JSON.stringify([readForm(), openingPageSelect.value]);
+      let openSnapshot = "";
+      function updateUnsaved() { if (unsavedNote) unsavedNote.textContent = backdrop.classList.contains("open") && formSnapshot() !== openSnapshot ? "Unsaved changes" : ""; }
+      function updateCustomRemove() { getCustomFile().then(f => { customRemove.hidden = !f; }).catch(() => { customRemove.hidden = false; }); }
+      panelEl.addEventListener("change", updateUnsaved);
+      panelEl.addEventListener("input", updateUnsaved);
+      panelEl.addEventListener("click", e => { if (e.target.closest && e.target.closest(".pick-tile")) setTimeout(updateUnsaved, 0); });
+      customFileInput.addEventListener("change", () => setTimeout(updateCustomRemove, 300));
+      customRemove.addEventListener("click", () => setTimeout(updateCustomRemove, 300));
+      new MutationObserver(() => {
+        if (backdrop.classList.contains("open")) {
+          if (openSnapshot) return;
+          openSnapshot = formSnapshot(); updateUnsaved(); updateCustomRemove();
+          panelEl.scrollTop = 0;
+          if (!panelEl.hasAttribute("tabindex")) panelEl.setAttribute("tabindex", "-1");
+          panelEl.focus({ preventScroll:true });
+        } else if (openSnapshot) {
+          openSnapshot = ""; updateUnsaved();
+          if (document.activeElement && panelEl.contains(document.activeElement)) settingsOpenButton.focus({ preventScroll:true });
+        }
+      }).observe(backdrop, { attributes:true, attributeFilter:["class"] });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && backdrop.classList.contains("open")) { e.preventDefault(); document.getElementById("settings-close").click(); }
+      });
     })();
   </script>
 </body>
