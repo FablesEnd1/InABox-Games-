@@ -1057,14 +1057,75 @@
     body.user-theme-active > .delete-game-backdrop { position:fixed !important; inset:0 !important; z-index:100400 !important; }
     body.user-theme-active > #admin-exit-wrap { position:fixed !important; z-index:99990 !important; }
     .artwork-picker, .edit-game-panel, .add-game-panel, .delete-game-panel { max-height:90vh; overflow:auto; }
+
+    /* ===== Home page: restrained, consistent look =====
+       Selectors carry :not(#_) so they outrank the theme rules above. Resting borders are neutral; the personal outline colour marks hover, focus and the active filter. */
+    :root { --home-line:rgba(148,163,184,.16); --home-line-strong:rgba(148,163,184,.3); --home-raise:rgba(255,255,255,.04); --home-text:#e6ebf2; --home-muted:#8e9bb0; --home-accent:var(--user-outline,#19b8b0); }
+    body::before, body::after { display:none !important; }
+    html body:not(#_) > .public-settings-row { position:absolute !important; z-index:20 !important; top:0; left:0; right:0; max-width:1600px; margin:0 auto; padding:24px 5.2% 0; gap:8px; pointer-events:none; }
+    .public-settings-row > * { pointer-events:auto; }
+    html body:not(#_) .site-settings-button, html body:not(#_) .feature-request-button { gap:7px; height:38px; padding:0 13px; border:1px solid var(--home-line-strong) !important; border-radius:9px; background:rgba(12,17,26,.72); color:var(--home-text); font-size:13.5px; font-weight:600; transition:background-color .15s,border-color .15s; backdrop-filter:blur(8px); }
+    html body:not(#_) .site-settings-button:hover, html body:not(#_) .feature-request-button:hover { background:rgba(30,39,55,.85); border-color:rgba(148,163,184,.5) !important; }
+    .site-settings-button svg, .feature-request-button svg { flex:0 0 auto; color:var(--home-muted); }
+    html body:not(#_) main { padding-top:24px !important; }
+    html body.hide-home-title:not(#_) main { padding-top:84px !important; }
+    html body:not(#_) .hero { min-height:38px !important; margin:0 0 24px !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; justify-content:flex-start !important; overflow:visible !important; }
+    html body:not(#_) .hero-decoration { display:none !important; }
+    html body:not(#_) .hero-title { justify-content:flex-start; gap:10px; font-size:24px !important; font-weight:700 !important; letter-spacing:-.025em !important; text-shadow:none !important; }
+    html body:not(#_) .hero-logo { width:30px !important; height:30px !important; }
+    html body:not(#_) .hero-title span span { color:var(--home-accent) !important; }
+    /* Search and count */
+    html body:not(#_) .toolbar { align-items:center; gap:14px; margin:0 0 16px !important; }
+    html body:not(#_) .search-wrap { position:relative; }
+    html body:not(#_) .search-icon { display:grid; place-items:center; color:var(--home-muted); }
+    html body:not(#_) #search { height:44px !important; border:1px solid var(--home-line-strong) !important; border-radius:10px !important; background:rgba(14,19,28,.88) !important; color:var(--home-text) !important; font-size:14.5px; box-shadow:none !important; transition:border-color .15s, box-shadow .15s; }
+    html body:not(#_) #search::placeholder { color:#6f7c90; }
+    html body:not(#_) #search:hover { border-color:rgba(148,163,184,.45) !important; }
+    html body:not(#_) #search:focus { outline:none; border-color:var(--home-accent) !important; box-shadow:0 0 0 3px color-mix(in srgb,var(--home-accent) 22%,transparent) !important; }
+    html body:not(#_) .count-pill { min-width:0; padding:0 2px !important; border:0 !important; background:none !important; color:var(--home-muted) !important; font-size:13px !important; font-weight:500 !important; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    /* Category filters */
+    html body:not(#_) .game-category-filters { gap:6px; margin:0 0 22px; }
+    html body:not(#_) .category-chip { padding:7px 12px; border:1px solid var(--home-line) !important; border-radius:999px; background:var(--home-raise); color:#c3cddb; font-size:13px; font-weight:500; transform:none !important; transition:background-color .15s,border-color .15s,color .15s; }
+    html body:not(#_) .category-chip:hover { border-color:var(--home-line-strong) !important; background:rgba(255,255,255,.07); color:#fff; }
+    html body:not(#_) .category-chip.active { border-color:var(--home-accent) !important; background:var(--home-accent); color:#04110f; font-weight:600; }
+    html body:not(#_) .category-chip:focus-visible, html body:not(#_) .site-settings-button:focus-visible, html body:not(#_) .feature-request-button:focus-visible, html body:not(#_) #games .card:focus-visible, html body:not(#_) .favorite-toggle:focus-visible { outline:2px solid var(--home-accent); outline-offset:2px; }
+    /* Game cards */
+    html body:not(#_) #games { gap:16px; }
+    html body:not(#_) #games .card, html body:not(#_) #games .random-game-card { border:1px solid rgba(255,255,255,.08) !important; border-radius:10px; }
+    html body:not(#_) #games .card:not(:hover) { box-shadow:0 1px 2px rgba(0,0,0,.4) !important; }
+    html body:not(#_) #games .card:hover { border-color:var(--home-accent) !important; }
+    html body:not(#_) .cover::after { padding:36px 14px 12px; font-size:15px; font-weight:650; letter-spacing:-.005em; background:linear-gradient(transparent, rgba(4,7,12,.9)); }
+    html body:not(#_) .random-game-card .random-tag { top:10px; left:10px; padding:4px 8px; border-radius:6px; background:rgba(6,10,16,.78) !important; color:#e6ebf2; font-size:11.5px; font-weight:600; letter-spacing:0; backdrop-filter:blur(6px); }
+    html body:not(#_) .favorite-toggle { top:10px; right:10px; width:32px; height:32px; border:0 !important; background:rgba(6,10,16,.7); color:#e6ebf2; font-size:0; transition:background-color .15s,color .15s; }
+    html body:not(#_) .favorite-toggle:hover { background:rgba(6,10,16,.9); }
+    html body:not(#_) .favorite-toggle.is-favorite { background:rgba(6,10,16,.78); color:#ff5c7c; }
+    @media (hover:none) { html body:not(#_) .cover::after { opacity:1; transform:none; } }
+    @media (max-width:850px) { html body:not(#_) main { padding-left:18px !important; padding-right:18px !important; } html body:not(#_) > .public-settings-row { padding:24px 18px 0; } }
+    @media (max-width:600px) {
+      html body:not(#_) > .public-settings-row { padding:16px 14px 0; gap:6px; }
+      html body:not(#_) .site-settings-button, html body:not(#_) .feature-request-button { width:38px; padding:0; }
+      html body:not(#_) .site-settings-button .btn-text, html body:not(#_) .feature-request-button .btn-text { display:none; }
+      html body:not(#_) main { padding:16px 14px 30px !important; }
+      html body.hide-home-title:not(#_) main { padding-top:68px !important; }
+      html body:not(#_) .hero { margin-bottom:16px !important; }
+      html body:not(#_) .hero-title { font-size:21px !important; }
+      html body:not(#_) .hero-logo { width:26px !important; height:26px !important; }
+      html body:not(#_) .game-category-filters { flex-wrap:nowrap; overflow-x:auto; margin:0 -14px 16px; padding:0 14px 2px; scrollbar-width:none; }
+      html body:not(#_) .game-category-filters::-webkit-scrollbar { display:none; }
+      html body:not(#_) .category-chip { flex:0 0 auto; }
+      html body:not(#_) #games { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px; }
+      html body:not(#_) .cover::after { padding:28px 10px 8px; font-size:12.5px; }
+      html body:not(#_) .favorite-toggle { top:6px; right:6px; width:28px; height:28px; }
+      html body:not(#_) .random-game-card .random-tag { top:6px; left:6px; font-size:10.5px; }
+    }
   </style>
 </head>
 
 <body>
   <div id="personal-background-layer" aria-hidden="true"></div>
   <div class="public-settings-row">
-    <a class="feature-request-button" href="https://docs.google.com/forms/d/e/1FAIpQLSfppjuvoYni2FG8db0xzoSarxbCKARlgSuodX_xw-voDir8SA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer" aria-label="Request a feature or game, or report a broken or blocked game">💡 Request / Report</a>
-    <button id="site-settings-open" class="site-settings-button" type="button">⚙ Settings</button>
+    <a class="feature-request-button" href="https://docs.google.com/forms/d/e/1FAIpQLSfppjuvoYni2FG8db0xzoSarxbCKARlgSuodX_xw-voDir8SA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer" aria-label="Request a feature or game, or report a broken or blocked game"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5.1A8 8 0 1 1 21 12z"/></svg><span class="btn-text">Request / Report</span></a>
+    <button id="site-settings-open" class="site-settings-button" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="btn-text">Settings</span></button>
   </div>
   <header class="topbar">
     <div class="topbar-inner">
@@ -1108,7 +1169,7 @@
 
     <section class="toolbar">
       <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">⌕</span>
+        <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
         <input
           id="search"
           type="search"
@@ -1885,7 +1946,7 @@
       cover.appendChild(img);
       const tag = document.createElement("span");
       tag.className = "random-tag";
-      tag.textContent = "RANDOM PICK";
+      tag.textContent = "Random pick";
       cover.appendChild(tag);
       cover.dataset.imageStatus = "loaded";
     }
@@ -2500,7 +2561,7 @@
       nav.replaceChildren();
       categories.forEach(category => {
         const b=document.createElement("button"); b.type="button"; b.className="category-chip"+(selectedCategory===category?" active":"");
-        b.textContent=category==="all"?"All Games":category==="favorites"?"♥ Favorites":category;
+        b.textContent=category==="all"?"All Games":category==="favorites"?"Favorites":category;
         b.addEventListener("click",()=>{selectedCategory=category;renderGames();}); nav.appendChild(b);
       });
     }
@@ -2642,7 +2703,7 @@
         const gameKey = String(game.url || titleText);
         const isFavorite = favoriteGameUrls.has(gameKey);
         favoriteButton.classList.toggle("is-favorite", isFavorite);
-        favoriteButton.textContent = isFavorite ? "♥" : "♡";
+        favoriteButton.innerHTML = isFavorite ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.3-9.1C1.5 7.7 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.5 3.2 4.3 6.4C19.5 15.4 12 20 12 20z"/></svg>' : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.3-9.1C1.5 7.7 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.5 3.2 4.3 6.4C19.5 15.4 12 20 12 20z"/></svg>';
         favoriteButton.setAttribute("aria-label", (isFavorite ? "Remove from" : "Add to") + " favorites: " + titleText);
         favoriteButton.addEventListener("click", event => {
           event.preventDefault(); event.stopPropagation();
