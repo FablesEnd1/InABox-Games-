@@ -969,6 +969,57 @@
     .site-settings-panel button:focus-visible, .site-settings-panel select:focus-visible, .site-settings-panel input:focus-visible { outline:2px solid var(--user-outline,#2dd4bf); outline-offset:2px; }
     .site-settings-field input[type=file]::file-selector-button { margin-right:10px; padding:8px 11px; border:1px solid #526078; border-radius:8px; color:#fff; background:#263449; font:inherit; font-weight:700; cursor:pointer; }
     .site-settings-field input[type=file]::file-selector-button:hover { background:#31425c; }
+
+    /* ===== Settings panel: restrained, consistent styling =====
+       Scoped to the dialog id so the theme's "every border uses the outline colour" rule doesn't reach it. */
+    #site-settings-backdrop { --set-bg:#10151f; --set-raise:#161d2a; --set-line:#253043; --set-line-strong:#36445b; --set-text:#e6ebf2; --set-muted:#8e9bb0; --set-accent:var(--user-outline,#19b8b0); background:rgba(3,6,12,.72); }
+    #site-settings-backdrop .site-settings-panel, #site-settings-backdrop .site-settings-panel * { border-color:var(--set-line); }
+    #site-settings-backdrop .site-settings-panel { padding:24px; border:1px solid var(--set-line); border-radius:14px; background:var(--set-bg); color:var(--set-text); box-shadow:0 30px 80px -20px rgba(0,0,0,.7); }
+    #site-settings-backdrop .site-settings-panel ::selection { background:color-mix(in srgb,var(--set-accent) 40%,transparent); }
+    #site-settings-backdrop .site-settings-panel h2 { font-size:20px; font-weight:650; letter-spacing:-.015em; }
+    #site-settings-backdrop .site-settings-panel p, #site-settings-backdrop .pick-hint { color:var(--set-muted); font-size:12.5px; font-weight:400; line-height:1.5; }
+    #site-settings-backdrop .site-settings-field { gap:8px; margin-top:20px; }
+    #site-settings-backdrop .site-settings-field + .site-settings-field { padding-top:20px; border-top:1px solid var(--set-line); }
+    #site-settings-backdrop .site-settings-field label, #site-settings-backdrop .site-settings-field > strong { font-size:13.5px; font-weight:600; color:var(--set-text); }
+    #site-settings-backdrop .pick-hint { margin-top:-4px; }
+    /* Inputs */
+    #site-settings-backdrop .site-settings-field select { appearance:none; -webkit-appearance:none; padding:10px 36px 10px 12px; border:1px solid var(--set-line-strong); border-radius:8px; color:var(--set-text); font:inherit; font-size:13.5px; background:var(--set-raise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238e9bb0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center; }
+    #site-settings-backdrop .site-settings-field select:hover { border-color:#4a5a73; }
+    #site-settings-backdrop .settings-color-row { display:flex; align-items:center; gap:12px; }
+    #site-settings-backdrop .site-settings-field input[type=color] { width:44px; height:32px; padding:3px; border:1px solid var(--set-line-strong); border-radius:7px; background:var(--set-raise); cursor:pointer; }
+    #site-settings-backdrop input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
+    #site-settings-backdrop input[type=color]::-webkit-color-swatch { border:0; border-radius:4px; }
+    #site-settings-backdrop input[type=color]::-moz-color-swatch { border:0; border-radius:4px; }
+    #site-settings-backdrop #settings-outline-value { color:var(--set-muted); font-size:13px; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+    #site-settings-backdrop .site-settings-field input[type=file] { color:var(--set-muted); font-size:12.5px; }
+    #site-settings-backdrop .site-settings-field input[type=text] { border-color:var(--set-line-strong) !important; background:var(--set-raise) !important; }
+    /* Buttons */
+    #site-settings-backdrop :where(.site-settings-panel button:not(.pick-tile)), #site-settings-backdrop input[type=file]::file-selector-button { padding:8px 13px; border:1px solid var(--set-line-strong); border-radius:8px; color:var(--set-text); background:var(--set-raise); font:inherit; font-size:13px; font-weight:600; line-height:1.2; cursor:pointer; transition:background-color .15s, border-color .15s; }
+    #site-settings-backdrop :where(.site-settings-panel button:not(.pick-tile)):hover, #site-settings-backdrop input[type=file]::file-selector-button:hover { background:#1e2737; border-color:#4a5a73; }
+    #site-settings-backdrop .site-settings-actions { gap:8px; margin:24px -24px -24px; padding:14px 24px; bottom:-24px; background:var(--set-bg); border-top:1px solid var(--set-line); border-radius:0 0 13px 13px; }
+    #site-settings-backdrop .site-settings-actions button { padding:9px 16px; }
+    #site-settings-backdrop .site-settings-actions .save { order:3; border-color:var(--set-accent); background:var(--set-accent); color:#06110f; }
+    #site-settings-backdrop .site-settings-actions .save:hover { border-color:var(--set-accent); background:var(--set-accent); filter:brightness(1.1); }
+    #site-settings-backdrop .site-settings-actions #settings-close { order:2; }
+    #site-settings-backdrop .site-settings-actions .settings-unsaved { order:1; margin-right:4px; color:var(--set-muted); font-weight:500; font-size:12.5px; }
+    #site-settings-backdrop .site-settings-actions .reset { order:0; margin-right:auto; padding-left:2px; padding-right:2px; border-color:transparent; background:none; color:var(--set-muted); font-weight:500; }
+    #site-settings-backdrop .site-settings-actions .reset:hover { border-color:transparent; background:none; color:var(--set-text); text-decoration:underline; text-underline-offset:3px; }
+    /* Choice tiles: one surface, no box inside a box, one clear selected state */
+    #site-settings-backdrop .pick-grid { gap:8px; }
+    #site-settings-backdrop .site-settings-field .pick-tile { gap:8px; padding:8px 8px 9px; border:1px solid var(--set-line); border-radius:10px; background:transparent; color:#b8c3d3; font-size:12px; font-weight:500; box-shadow:none; }
+    #site-settings-backdrop .site-settings-field .pick-tile:hover { border-color:var(--set-line-strong); background:var(--set-raise); color:var(--set-text); }
+    #site-settings-backdrop .site-settings-field .pick-tile.selected { border-color:var(--set-accent); background:color-mix(in srgb,var(--set-accent) 9%,transparent); color:var(--set-text); box-shadow:inset 0 0 0 1px var(--set-accent); }
+    #site-settings-backdrop .site-settings-field .pick-tile.selected::after { content:""; top:6px; right:6px; width:14px; height:14px; border-radius:50%; background:var(--set-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='m4 7.2 2 2 4-4.4' fill='none' stroke='%2306110f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat; }
+    #site-settings-backdrop .site-settings-field .pick-tile:focus-visible { outline:2px solid var(--set-accent); outline-offset:2px; }
+    #site-settings-backdrop .hv-card { width:100%; border:1px solid rgba(255,255,255,.08); border-radius:6px; background:linear-gradient(160deg,#1c2638,#121925); box-shadow:none; }
+    #site-settings-backdrop .hv-card::before { left:14%; right:14%; background:rgba(255,255,255,.14); box-shadow:0 8px 0 -2px rgba(255,255,255,.07); }
+    #site-settings-backdrop .pick-tile[data-effect="lift"]:hover .hv-card { box-shadow:0 10px 14px rgba(0,0,0,.5), 0 0 0 1px var(--set-accent); }
+    #site-settings-backdrop .pick-tile[data-effect="glow"]:hover .hv-card { box-shadow:0 0 4px 1px var(--set-accent), 0 0 16px 4px color-mix(in srgb,var(--set-accent) 60%,transparent); }
+    #site-settings-backdrop .bg-thumb { border:1px solid rgba(255,255,255,.08); border-radius:6px; }
+    #site-settings-backdrop .bg-thumb-empty { background:var(--set-raise); color:var(--set-muted); }
+    #site-settings-backdrop .pick-tile:hover .bg-thumb-empty, #site-settings-backdrop .pick-tile.selected .bg-thumb-empty { color:var(--set-text); }
+    #site-settings-backdrop .cur-thumb { height:40px; background-size:28px 28px; }
+    #site-settings-backdrop .site-settings-panel { scrollbar-color:#2c3850 transparent; }
     @media (max-width:480px) { .site-settings-backdrop { padding:10px; } .site-settings-panel { max-height:94vh; max-height:94dvh; } }
     .game-player-shell.is-fullscreen {
       position:fixed !important; inset:0 !important; z-index:2147483600 !important;
@@ -1024,9 +1075,9 @@
 
   <div id="site-settings-backdrop" class="site-settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="site-settings-title">
     <div class="site-settings-panel">
-      <h2 id="site-settings-title">Personal Settings</h2>
+      <h2 id="site-settings-title">Personal settings</h2>
       <p>These choices are saved only in this browser. They do not change the site for anyone else.</p>
-      <div class="site-settings-field"><label for="settings-outline">Outline color</label><input id="settings-outline" type="color" value="#19b8b0"></div>
+      <div class="site-settings-field"><label for="settings-outline">Outline color</label><div class="settings-color-row"><input id="settings-outline" type="color" value="#19b8b0"><output id="settings-outline-value" for="settings-outline">#19B8B0</output></div></div>
       <div class="site-settings-field"><label for="settings-hide-home-title">Home screen title</label><select id="settings-hide-home-title"><option value="show">Show InABox Games title</option><option value="hide">Hide home screen title banner</option></select><p style="margin:0">Hides the large title banner above the game library.</p></div>
       <div class="site-settings-field"><label for="settings-hover-effect">Game card hover effect</label><select id="settings-hover-effect"><option value="lift">Smooth lift</option><option value="glow">Neon glow</option><option value="tilt">3D tilt</option><option value="shine">Light sweep</option><option value="pop">Soft pop</option><option value="pulse">Pulse glow</option><option value="float">Float</option><option value="zoom">Artwork zoom</option><option value="flip">3D edge tilt</option><option value="none">No animation</option></select><div class="settings-hover-preview"><span class="settings-hover-preview-label">Live card preview</span><div id="settings-hover-preview-card" class="settings-hover-preview-card"><div class="settings-hover-preview-art">GAME ART</div><div class="settings-hover-preview-title">Example Game</div><div class="settings-hover-preview-subtitle">▶ PLAY GAME</div></div><p>Hover an effect above to preview how game cards will look.</p></div></div>
       <div class="site-settings-field"><label for="settings-opening-page">Default opening page</label><select id="settings-opening-page"><option value="home">Home</option><option value="favorites">Favorites</option></select></div>
@@ -1040,7 +1091,7 @@
         <p id="settings-shared-status" style="margin:0">Upload a looping WebM or MP4 (recommended), or animated GIF/WebP. Maximum 25 MB.</p>
       </div>
       <div class="site-settings-field"><label for="settings-cursor">Cursor style</label><select id="settings-cursor"><option value="default">Default arrow</option><option value="circle">Circle</option><option value="dot">Small dot</option><option value="square">Square</option><option value="diamond">Diamond</option><option value="crosshair">Crosshair</option><option value="star">Star</option><option value="bolt">Lightning bolt</option><option value="neon">Neon arrow</option><option value="pixel">Pixel arrow</option><option value="ghost">Ghost</option></select></div>
-      <div class="site-settings-actions"><span id="settings-unsaved" class="settings-unsaved" aria-live="polite"></span><button id="settings-reset" type="button">Reset</button><button id="settings-close" type="button">Close</button><button id="settings-save" class="save" type="button">Save</button></div>
+      <div class="site-settings-actions"><span id="settings-unsaved" class="settings-unsaved" aria-live="polite"></span><button id="settings-reset" class="reset" type="button">Reset to defaults</button><button id="settings-close" type="button">Cancel</button><button id="settings-save" class="save" type="button">Save</button></div>
     </div>
   </div>
 
@@ -2984,9 +3035,12 @@
         try { await deleteCustomFile(); customFileInput.value = ""; customStatus.textContent = "Your uploaded background was removed from this browser."; if (backgroundSelect.value === "custom") { backgroundSelect.value = "default"; syncPickers(); } }
         catch (error) { customStatus.textContent = "Could not remove the saved background."; }
       });
+      const outlineValue = document.getElementById("settings-outline-value");
+      function showOutlineValue() { if (outlineValue) outlineValue.textContent = outlineInput.value.toUpperCase(); }
+      outlineInput.addEventListener("input", showOutlineValue);
       function readForm() { return safeSettings({ outline:outlineInput.value, background:backgroundSelect.value, cursor:cursorSelect.value, hoverEffect:hoverSelect.value, hideHomeTitle:hideHomeTitleSelect.value === "hide" }); }
       const openingPageSelect = document.getElementById("settings-opening-page");
-      function fillForm(v) { outlineInput.value=v.outline; backgroundSelect.value=v.background; cursorSelect.value=v.cursor; hoverSelect.value=v.hoverEffect; hideHomeTitleSelect.value=v.hideHomeTitle ? "hide" : "show"; openingPageSelect.value=getOpeningPagePref(); syncPickers(); }
+      function fillForm(v) { outlineInput.value=v.outline; showOutlineValue(); backgroundSelect.value=v.background; cursorSelect.value=v.cursor; hoverSelect.value=v.hoverEffect; hideHomeTitleSelect.value=v.hideHomeTitle ? "hide" : "show"; openingPageSelect.value=getOpeningPagePref(); syncPickers(); }
       function applyHoverEffect(effect) {
         const safe = ["lift","glow","tilt","shine","pop","pulse","float","zoom","flip","none"].includes(effect) ? effect : "lift";
         document.body.classList.remove("card-hover-lift","card-hover-glow","card-hover-tilt","card-hover-shine","card-hover-pop","card-hover-pulse","card-hover-float","card-hover-zoom","card-hover-flip","card-hover-none");
@@ -3062,14 +3116,14 @@
       buildPicker(backgroundSelect, { cols:3, hint:"Hover over a theme to preview it on the page. Click to choose, then Save.", render:(b, o) => {
         const t = document.createElement("span"); t.className = "bg-thumb";
         if (backgrounds[o.value]) { t.style.background = backgrounds[o.value].page; t.style.backgroundSize = "cover"; }
-        else { t.style.background = "linear-gradient(135deg,#243047,#111827)"; t.textContent = o.value === "custom" ? "🎞️" : "☁️"; }
+        else { t.classList.add("bg-thumb-empty"); t.innerHTML = o.value === "custom" ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>'; }
         b.appendChild(t); tileLabel(b, o);
       }, onEnter:(v, label) => startBgPreview(v, label), onLeave:() => endBgPreview() });
       buildPicker(cursorSelect, { cols:4, tileClass:"cursor-tile", hint:"Hover over a cursor to try it. Click to choose, then Save.", render:(b, o) => {
         b.style.setProperty("--tile-cursor", cursorValues[o.value] || "auto");
         const t = document.createElement("span"); t.className = "cur-thumb";
         const m = (cursorValues[o.value] || "").match(/url\("([^"]+)"\)/);
-        if (m) t.style.backgroundImage = 'url("' + m[1] + '")'; else t.textContent = "↖";
+        t.style.backgroundImage = 'url("' + (m ? m[1] : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M9 5v20l5.5-5.2 3.6 7.7 3-1.4-3.5-7.6H25z' fill='%23fff' stroke='%23111' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") + '")';
         b.appendChild(t); tileLabel(b, o);
       } });
       (function () {
