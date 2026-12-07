@@ -1184,6 +1184,8 @@
     html body.secret-artwork-mode:not(#_) > .public-settings-row { top:var(--admin-bar-h,57px); }
     html body:not(#_) .random-game-card .random-tag.random-tag-landed { max-width:calc(100% - 20px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:var(--home-accent) !important; color:#04110f; font-size:12.5px; }
     html body:not(#_) .random-game-card.random-spinning { pointer-events:none; }
+    html body:not(#_) #games .random-game-card.random-landed { box-shadow:0 0 0 2px var(--home-accent,#19b8b0), 0 0 28px rgba(25,184,176,.45) !important; animation:inaboxRandomLand .45s cubic-bezier(.3,1.6,.5,1); }
+    @keyframes inaboxRandomLand { 0% { scale:1 } 45% { scale:1.06 } 100% { scale:1 } }
     html body:not(#_) .admin-tool-button { margin-left:auto; padding:8px 14px; border:1px solid var(--ui-line-strong) !important; border-radius:8px; background:var(--ui-raise); color:var(--ui-text); font-size:13.5px; font-weight:600; cursor:pointer; }
     html body:not(#_) .admin-tool-button:hover { background:#1e2737; }
     html body:not(#_) .admin-tool-button + .admin-add-button { margin-left:8px; }
@@ -2366,37 +2368,36 @@
     function spinRandomCard(game, done) {
       const card = document.getElementById("random-game-card");
       const cover = card && card.querySelector(".cover");
-      const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!cover || reduce || !randomImageCache.size) { done(); return; }
+      if (!cover) { done(); return; }
       randomSpinning = true;
+      card.classList.remove("random-landed");
       card.classList.add("random-spinning");
       if (randomImageTimer) { clearInterval(randomImageTimer); randomImageTimer = null; }
-      const pool = [...randomImageCache.values()];
-      const delays = [45, 45, 50, 55, 65, 75, 90, 110, 140, 175];
-      const showFrame = (img, label) => {
-        cover.replaceChildren();
-        const frame = img.cloneNode(); frame.className = "random-card-image"; frame.alt = "";
-        cover.appendChild(frame);
-        const tag = document.createElement("span"); tag.className = "random-tag"; tag.textContent = label;
-        cover.appendChild(tag);
-      };
-      let step = 0;
+      // Frames: every loaded game picture, topped up with title cards so the spin
+      // always runs, even before any artwork has loaded.
+      const frames = [...randomImageCache.values()].map(entry => () => { const f = entry.img.cloneNode(); f.className = "random-card-image"; f.alt = ""; return f; });
+      const playable = allGames.filter(isPlayableGame);
+      while (frames.length < 8 && playable.length) { const g = playable[randomIndex(playable.length)]; frames.push(() => createFallback(g.title || "Game")); }
+      // Starts fast and slows down, about two seconds in all.
+      const delays = [50, 50, 55, 55, 60, 65, 70, 75, 85, 95, 105, 120, 135, 155, 180, 210, 245, 290];
+      const label = text => { const t = document.createElement("span"); t.className = "random-tag"; t.textContent = text; return t; };
+      let step = 0, last = -1;
       const tick = () => {
         if (step < delays.length) {
-          showFrame(pool[randomIndex(pool.length)].img, "Picking a game...");
+          let i = randomIndex(frames.length); if (frames.length > 1 && i === last) i = (i + 1) % frames.length; last = i;
+          cover.replaceChildren(frames[i](), label("Picking a game..."));
           setTimeout(tick, delays[step++]);
           return;
         }
-        // Land on the chosen game's own artwork (or its title card when it has none).
+        // Stop on the chosen game's own artwork (or its title card when it has none).
         const art = verifiedRandomArtwork.get(gameKeyOf(game));
-        cover.replaceChildren();
-        if (art && art.url) {
-          const img = new Image(); img.className = "random-card-image"; img.alt = ""; img.referrerPolicy = "no-referrer"; img.src = art.url;
-          cover.appendChild(img);
-        } else cover.appendChild(createFallback(game.title || "Game"));
-        const tag = document.createElement("span"); tag.className = "random-tag random-tag-landed"; tag.textContent = game.title || "Random pick";
-        cover.appendChild(tag);
-        setTimeout(() => { randomSpinning = false; card.classList.remove("random-spinning"); done(); }, 420);
+        let face;
+        if (art && art.url) { face = new Image(); face.className = "random-card-image"; face.alt = ""; face.referrerPolicy = "no-referrer"; face.src = art.url; }
+        else face = createFallback(game.title || "Game");
+        const tag = label(game.title || "Random pick"); tag.classList.add("random-tag-landed");
+        cover.replaceChildren(face, tag);
+        card.classList.add("random-landed");
+        setTimeout(() => { randomSpinning = false; card.classList.remove("random-spinning", "random-landed"); done(); }, 950);
       };
       tick();
     }
