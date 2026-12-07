@@ -714,6 +714,68 @@ async function handleGame(request, env, url) {
   return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
 }
 
+// ---- Admin broken-game check ----
+// POST /__inabox_check with {games:[{key, playUrl}]} (at most 25). For each game it
+// says whether its page still loads. Only games in the catalog are checked, results
+// are cached for 30 minutes, and real addresses are never sent back.
+const CHECK_PATH = "/__inabox_check";
+const CHECK_CACHE_MS = 30 * 60 * 1000;
+const checkCache = new Map(); // playUrl -> { at, ok, problem }
+let catalogUrlSet = null, catalogUrlSetAt = 0;
+function catalogPlayUrls() {
+  if (!catalogCache) return new Set();
+  if (catalogUrlSet && catalogUrlSetAt === catalogCache.savedAt) return catalogUrlSet;
+  const set = new Set();
+  try { const data = JSON.parse(catalogCache.body); (data.result || []).forEach(g => { if (g && g.playUrl) set.add(String(g.playUrl)); }); } catch (_) {}
+  catalogUrlSet = set; catalogUrlSetAt = catalogCache.savedAt;
+  return set;
+}
+async function checkOneGame(playUrl, env) {
+  const cached = checkCache.get(playUrl);
+  if (cached && Date.now() - cached.at < CHECK_CACHE_MS) return cached;
+  let result;
+  const m = /^\/g\/([A-Za-z0-9_-]+)$/.exec(playUrl);
+  if (m) {
+    const game = Object.prototype.hasOwnProperty.call(CODE_GAMES, m[1]) ? CODE_GAMES[m[1]] : null;
+    if (!game) result = { ok:false, problem:"Unknown game address" };
+    else {
+      const { folder, page, search } = gameFolder(game);
+      let loaded = null;
+      try { loaded = await fetchGamePage(m[1], game, folder + page + search); } catch (_) {}
+      result = loaded ? { ok:true, problem:"" } : { ok:false, problem:"Game page won't load" };
+    }
+  } else if (/^https?:\/\//i.test(playUrl)) {
+    if (!catalogPlayUrls().has(playUrl)) result = { ok:false, problem:"Not in the catalog" };
+    else {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch(playUrl, { redirect:"follow", signal:controller.signal, headers:{ "Accept":"text/html,*/*", "User-Agent":"Mozilla/5.0" } });
+        if (response.body) response.body.cancel().catch(() => {});
+        result = response.ok ? { ok:true, problem:"" } : { ok:false, problem:"Site answered with error " + response.status };
+      } catch (error) {
+        result = { ok:false, problem: error && error.name === "AbortError" ? "Site took too long to answer" : "Site can't be reached" };
+      } finally { clearTimeout(timer); }
+    }
+  } else result = { ok:false, problem:"No game link" };
+  result.at = Date.now();
+  checkCache.set(playUrl, result);
+  return result;
+}
+async function handleCheck(request, env) {
+  if (request.method !== "POST") return new Response("Method Not Allowed", { status:405, headers:{ Allow:"POST" } });
+  let games = [];
+  try { const body = await request.json(); games = Array.isArray(body && body.games) ? body.games.slice(0, 25) : []; } catch (_) {}
+  if (!catalogCache) { try { await refreshCatalog(env); } catch (_) {} }
+  const results = await Promise.all(games.map(async g => {
+    const key = String(g && g.key || "").slice(0, 500);
+    const playUrl = String(g && g.playUrl || "").trim();
+    const r = await checkOneGame(playUrl, env);
+    return { key, ok:r.ok, problem:r.problem };
+  }));
+  return jsonResponse({ ok:true, results });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -725,6 +787,9 @@ export default {
     }
     if (url.pathname.startsWith(GAME_PATH)) {
       return handleGame(request, env, url);
+    }
+    if (url.pathname === CHECK_PATH) {
+      return handleCheck(request, env);
     }
 
     // Always prefer the currently deployed Apps Script Index.html.
