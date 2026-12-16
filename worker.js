@@ -769,6 +769,10 @@ async function handleGame(request, env, url) {
   const out = new Headers(upstream.headers);
   DROP_FILE_HEADERS.forEach(name => out.delete(name));
   fixCdnContentType(target, out);
+  // Under COOP/COEP isolation (browsers without Document-Isolation-Policy) a
+  // game's web workers only start if their script carries COEP as well.
+  out.set("Cross-Origin-Embedder-Policy", "credentialless");
+  out.set("Cross-Origin-Resource-Policy", "cross-origin");
   out.set("Access-Control-Allow-Origin", "*");
   out.set("Referrer-Policy", "no-referrer");
   if (!out.has("cache-control")) out.set("Cache-Control", "public, max-age=3600");
