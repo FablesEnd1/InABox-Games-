@@ -638,7 +638,13 @@ async function fetchGamePage(id, game, target) {
     html = appsScriptUserHtml(html);
     if (html === null) return null;
   }
-  const page = { at: Date.now(), target, html, type: response.headers.get("content-type") || "text/html; charset=utf-8", finalUrl: response.url || target };
+  // Hosts that send strict cross-origin headers (often games that need
+  // SharedArrayBuffer) refuse to let their files load from another site,
+  // so those games' files are served through /g/<id>/ as well.
+  const corp = (response.headers.get("cross-origin-resource-policy") || "").toLowerCase();
+  const coep = (response.headers.get("cross-origin-embedder-policy") || "").toLowerCase();
+  const strict = corp === "same-origin" || corp === "same-site" || coep === "require-corp";
+  const page = { at: Date.now(), target, html, strict, type: response.headers.get("content-type") || "text/html; charset=utf-8", finalUrl: response.url || target };
   pageCache.set(id, page);
   return page;
 }
@@ -670,7 +676,11 @@ async function handleGame(request, env, url) {
         { status: 502, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
     let html = loaded.html, tags = "";
-    if (game.mode === "code" && !isAppsScript(game.url)) {
+    const throughSite = game.mode === "site" || (loaded.strict && !isAppsScript(game.url));
+    if (throughSite && game.mode !== "site") {
+      // Point the page's own links to the game's files at /g/<id>/.
+      html = html.split(folder).join(prefix);
+    } else if (game.mode === "code" && !isAppsScript(game.url)) {
       // Files load from the game's own website, as they did before.
       const base = loaded.finalUrl;
       let hasBase = false;
@@ -682,7 +692,7 @@ async function handleGame(request, env, url) {
       });
       if (!hasBase) tags += "<base href=\"" + escapeHtmlAttr(base) + "\">";
     }
-    tags = gameFrameTag(id, game.mode === "site" ? folder : "", prefix) + tags;
+    tags = gameFrameTag(id, throughSite ? folder : "", prefix) + tags;
     html = insertAtHeadStart(html, tags);
     return withLibraryIsolation(new Response(request.method === "HEAD" ? null : html, {
       status: 200,
@@ -708,7 +718,11 @@ async function handleGame(request, env, url) {
   if (/html/i.test(out.get("content-type") || "") && (dest === "iframe" || dest === "document" || dest === "frame")) {
     // Another page of the same game (for example a level page): same storage area.
     out.set("Cache-Control", "no-store");
-    const pageHtml = insertAtHeadStart(await upstream.text(), gameFrameTag(id, game.mode === "site" ? folder : "", prefix));
+    let throughSite = game.mode === "site";
+    if (!throughSite) { const cached = pageCache.get(id); throughSite = !!(cached && cached.strict); }
+    let text = await upstream.text();
+    if (throughSite && game.mode !== "site") text = text.split(folder).join(prefix);
+    const pageHtml = insertAtHeadStart(text, gameFrameTag(id, throughSite ? folder : "", prefix));
     return withLibraryIsolation(new Response(pageHtml, { status: upstream.status, headers: out }), request);
   }
   return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
