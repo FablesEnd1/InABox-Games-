@@ -327,7 +327,7 @@ function addExtraGames(list) {
     const extra = EXTRA_GAMES[id];
     if (have.has(simpleTitle(extra.title))) return;
     have.add(simpleTitle(extra.title));
-    const image = SITE_ORIGIN + "/game-covers/" + id + ".webp";
+    const image = SITE_ORIGIN + "/game-covers/" + id + ".webp?v=2";
     list.push({
       title: extra.title, url: "inabox:extra/" + id, slug: id, playUrl: GAME_PATH + id,
       swfUrl: "", swfFileId: "", swfGame: false, embedCode: "", hasEmbed: false,
