@@ -571,6 +571,18 @@
     if (MODE !== "dip" || !supported || !navigator.cookieEnabled) return;
     if (!dipWorksHere()) {
       document.cookie = "inabox_iso=coep; path=/; max-age=31536000; SameSite=Lax";
+      // First visit in such a browser: switch now, once, while the page has
+      // only just loaded (games that need isolation would fail otherwise).
+      // Not when a game is already open, and never more than once.
+      var fresh = !window.performance || performance.now() < 8000;
+      if (fresh && !playerOpen() && /(?:^|;\s*)inabox_iso=coep(?:;|$)/.test(document.cookie)) {
+        try {
+          if (!sessionStorage.getItem("inabox_iso_switched")) {
+            sessionStorage.setItem("inabox_iso_switched", "1");
+            location.reload();
+          }
+        } catch (_) {}
+      }
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", chooseModeForNextVisit);
