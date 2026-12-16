@@ -1,4 +1,9 @@
 import CODE_GAMES from "./code-games.js";
+import EXTRA_GAMES from "./extra-games.js";
+
+// Extra games (open-source, loaded from CDNs such as jsDelivr) run at /g/<id>
+// like the converted link games, and are added to the end of the game list.
+Object.keys(EXTRA_GAMES).forEach(id => { if (!CODE_GAMES[id]) CODE_GAMES[id] = EXTRA_GAMES[id]; });
 
 const API_PATH = "/__inabox_api";
 
@@ -306,6 +311,32 @@ function slimGameLinks(game) {
   delete game.thumbnails;
 }
 
+// Replaced with the site's own address when the list is sent (pictures
+// need full addresses on the page).
+const SITE_ORIGIN = "__INABOX_SITE_ORIGIN__";
+function withSiteOrigin(body, request) {
+  return body.indexOf(SITE_ORIGIN) < 0 ? body : body.split(SITE_ORIGIN).join(new URL(request.url).origin);
+}
+function simpleTitle(title) {
+  return String(title || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+// Adds the extra games that the catalog doesn't already have (by title).
+function addExtraGames(list) {
+  const have = new Set(list.map(game => simpleTitle(game && game.title)));
+  Object.keys(EXTRA_GAMES).forEach(id => {
+    const extra = EXTRA_GAMES[id];
+    if (have.has(simpleTitle(extra.title))) return;
+    have.add(simpleTitle(extra.title));
+    const image = SITE_ORIGIN + "/game-covers/" + id + ".webp";
+    list.push({
+      title: extra.title, url: "inabox:extra/" + id, slug: id, playUrl: GAME_PATH + id,
+      swfUrl: "", swfFileId: "", swfGame: false, embedCode: "", hasEmbed: false,
+      help: "", categories: extra.categories || [], extraGame: true,
+      thumbnail: image, preferredThumbnail: image, imageCandidates: [image], hasSavedArtwork: true
+    });
+  });
+}
+
 function refreshCatalog(env) {
   if (catalogRefresh) return catalogRefresh;
   const generation = catalogGeneration;
@@ -319,6 +350,7 @@ function refreshCatalog(env) {
         if (ok && Array.isArray(data.result)) {
           data.result.forEach(slimGameLinks);
           data.result.forEach(game => { if (game && game.playUrl) game.playUrl = gameAddress(game.playUrl); });
+          addExtraGames(data.result);
           text = JSON.stringify(data);
         }
       } catch (_) {}
@@ -349,10 +381,10 @@ async function handleApi(request, env, ctx) {
     const age = catalogCache ? Date.now() - catalogCache.savedAt : Infinity;
     if (catalogCache && age < CATALOG_MAX_AGE_MS) {
       if (age > CATALOG_FRESH_MS) ctx.waitUntil(refreshCatalog(env).catch(() => {}));
-      return catalogResponse(catalogCache.body, 200, age > CATALOG_FRESH_MS ? "stale" : "fresh");
+      return catalogResponse(withSiteOrigin(catalogCache.body, request), 200, age > CATALOG_FRESH_MS ? "stale" : "fresh");
     }
     const result = await refreshCatalog(env);
-    return catalogResponse(result.body, result.status, "origin");
+    return catalogResponse(withSiteOrigin(result.body, request), result.status, "origin");
   }
 
   // A game edited in Admin Mode shows its /g/<id> address; saving it
@@ -416,6 +448,27 @@ const DROP_FILE_HEADERS = ["set-cookie", "content-security-policy", "content-sec
   "x-served-by", "x-cache", "x-cache-hits", "x-timer", "x-fastly-request-id", "x-proxy-cache",
   "cf-ray", "x-goog-hash", "x-guploader-uploadid", "location", "link", "x-origin-cache"];
 
+// CDNs that mirror GitHub (jsDelivr, raw GitHub) label web pages and often
+// scripts as plain text; give files their real type from the file name.
+const CDN_HOSTS = /^(cdn\.jsdelivr\.net|fastly\.jsdelivr\.net|raw\.githubusercontent\.com|cdn\.statically\.io)$/i;
+const FILE_TYPES = {
+  html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8",
+  mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json",
+  wasm: "application/wasm", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg",
+  gif: "image/gif", webp: "image/webp", ico: "image/x-icon", mp3: "audio/mpeg", ogg: "audio/ogg",
+  wav: "audio/wav", m4a: "audio/mp4", mp4: "video/mp4", webm: "video/webm", woff: "font/woff",
+  woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", xml: "application/xml", txt: "text/plain; charset=utf-8"
+};
+function fixCdnContentType(target, headers) {
+  let u;
+  try { u = new URL(target); } catch (_) { return; }
+  if (!CDN_HOSTS.test(u.hostname)) return;
+  const m = /\.([a-z0-9]+)$/i.exec(u.pathname);
+  const type = m && FILE_TYPES[m[1].toLowerCase()];
+  if (type) headers.set("Content-Type", type);
+  else if (/^text\/plain/i.test(headers.get("content-type") || "")) headers.set("Content-Type", "application/octet-stream");
+}
+
 // The address the game list uses for a listed game; anything else unchanged.
 function gameAddress(playUrl) {
   const id = CODE_GAME_BY_URL[String(playUrl || "").trim()];
@@ -430,6 +483,10 @@ function realGameAddress(value) {
 // The folder a game's files are mirrored from, and the name of its page.
 function gameFolder(game) {
   const u = new URL(game.url);
+  if (game.root && game.url.indexOf(game.root) === 0) {
+    // The game's files may sit anywhere in its repository.
+    return { folder: game.root, page: game.url.slice(game.root.length).split("?")[0], search: u.search };
+  }
   const folder = u.origin + u.pathname.slice(0, u.pathname.lastIndexOf("/") + 1);
   return { folder, page: u.pathname.slice(u.pathname.lastIndexOf("/") + 1), search: u.search };
 }
@@ -711,6 +768,7 @@ async function handleGame(request, env, url) {
   }
   const out = new Headers(upstream.headers);
   DROP_FILE_HEADERS.forEach(name => out.delete(name));
+  fixCdnContentType(target, out);
   out.set("Access-Control-Allow-Origin", "*");
   out.set("Referrer-Policy", "no-referrer");
   if (!out.has("cache-control")) out.set("Cache-Control", "public, max-age=3600");
