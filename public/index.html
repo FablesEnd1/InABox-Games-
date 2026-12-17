@@ -1245,6 +1245,23 @@
       html body:not(#_) .game-player-bar #game-player-close { margin-left:auto; }
       #game-report-pop { top:50px; right:8px; }
     }
+    .offline-games-field[hidden] { display:none !important; }
+    .offline-storage { margin:8px 0 6px; color:var(--ui-muted,#9aa6b8); font-size:12.5px; }
+    .offline-packs { display:grid; gap:10px; }
+    .offline-pack { padding:12px; border:1px solid var(--ui-line,rgba(255,255,255,.12)); border-radius:10px; background:rgba(255,255,255,.03); }
+    .offline-pack-head { display:flex; align-items:center; gap:10px; }
+    .offline-pack-name { flex:1; min-width:0; font-weight:650; }
+    .offline-pack-size { color:var(--ui-muted,#9aa6b8); font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .offline-pack p { margin:4px 0 0; font-size:12.5px; color:var(--ui-muted,#9aa6b8); }
+    .offline-pack-actions { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+    .offline-pack-actions button { padding:6px 11px; border-radius:7px; border:1px solid var(--ui-line-strong,rgba(255,255,255,.2)); background:var(--ui-raise,#151c28); color:inherit; font:600 12.5px/1.2 inherit; cursor:pointer; }
+    .offline-pack-actions button.primary { background:#14b8a6; border-color:#14b8a6; color:#04110f; }
+    .offline-pack-actions button:disabled { opacity:.5; cursor:not-allowed; }
+    .offline-progress { height:6px; margin-top:10px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; }
+    .offline-progress > span { display:block; height:100%; width:0; background:#14b8a6; transition:width .2s; }
+    .offline-games-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .offline-games-list button { padding:5px 10px; border-radius:99px; border:1px solid rgba(45,212,191,.45); background:rgba(45,212,191,.08); color:inherit; font:600 12px/1.2 inherit; cursor:pointer; }
+    .offline-empty { padding:14px; border:1px dashed var(--ui-line,rgba(255,255,255,.16)); border-radius:10px; color:var(--ui-muted,#9aa6b8); font-size:13px; text-align:center; }
     #install-help { position:fixed; inset:0; z-index:100650; display:none; place-items:center; padding:18px; background:rgba(3,6,12,.72); }
     #install-help.open { display:grid; }
     #install-help .panel { width:min(440px,100%); padding:22px; border:1px solid rgba(255,255,255,.14); border-radius:14px; background:#0d121b; color:#e6ebf2; box-shadow:0 30px 80px -20px rgba(0,0,0,.7); font-size:14px; line-height:1.5; }
@@ -1650,6 +1667,12 @@
         <p id="settings-shared-status" style="margin:0">Upload a looping WebM or MP4 (recommended), or animated GIF/WebP. Maximum 25 MB.</p>
       </div>
       <div class="site-settings-field"><label for="settings-cursor">Cursor style</label><select id="settings-cursor"><option value="default">Default arrow</option><option value="circle">Circle</option><option value="dot">Small dot</option><option value="square">Square</option><option value="diamond">Diamond</option><option value="crosshair">Crosshair</option><option value="star">Star</option><option value="bolt">Lightning bolt</option><option value="neon">Neon arrow</option><option value="pixel">Pixel arrow</option><option value="ghost">Ghost</option></select></div>
+      <div id="offline-games-field" class="site-settings-field offline-games-field" hidden>
+        <label>Offline games</label>
+        <p style="margin:0">Download a pack to play its games with no internet. Packs are saved in this app only.</p>
+        <div id="offline-storage" class="offline-storage" aria-live="polite"></div>
+        <div id="offline-packs" class="offline-packs"></div>
+      </div>
       <div class="site-settings-actions"><span id="settings-unsaved" class="settings-unsaved" aria-live="polite"></span><button id="settings-reset" class="reset" type="button">Reset to defaults</button><button id="settings-close" type="button">Cancel</button><button id="settings-save" class="save" type="button">Save</button></div>
     </div>
   </div>
@@ -2597,6 +2620,176 @@
       try { await prompt.prompt(); const choice = await prompt.userChoice; if (choice && choice.outcome === "accepted") installButton.hidden = true; } catch (_) { showInstallHelp(); }
     });
     if (runningAsApp()) document.documentElement.classList.add("as-app");
+
+    // ---- Offline games (installed app only) ----
+    // Packs are listed in /offline-packs.json (format in /offline/README.md). A pack's
+    // files download into Cache Storage ("inabox-offline-pack-<id>"); sw.js serves
+    // them under /offline/ so its games play with no internet. The first download
+    // also saves a copy of this page so the app itself opens offline.
+    // Add ?offline-preview=1 to the address to see this section in a normal tab.
+    const OFFLINE_PACK_PREFIX = "inabox-offline-pack-";
+    const OFFLINE_STATE_KEY = "inabox_offline_packs_v1";
+    const offlineField = document.getElementById("offline-games-field");
+    const offlinePacksBox = document.getElementById("offline-packs");
+    const offlineStorageBox = document.getElementById("offline-storage");
+    const offlineBusy = new Map(); // pack id -> AbortController
+    let offlinePacks = null;
+    function offlineSectionWanted() {
+      if (/[?&]offline-preview=1\b/.test(location.search)) { try { sessionStorage.setItem("inabox_offline_preview", "1"); } catch (_) {} }
+      let preview = false; try { preview = sessionStorage.getItem("inabox_offline_preview") === "1"; } catch (_) {}
+      return (runningAsApp() || preview) && "caches" in window && "serviceWorker" in navigator;
+    }
+    function offlineState() { try { return JSON.parse(localStorage.getItem(OFFLINE_STATE_KEY) || "{}") || {}; } catch (_) { return {}; } }
+    function saveOfflineState(state) { try { localStorage.setItem(OFFLINE_STATE_KEY, JSON.stringify(state)); } catch (_) {} }
+    function formatBytes(n) {
+      n = Number(n) || 0;
+      if (n >= 1e9) return (n / 1e9).toFixed(1) + " GB";
+      if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + " MB";
+      if (n >= 1e3) return Math.round(n / 1e3) + " KB";
+      return n + " B";
+    }
+    function validPack(pack) {
+      return pack && /^[a-z0-9-]{1,60}$/.test(String(pack.id || "")) && Array.isArray(pack.files) &&
+        pack.files.every(f => f && typeof f.path === "string" && f.path.startsWith("/offline/") && !f.path.includes(".."));
+    }
+    function packBytes(pack) { return pack.files.reduce((sum, f) => sum + (Number(f.bytes) || 0), 0); }
+    async function loadOfflinePacks() {
+      try {
+        const response = await fetch("/offline-packs.json", { cache: "no-store" });
+        const data = await response.json();
+        offlinePacks = (Array.isArray(data && data.packs) ? data.packs : []).filter(validPack);
+      } catch (_) {
+        // Offline: show what's downloaded, from the saved state.
+        offlinePacks = Object.values(offlineState()).map(s => s.pack).filter(validPack);
+      }
+      renderOfflinePacks();
+    }
+    async function updateOfflineStorage() {
+      if (!(navigator.storage && navigator.storage.estimate)) { offlineStorageBox.textContent = ""; return; }
+      try {
+        const { usage, quota } = await navigator.storage.estimate();
+        const state = offlineState();
+        const downloaded = Object.values(state).reduce((sum, s) => sum + (s.bytes || 0), 0);
+        offlineStorageBox.textContent = "Downloaded: " + formatBytes(downloaded) + " · Space left for this app: about " + formatBytes(Math.max(0, (quota || 0) - (usage || 0)));
+      } catch (_) { offlineStorageBox.textContent = ""; }
+    }
+    function renderOfflinePacks() {
+      if (!offlinePacks) return;
+      const state = offlineState();
+      offlinePacksBox.replaceChildren();
+      if (!offlinePacks.length) {
+        const empty = document.createElement("div"); empty.className = "offline-empty";
+        empty.textContent = "No offline packs yet.";
+        offlinePacksBox.appendChild(empty);
+      }
+      offlinePacks.forEach(pack => {
+        const saved = state[pack.id];
+        const busy = offlineBusy.has(pack.id);
+        const box = document.createElement("div"); box.className = "offline-pack"; box.dataset.pack = pack.id;
+        const head = document.createElement("div"); head.className = "offline-pack-head";
+        const name = document.createElement("div"); name.className = "offline-pack-name"; name.textContent = pack.name || pack.id;
+        const size = document.createElement("div"); size.className = "offline-pack-size";
+        const games = Array.isArray(pack.games) ? pack.games : [];
+        size.textContent = games.length + (games.length === 1 ? " game · " : " games · ") + formatBytes(packBytes(pack)) + (saved ? (saved.version !== String(pack.version || "") ? " · update available" : " · downloaded") : "");
+        head.append(name, size); box.appendChild(head);
+        if (pack.description) { const p = document.createElement("p"); p.textContent = pack.description; box.appendChild(p); }
+        const actions = document.createElement("div"); actions.className = "offline-pack-actions";
+        const main = document.createElement("button"); main.type = "button"; main.className = "primary";
+        main.textContent = busy ? "Downloading..." : !saved ? "Download" : saved.version !== String(pack.version || "") ? "Update" : "Re-download";
+        main.disabled = busy || !pack.files.length || !navigator.onLine;
+        main.addEventListener("click", () => downloadOfflinePack(pack));
+        actions.appendChild(main);
+        if (busy) { const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => offlineBusy.get(pack.id).abort()); actions.appendChild(cancel); }
+        if (saved && !busy) { const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove"; remove.addEventListener("click", () => removeOfflinePack(pack)); actions.appendChild(remove); }
+        box.appendChild(actions);
+        const bar = document.createElement("div"); bar.className = "offline-progress"; bar.hidden = !busy;
+        const fill = document.createElement("span"); bar.appendChild(fill); box.appendChild(bar);
+        const status = document.createElement("p"); status.className = "offline-pack-status"; status.setAttribute("aria-live", "polite"); box.appendChild(status);
+        if (saved && games.length) {
+          const list = document.createElement("div"); list.className = "offline-games-list";
+          games.forEach(g => {
+            if (!g || typeof g.entry !== "string" || !g.entry.startsWith("/offline/")) return;
+            const b = document.createElement("button"); b.type = "button"; b.textContent = "▶ " + (g.title || g.id || "Game");
+            b.addEventListener("click", () => { document.getElementById("settings-close").click(); openGame({ title: g.title || "Offline game", playUrl: location.origin + g.entry, offline: true }); });
+            list.appendChild(b);
+          });
+          box.appendChild(list);
+        }
+        offlinePacksBox.appendChild(box);
+      });
+      updateOfflineStorage();
+    }
+    async function saveOfflineShell() {
+      const cache = await caches.open("inabox-offline-shell");
+      const page = await fetch("/", { cache: "no-store" });
+      if (page.ok) await cache.put("/", page);
+      await Promise.all(["/inabox-saves.js", "/manifest.webmanifest", "/app/icon-192.png", "/app/icon-512.png", "/app/favicon-32.png"].map(path =>
+        fetch(path).then(r => r.ok ? cache.put(path, r) : null).catch(() => null)));
+    }
+    async function downloadOfflinePack(pack) {
+      if (offlineBusy.has(pack.id)) return;
+      const controller = new AbortController();
+      offlineBusy.set(pack.id, controller);
+      renderOfflinePacks();
+      const box = () => offlinePacksBox.querySelector('[data-pack="' + pack.id + '"]');
+      const show = (done, total, message) => {
+        const b = box(); if (!b) return;
+        b.querySelector(".offline-progress > span").style.width = (total ? Math.round(done / total * 100) : 0) + "%";
+        b.querySelector(".offline-pack-status").textContent = message;
+      };
+      const total = packBytes(pack) || pack.files.length;
+      let done = 0;
+      const cacheName = OFFLINE_PACK_PREFIX + pack.id;
+      const temp = cacheName + "-incoming";
+      try {
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+        await caches.delete(temp);
+        const cache = await caches.open(temp);
+        const queue = pack.files.slice();
+        const worker = async () => {
+          while (queue.length) {
+            const file = queue.shift();
+            const response = await fetch(file.path, { cache: "no-store", signal: controller.signal });
+            if (!response.ok) throw new Error("Couldn't download " + file.path + " (" + response.status + ").");
+            await cache.put(file.path, response);
+            done += Number(file.bytes) || 1;
+            show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...");
+          }
+        };
+        await Promise.all([worker(), worker(), worker(), worker()]);
+        // Swap the finished download in, so a failed update never breaks a working pack.
+        const finished = await caches.open(temp);
+        const target = await caches.open(cacheName);
+        for (const request of await finished.keys()) await target.put(request, await finished.match(request));
+        await caches.delete(temp);
+        await saveOfflineShell().catch(() => {});
+        const state = offlineState();
+        state[pack.id] = { version: String(pack.version || ""), bytes: packBytes(pack), at: new Date().toISOString(), pack };
+        saveOfflineState(state);
+        offlineBusy.delete(pack.id);
+        renderOfflinePacks();
+        adminToast((pack.name || pack.id) + " is ready to play offline.");
+      } catch (error) {
+        offlineBusy.delete(pack.id);
+        await caches.delete(temp).catch(() => {});
+        renderOfflinePacks();
+        const b = box();
+        if (b) b.querySelector(".offline-pack-status").textContent = error && error.name === "AbortError" ? "Download cancelled." :
+          (error && /quota/i.test(String(error.name) + String(error.message)) ? "Not enough space on this device for this pack." : (error && error.message) || "The download failed.");
+      }
+    }
+    async function removeOfflinePack(pack) {
+      if (!confirm("Remove " + (pack.name || pack.id) + " from this device? You can download it again later.")) return;
+      await caches.delete(OFFLINE_PACK_PREFIX + pack.id).catch(() => {});
+      const state = offlineState(); delete state[pack.id]; saveOfflineState(state);
+      renderOfflinePacks();
+    }
+    if (offlineSectionWanted()) {
+      offlineField.hidden = false;
+      document.getElementById("site-settings-open").addEventListener("click", () => { if (!offlineBusy.size) loadOfflinePacks(); });
+      addEventListener("online", renderOfflinePacks); addEventListener("offline", renderOfflinePacks);
+      loadOfflinePacks();
+    }
 
     function candidatesFor(game) {
       const result = [];
