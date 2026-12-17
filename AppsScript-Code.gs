@@ -54,7 +54,10 @@ function doPost(e) {
       getSharedBackgrounds: getSharedBackgrounds,
       getSharedBackgroundInfo: getSharedBackgroundInfo,
       getSharedBackgroundChunk: getSharedBackgroundChunk,
-      uploadSharedBackground: uploadSharedBackground
+      uploadSharedBackground: uploadSharedBackground,
+      reportGameProblem: reportGameProblem,
+      getPlayerReports: getPlayerReports,
+      clearPlayerReports: clearPlayerReports
     };
     const fn = allowed[method];
     if (typeof fn !== "function") return output({ok:false,error:"This API method is not allowed."});
@@ -576,6 +579,76 @@ function saveGameCatalog_(games) {
   let file=getGameCatalogFile_();
   if (file) file.setContent(payload);
   else { file=DriveApp.createFile(GAME_CATALOG_FILE,payload,MimeType.PLAIN_TEXT); PropertiesService.getScriptProperties().setProperty("GAME_CATALOG_FILE_ID",file.getId()); }
+}
+
+// --------------------------------------------------
+// PLAYER REPORTS ("Report" button in the game player)
+// Reports are grouped per game in one Drive file. Anyone can report;
+// only a signed-in admin device can read or clear them.
+// --------------------------------------------------
+const PLAYER_REPORTS_FILE = "InABoxGames_PlayerReports_v1.json";
+const PLAYER_REPORT_KINDS = { "wont-load": "Won't load / black screen", "stuck": "Stuck loading", "controls": "Controls don't work", "other": "Something else" };
+
+function playerReportsFile_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty("PLAYER_REPORTS_FILE_ID");
+  if (id) { try { return DriveApp.getFileById(id); } catch (e) { props.deleteProperty("PLAYER_REPORTS_FILE_ID"); } }
+  const file = DriveApp.createFile(PLAYER_REPORTS_FILE, JSON.stringify({ reports: {} }), MimeType.PLAIN_TEXT);
+  props.setProperty("PLAYER_REPORTS_FILE_ID", file.getId());
+  return file;
+}
+function loadPlayerReports_() {
+  try { const data = JSON.parse(playerReportsFile_().getBlob().getDataAsString("UTF-8")); return data && data.reports ? data.reports : {}; }
+  catch (e) { return {}; }
+}
+
+function reportGameProblem(gameUrl, title, kind, note) {
+  gameUrl = String(gameUrl || "").trim().slice(0, 500);
+  title = String(title || "").trim().slice(0, 120);
+  kind = PLAYER_REPORT_KINDS[kind] ? kind : "other";
+  note = String(note || "").replace(/\s+/g, " ").trim().slice(0, 240);
+  if (!gameUrl) throw new Error("The game could not be identified.");
+  // Games added by the website itself (open-source extras, How to Fish) aren't in the Drive catalog.
+  const siteGame = /^inabox:extra\/[a-z0-9-]+$/.test(gameUrl) || /^https:\/\/inabox-games\.fables-end\.workers\.dev\/games\/[a-z0-9-]+\.html$/.test(gameUrl);
+  if (!siteGame && !loadGameCatalog_().some(function(g) { return String(g.url || "") === gameUrl; })) throw new Error("That game isn't in the catalog.");
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const reports = loadPlayerReports_();
+    const entry = reports[gameUrl] || { title: title, count: 0, kinds: {}, notes: [], firstAt: new Date().toISOString() };
+    entry.title = title || entry.title;
+    entry.count += 1;
+    entry.kinds[kind] = (entry.kinds[kind] || 0) + 1;
+    if (note) { entry.notes.unshift({ at: new Date().toISOString(), kind: kind, text: note }); entry.notes = entry.notes.slice(0, 5); }
+    entry.lastAt = new Date().toISOString();
+    reports[gameUrl] = entry;
+    const keys = Object.keys(reports);
+    if (keys.length > 300) keys.sort(function(a, b) { return String(reports[a].lastAt).localeCompare(String(reports[b].lastAt)); }).slice(0, keys.length - 300).forEach(function(k) { delete reports[k]; });
+    playerReportsFile_().setContent(JSON.stringify({ updatedAt: new Date().toISOString(), reports: reports }));
+  } finally { lock.releaseLock(); }
+  return { success: true };
+}
+
+function getPlayerReports(adminToken) {
+  requireAdmin_(adminToken);
+  const reports = loadPlayerReports_();
+  return Object.keys(reports).map(function(url) {
+    const r = reports[url];
+    return { url: url, title: r.title, count: r.count, lastAt: r.lastAt, notes: r.notes || [],
+      kinds: Object.keys(r.kinds || {}).map(function(k) { return { label: PLAYER_REPORT_KINDS[k] || k, count: r.kinds[k] }; }) };
+  }).sort(function(a, b) { return String(b.lastAt).localeCompare(String(a.lastAt)); });
+}
+
+function clearPlayerReports(adminToken, gameUrl) {
+  requireAdmin_(adminToken);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const reports = loadPlayerReports_();
+    delete reports[String(gameUrl || "")];
+    playerReportsFile_().setContent(JSON.stringify({ updatedAt: new Date().toISOString(), reports: reports }));
+  } finally { lock.releaseLock(); }
+  return { success: true };
 }
 
 // Run manually after adding games to the old Google Sites directory.

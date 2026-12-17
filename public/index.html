@@ -4,6 +4,13 @@
 <head>
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f16">
+  <meta name="application-name" content="InABox Games">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="InABox">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/app/favicon-32.png">
+  <link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
 
   <style>
     :root {
@@ -1062,6 +1069,8 @@
     body.user-theme-active > .edit-game-backdrop,
     body.user-theme-active > .delete-game-backdrop { position:fixed !important; inset:0 !important; z-index:100400 !important; }
     body.user-theme-active > #admin-exit-wrap { position:fixed !important; z-index:99990 !important; }
+    body.user-theme-active > #install-help { position:fixed !important; inset:0 !important; z-index:100650 !important; }
+    body.user-theme-active > #admin-save-toast { position:fixed !important; z-index:100700 !important; }
     .artwork-picker, .edit-game-panel, .add-game-panel, .delete-game-panel { max-height:90vh; overflow:auto; }
 
     /* ===== Home page: restrained, consistent look =====
@@ -1213,6 +1222,35 @@
     html body:not(#_) .edit-game-keys { margin-right:auto; color:var(--ui-muted); font-size:12px; align-self:center; }
     html body:not(#_) .edit-game-actions .preview { margin-right:0; }
     html body:not(#_) #edit-game-source[aria-busy="true"] { opacity:.55; }
+    #game-report-pop { position:absolute; top:54px; right:12px; z-index:40; width:min(330px,calc(100vw - 24px)); display:none; padding:16px; border:1px solid var(--ui-line-strong,#334); border-radius:12px; background:#0d121b; color:#e6ebf2; box-shadow:0 22px 50px -14px rgba(0,0,0,.8); font-size:13.5px; }
+    #game-report-pop.open { display:block; }
+    #game-report-pop h3 { margin:0 0 4px; font-size:15px; font-weight:650; }
+    #game-report-pop p { margin:0 0 10px; color:#9aa6b8; font-size:12.5px; }
+    #game-report-pop label.kind { display:flex; align-items:center; gap:9px; padding:7px 9px; margin:0 0 5px; border:1px solid rgba(255,255,255,.1); border-radius:8px; cursor:pointer; }
+    #game-report-pop label.kind:has(input:checked) { border-color:#2dd4bf; background:rgba(45,212,191,.08); }
+    #game-report-pop textarea { width:100%; box-sizing:border-box; min-height:58px; margin-top:4px; padding:8px 10px; border:1px solid rgba(255,255,255,.14); border-radius:8px; background:#070a10; color:inherit; font:inherit; resize:vertical; }
+    #game-report-pop .row { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; }
+    #game-report-pop .row button { padding:7px 13px; border-radius:8px; border:1px solid rgba(255,255,255,.18); background:#151c28; color:inherit; font:600 13px/1 inherit; cursor:pointer; }
+    #game-report-pop .row button.primary { background:#14b8a6; border-color:#14b8a6; color:#04110f; }
+    #game-report-pop .row button:disabled { opacity:.55; cursor:wait; }
+    #game-report-status { min-height:1.2em; margin-top:8px; font-size:12.5px; color:#9aa6b8; }
+    .player-reports h3 { margin:16px 0 4px; font-size:14px; font-weight:650; }
+    .player-reports .note { color:#9aa6b8; font-size:12px; }
+    .install-app-button[hidden] { display:none !important; }
+    @media (max-width:700px) {
+      html body:not(#_) .game-player-bar { gap:6px; padding:7px 8px; overflow-x:auto; scrollbar-width:none; }
+      html body:not(#_) .game-player-bar .game-player-title { display:none; }
+      html body:not(#_) .game-player-bar .game-player-action { height:32px; padding:0 9px; font-size:12.5px; flex:none; }
+      html body:not(#_) .game-player-bar #game-player-download, html body:not(#_) .game-player-bar .wide-only { display:none; }
+      html body:not(#_) .game-player-bar #game-player-close { margin-left:auto; }
+      #game-report-pop { top:50px; right:8px; }
+    }
+    #install-help { position:fixed; inset:0; z-index:100650; display:none; place-items:center; padding:18px; background:rgba(3,6,12,.72); }
+    #install-help.open { display:grid; }
+    #install-help .panel { width:min(440px,100%); padding:22px; border:1px solid rgba(255,255,255,.14); border-radius:14px; background:#0d121b; color:#e6ebf2; box-shadow:0 30px 80px -20px rgba(0,0,0,.7); font-size:14px; line-height:1.5; }
+    #install-help h2 { margin:0 0 8px; font-size:19px; font-weight:650; }
+    #install-help ol { margin:8px 0 14px; padding-left:20px; color:#c3ccd9; }
+    #install-help button { float:right; padding:8px 14px; border-radius:8px; border:1px solid #14b8a6; background:#14b8a6; color:#04110f; font-weight:650; cursor:pointer; }
     #admin-save-toast { position:fixed; left:50%; bottom:22px; z-index:100700; transform:translate(-50%,20px); opacity:0; pointer-events:none; display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:10px; background:rgba(10,14,20,.94); color:#e6ebf2; border:1px solid rgba(255,255,255,.16); box-shadow:0 12px 34px -10px rgba(0,0,0,.7); font:600 13.5px/1.3 system-ui,Segoe UI,Arial,sans-serif; transition:opacity .2s, transform .2s; }
     #admin-save-toast.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
     #admin-save-toast.error { border-color:rgba(255,110,110,.55); }
@@ -1582,6 +1620,7 @@
   <div id="personal-background-layer" aria-hidden="true"></div>
   <div id="theme-fx" aria-hidden="true"><i class="fx1"></i><i class="fx2"></i><i class="fx3"></i><i class="fx4"></i><i class="fx5"></i><i class="fx6"></i><i class="fx7"></i><i class="fx8"></i><i class="fx9"></i><i class="fx10"></i></div>
   <div class="public-settings-row">
+    <button id="install-app-button" class="feature-request-button install-app-button" type="button" hidden aria-label="Install InABox Games as an app"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="btn-text">Install app</span></button>
     <a class="feature-request-button" href="https://docs.google.com/forms/d/e/1FAIpQLSfppjuvoYni2FG8db0xzoSarxbCKARlgSuodX_xw-voDir8SA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer" aria-label="Request a feature or game, or report a broken or blocked game"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5.1A8 8 0 1 1 21 12z"/></svg><span class="btn-text">Request / Report</span></a>
     <button id="site-settings-open" class="site-settings-button" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="btn-text">Settings</span></button>
   </div>
@@ -1691,9 +1730,22 @@
       <div class="game-player-bar">
         <div id="game-player-title" class="game-player-title">Loading game...</div>
         <button id="game-player-fullscreen" class="game-player-action" type="button">Fullscreen</button>
+        <button id="game-player-copy-link" class="game-player-action" type="button" title="Copy a link that opens this game">Copy link</button>
+        <button id="game-player-report" class="game-player-action" type="button" title="Tell the site owner this game isn't working">Report</button>
         <button id="game-player-download" class="game-player-action" type="button">Download</button>
-        <button id="game-player-close" class="game-player-action" type="button">Exit game</button>
+        <button id="game-player-close" class="game-player-action" type="button" aria-label="Exit game">Exit<span class="wide-only"> game</span></button>
       </div>
+      <form id="game-report-pop" role="dialog" aria-labelledby="game-report-heading">
+        <h3 id="game-report-heading">Report a problem</h3>
+        <p>This goes to the site owner's Broken games list.</p>
+        <label class="kind"><input type="radio" name="report-kind" value="wont-load" checked> Won't load / black screen</label>
+        <label class="kind"><input type="radio" name="report-kind" value="stuck"> Stuck loading</label>
+        <label class="kind"><input type="radio" name="report-kind" value="controls"> Controls don't work</label>
+        <label class="kind"><input type="radio" name="report-kind" value="other"> Something else</label>
+        <textarea id="game-report-note" maxlength="240" placeholder="Anything else? (optional)"></textarea>
+        <div class="row"><button id="game-report-cancel" type="button">Cancel</button><button id="game-report-send" class="primary" type="submit">Send report</button></div>
+        <div id="game-report-status" aria-live="polite"></div>
+      </form>
       <iframe id="game-player-frame" class="game-player-frame" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
   </div>
@@ -1791,6 +1843,7 @@
     const container = document.getElementById("games");
     const searchInput = document.getElementById("search");
     let lastSearchResults = [];
+    if (matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches) searchInput.placeholder = "Search games...";
     const countPill = document.getElementById("count-pill");
     const resultLabel = document.getElementById("result-label");
 
@@ -1805,6 +1858,42 @@
     const gamePlayerModal = document.getElementById("game-player-modal");
     let gamePlayerFrame = document.getElementById("game-player-frame");
     const gamePlayerTitle = document.getElementById("game-player-title");
+
+    // Game links: every game has an address like /#play/slope that opens it
+    // straight away. The address follows the open game and clears on exit.
+    function gameLinkId(game) {
+      if (!game) return "";
+      const m = /^\/g\/([A-Za-z0-9_-]+)$/.exec(String(game.playUrl || "").replace(location.origin, ""));
+      if (m) return m[1].toLowerCase();
+      const slug = String(game.slug || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+      if (slug) return slug;
+      return String(game.title || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    }
+    function gameLinkFor(game) { const id = gameLinkId(game); return id ? location.origin + location.pathname + "#play/" + id : ""; }
+    function linkedGameId() { const m = /^#play\/([a-z0-9_-]+)$/i.exec(location.hash || ""); return m ? m[1].toLowerCase() : ""; }
+    function findLinkedGame(id) { return id ? allGames.find(g => gameLinkId(g) === id) || null : null; }
+    function setGameLink(game) {
+      const inLibrary = game && allGames.includes(game);
+      const want = inLibrary ? "#play/" + gameLinkId(game) : "";
+      if ((location.hash || "") === want) return;
+      try { history.replaceState(history.state, "", location.pathname + location.search + want); } catch (_) {}
+    }
+    let pendingLinkedGame = linkedGameId();
+    let pendingRandom = location.hash === "#random";
+    function openLinkedGameIfAny() {
+      if (pendingRandom && allGames.length) { pendingRandom = false; try { history.replaceState(history.state, "", location.pathname + location.search); } catch (_) {} setTimeout(() => openRandomGame(), 400); return; }
+      if (!pendingLinkedGame || !allGames.length) return;
+      const game = findLinkedGame(pendingLinkedGame);
+      pendingLinkedGame = "";
+      if (game) openGame(game);
+      else { adminToast("That game link didn't match a game here."); setGameLink(null); }
+    }
+    window.addEventListener("hashchange", () => {
+      const id = linkedGameId();
+      if (!id) { if (activeGame && allGames.includes(activeGame)) closeGame(); return; }
+      if (activeGame && gameLinkId(activeGame) === id) return;
+      pendingLinkedGame = id; openLinkedGameIfAny();
+    });
 
     let activeGame = null;
     let gameReturnScrollY = 0;
@@ -1822,6 +1911,7 @@
       gameReturnScrollY = window.scrollY || window.pageYOffset || 0;
       gamePreviousOverflow = document.body.style.overflow || "";
       activeGame = game;
+      setGameLink(game);
       gamePlayerTitle.textContent = game.title || "InABox Games";
       if (randomImageTimer) { clearInterval(randomImageTimer); randomImageTimer = null; }
       gamePlayerFrame.src = "about:blank";
@@ -2048,6 +2138,8 @@
       gamePlayerModal.classList.remove("open");
       document.body.classList.remove("game-active");
       activeGame = null;
+      setGameLink(null);
+      if (typeof closeReportPop === "function") closeReportPop();
       document.body.style.overflow = gamePreviousOverflow;
       if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
       if (previewReturnTo) { previewReturnTo.classList.add("open"); previewReturnTo = null; }
@@ -2058,6 +2150,59 @@
     }
 
     document.getElementById("game-player-close").addEventListener("click", closeGame);
+    const copyLinkButton = document.getElementById("game-player-copy-link");
+    copyLinkButton.addEventListener("click", async () => {
+      const link = activeGame && allGames.includes(activeGame) ? gameLinkFor(activeGame) : "";
+      if (!link) { copyLinkButton.textContent = "No link"; setTimeout(() => { copyLinkButton.textContent = "Copy link"; }, 1600); return; }
+      let ok = false;
+      try { await navigator.clipboard.writeText(link); ok = true; } catch (_) {
+        const box = document.createElement("textarea"); box.value = link; box.setAttribute("readonly", ""); box.style.cssText = "position:fixed;opacity:0;left:-9999px";
+        document.body.appendChild(box); box.select(); try { ok = document.execCommand("copy"); } catch (_) {} box.remove();
+      }
+      copyLinkButton.textContent = ok ? "Link copied" : "Copy failed";
+      setTimeout(() => { copyLinkButton.textContent = "Copy link"; }, 1800);
+    });
+
+    // Report button: players say what's wrong in two clicks. Reports are saved by
+    // Apps Script and listed under Player reports in the admin Broken games list.
+    const REPORT_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfppjuvoYni2FG8db0xzoSarxbCKARlgSuodX_xw-voDir8SA/viewform?usp=dialog";
+    const reportPop = document.getElementById("game-report-pop");
+    const reportButton = document.getElementById("game-player-report");
+    const reportStatus = document.getElementById("game-report-status");
+    const reportSend = document.getElementById("game-report-send");
+    const reportedThisVisit = new Set();
+    function closeReportPop() { reportPop.classList.remove("open"); }
+    reportButton.addEventListener("click", () => {
+      if (reportPop.classList.contains("open")) { closeReportPop(); return; }
+      const game = activeGame;
+      if (!game || !allGames.includes(game)) { reportButton.textContent = "Preview only"; setTimeout(() => { reportButton.textContent = "Report"; }, 1600); return; }
+      reportStatus.textContent = reportedThisVisit.has(game) ? "You already reported this game. Thanks!" : "";
+      reportSend.disabled = reportedThisVisit.has(game); reportSend.textContent = "Send report";
+      document.getElementById("game-report-note").value = "";
+      reportPop.classList.add("open");
+      reportPop.querySelector("input[name=report-kind]:checked").focus();
+    });
+    document.getElementById("game-report-cancel").addEventListener("click", closeReportPop);
+    reportPop.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeReportPop(); reportButton.focus(); } });
+    reportPop.addEventListener("submit", event => {
+      event.preventDefault();
+      const game = activeGame;
+      if (!game) return;
+      const kind = (reportPop.querySelector("input[name=report-kind]:checked") || {}).value || "other";
+      const note = document.getElementById("game-report-note").value;
+      reportSend.disabled = true; reportSend.textContent = "Sending...";
+      reportStatus.textContent = "";
+      const done = message => { reportStatus.textContent = message; reportSend.textContent = "Sent"; reportedThisVisit.add(game); setTimeout(closeReportPop, 1600); };
+      if (!(window.google && google.script && google.script.run)) { window.open(REPORT_FORM_URL, "_blank", "noopener"); done("Opened the report form in a new tab."); return; }
+      google.script.run
+        .withSuccessHandler(() => done("Thanks! The site owner will see it."))
+        .withFailureHandler(error => {
+          const message = error && error.message ? error.message : String(error);
+          if (/not allowed/i.test(message)) { window.open(REPORT_FORM_URL, "_blank", "noopener"); done("Opened the report form in a new tab."); return; }
+          reportStatus.textContent = message; reportSend.disabled = false; reportSend.textContent = "Send report";
+        })
+        .reportGameProblem(String(game.url || ""), String(game.title || ""), kind, note);
+    });
     const fullscreenButton = document.getElementById("game-player-fullscreen");
     function isGameFullscreen() {
       return document.fullscreenElement === gamePlayerShell ||
@@ -2417,6 +2562,42 @@
     });
     window.addEventListener("beforeunload", event => { if (pendingGameSaves.size) { event.preventDefault(); event.returnValue = ""; } });
 
+    // ---- Install as an app (Chromebooks and Chrome) ----
+    // Chrome offers install once it sees the manifest and service worker. The
+    // Install app button uses that prompt; where there is none (already
+    // installed, or another browser) it shows the steps instead.
+    const installButton = document.getElementById("install-app-button");
+    let installPrompt = null;
+    const runningAsApp = () => matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches || navigator.standalone === true;
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      addEventListener("load", () => navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {}));
+    }
+    if (!runningAsApp() && /Chrome|CriOS|Edg/.test(navigator.userAgent)) installButton.hidden = false;
+    addEventListener("beforeinstallprompt", event => { event.preventDefault(); installPrompt = event; if (!runningAsApp()) installButton.hidden = false; });
+    addEventListener("appinstalled", () => { installPrompt = null; installButton.hidden = true; adminToast("InABox Games is installed. Find it in your launcher."); });
+    function showInstallHelp() {
+      let help = document.getElementById("install-help");
+      if (!help) {
+        help = document.createElement("div"); help.id = "install-help"; help.setAttribute("role", "dialog"); help.setAttribute("aria-modal", "true");
+        help.innerHTML = '<div class="panel"><h2>Install InABox Games</h2><p>On a Chromebook or in Chrome:</p><ol>' +
+          '<li>Click the install icon at the right end of the address bar (a monitor with a down arrow), or open the ⋮ menu.</li>' +
+          '<li>Choose <b>Cast, save and share → Install page as app</b> (older Chrome: <b>Install InABox Games</b>).</li>' +
+          '<li>Open it from the launcher or shelf. It runs in its own window.</li></ol>' +
+          '<p style="color:#9aa6b8;font-size:12.5px">If you don\'t see the option, it may already be installed, or your school may have turned off installing apps.</p>' +
+          '<button type="button">Got it</button></div>';
+        help.addEventListener("click", e => { if (e.target === help || e.target.tagName === "BUTTON") help.classList.remove("open"); });
+        help.addEventListener("keydown", e => { if (e.key === "Escape") help.classList.remove("open"); });
+        document.body.appendChild(help);
+      }
+      help.classList.add("open"); help.querySelector("button").focus();
+    }
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) { showInstallHelp(); return; }
+      const prompt = installPrompt; installPrompt = null;
+      try { await prompt.prompt(); const choice = await prompt.userChoice; if (choice && choice.outcome === "accepted") installButton.hidden = true; } catch (_) { showInstallHelp(); }
+    });
+    if (runningAsApp()) document.documentElement.classList.add("as-app");
+
     function candidatesFor(game) {
       const result = [];
 
@@ -2633,7 +2814,7 @@
     }
 
     function updateImageCounts() {
-      const covers = [...document.querySelectorAll(".cover")];
+      const covers = [...document.querySelectorAll(".cover")].filter(cover => cover.dataset.imageStatus !== "waiting");
 
       const loaded = covers.filter(cover =>
         cover.dataset.imageStatus === "loaded"
@@ -2695,7 +2876,7 @@
         cover.dataset.imageStatus = "loaded";
         cover.dataset.currentImage = urls[index];
         if (cover.isConnected) {
-          verifiedRandomArtwork.set(String(cover.dataset.gameUrl || title), { url: urls[index], title: title || "Game artwork" });
+          verifiedRandomArtwork.set(String(cover.dataset.gameUrl || title), { url: smallerCoverUrl(urls[index]), title: title || "Game artwork" });
           collectRandomImages();
         }
         updateImageCounts();
@@ -2705,7 +2886,53 @@
         loadImage(cover, title, urls, index + 1);
       };
 
-      img.src = urls[index];
+      // Each address downloads once, even when the library is drawn again
+      // while it's still loading; the card's own image then comes from memory.
+      const fetchUrl = smallerCoverUrl(urls[index]);
+      probeCover(fetchUrl).then(ok => {
+        if (ok) img.src = fetchUrl;
+        else loadImage(cover, title, urls, index + 1);
+      });
+    }
+
+    const coverProbes = new Map(); // url -> Promise<boolean>
+    function probeCover(url) {
+      if (coverProbes.has(url)) return coverProbes.get(url);
+      const promise = new Promise(resolve => {
+        const probe = new Image();
+        probe.referrerPolicy = "no-referrer";
+        probe.decoding = "async";
+        probe.onload = () => resolve(!!(probe.naturalWidth && probe.naturalHeight));
+        probe.onerror = () => { resolve(false); setTimeout(() => coverProbes.delete(url), 60000); };
+        probe.src = url;
+      });
+      coverProbes.set(url, promise);
+      return promise;
+    }
+
+    // Covers load as they come near the screen instead of all ~300 at once.
+    const coverObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        coverObserver.unobserve(entry.target);
+        const job = entry.target._coverJob;
+        entry.target._coverJob = null;
+        if (job && entry.target.isConnected) { entry.target.dataset.imageStatus = "loading"; loadImage(entry.target, job.title, job.urls, 0); }
+      });
+    }, { rootMargin: "900px 0px 900px 0px" }) : null;
+    function loadCoverWhenNear(cover, title, urls) {
+      if (!coverObserver) { loadImage(cover, title, urls, 0); return; }
+      cover._coverJob = { title, urls };
+      cover.dataset.imageStatus = "waiting";
+      coverObserver.observe(cover);
+    }
+
+    // Drive artwork is saved at 1600px; cards are at most ~460px wide, so 800px
+    // stays sharp on high-density screens at about a quarter of the download.
+    function smallerCoverUrl(url) {
+      return String(url)
+        .replace(/^(https:\/\/drive\.google\.com\/thumbnail\?[^#]*[?&]sz=)w\d{4,}/i, "$1w800")
+        .replace(/^(https:\/\/lh\d\.googleusercontent\.com\/[^?#]*=)w\d{4,}$/i, "$1w800");
     }
 
     // Secret-mode manual artwork upload / URL picker.
@@ -2807,6 +3034,8 @@
     brokenBackdrop.setAttribute("role", "dialog"); brokenBackdrop.setAttribute("aria-modal", "true"); brokenBackdrop.setAttribute("aria-labelledby", "broken-games-heading");
     brokenBackdrop.innerHTML = '<div class="add-game-panel broken-games-panel"><h2 id="broken-games-heading">Broken games</h2>' +
       '<p>Checks every game\'s page from the server, plus games with no link and artwork that didn\'t load in this browser. Server results are kept for 30 minutes.</p>' +
+      '<div id="player-reports" class="player-reports"></div>' +
+      '<h3 class="broken-check-heading" style="margin:16px 0 0;font-size:14px;font-weight:650">Automatic check</h3>' +
       '<p id="broken-games-status" class="broken-games-status" aria-live="polite"></p><ul id="broken-games-list" class="broken-games-list"></ul>' +
       '<div class="add-game-actions"><button id="broken-games-recheck" type="button">Check again</button><button id="broken-games-close" class="primary" type="button">Close</button></div></div>';
     document.body.appendChild(brokenBackdrop);
@@ -2838,7 +3067,61 @@
       catch (_) { return false; }
       finally { clearTimeout(timer); }
     }
+    const playerReportsBox = brokenBackdrop.querySelector("#player-reports");
+    function gameForReport(url) { return allGames.find(g => String(g.url || "") === url) || null; }
+    function timeAgo(iso) {
+      const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+      if (!isFinite(s)) return "";
+      if (s < 3600) return Math.max(1, Math.round(s / 60)) + " min ago";
+      if (s < 86400) return Math.round(s / 3600) + " h ago";
+      return Math.round(s / 86400) + " d ago";
+    }
+    function loadPlayerReports() {
+      playerReportsBox.innerHTML = '<h3>Player reports</h3><p class="note">Loading reports...</p>';
+      if (!(window.google && google.script && google.script.run)) { playerReportsBox.replaceChildren(); return; }
+      google.script.run
+        .withSuccessHandler(reports => {
+          const list = Array.isArray(reports) ? reports : [];
+          const heading = document.createElement("h3"); heading.textContent = "Player reports" + (list.length ? " (" + list.length + ")" : "");
+          const ul = document.createElement("ul"); ul.className = "broken-games-list";
+          if (!list.length) { const li = document.createElement("li"); li.className = "broken-games-empty"; li.textContent = "No reports from players."; ul.appendChild(li); }
+          list.forEach(r => {
+            const game = gameForReport(r.url);
+            const li = document.createElement("li");
+            const text = document.createElement("div"); text.className = "broken-games-text";
+            const name = document.createElement("strong"); name.textContent = (game && game.title) || r.title || "Unknown game";
+            const why = document.createElement("span");
+            why.textContent = r.count + (r.count === 1 ? " report" : " reports") + " · " + (r.kinds || []).map(k => k.label + (k.count > 1 ? " ×" + k.count : "")).join(", ") + " · " + timeAgo(r.lastAt);
+            text.append(name, why);
+            (r.notes || []).slice(0, 2).forEach(n => { const q = document.createElement("span"); q.className = "note"; q.style.color = "#9aa6b8"; q.textContent = "“" + n.text + "”"; text.appendChild(q); });
+            const actions = document.createElement("div"); actions.className = "broken-games-actions";
+            const open = document.createElement("button"); open.type = "button"; open.textContent = "Open"; open.disabled = !game;
+            open.addEventListener("click", () => { brokenRun++; brokenBackdrop.classList.remove("open"); openGame(game); });
+            const change = document.createElement("button"); change.type = "button"; change.textContent = "Change"; change.disabled = !game;
+            change.addEventListener("click", () => { brokenRun++; brokenBackdrop.classList.remove("open"); openEditGameDialog(game); });
+            const clear = document.createElement("button"); clear.type = "button"; clear.textContent = "Clear";
+            clear.title = "Mark these reports as handled";
+            clear.addEventListener("click", () => {
+              clear.disabled = true; clear.textContent = "Clearing...";
+              google.script.run.withSuccessHandler(() => li.remove()).withFailureHandler(e => { clear.disabled = false; clear.textContent = "Clear"; alert(e && e.message ? e.message : String(e)); })
+                .clearPlayerReports(adminDeviceToken, r.url);
+            });
+            actions.append(open, change, clear);
+            li.append(text, actions); ul.appendChild(li);
+          });
+          playerReportsBox.replaceChildren(heading, ul);
+        })
+        .withFailureHandler(error => {
+          const message = error && error.message ? error.message : String(error);
+          playerReportsBox.innerHTML = '<h3>Player reports</h3>';
+          const p = document.createElement("p"); p.className = "note";
+          p.textContent = /not allowed/i.test(message) ? "Paste the updated AppsScript-Code.gs into Apps Script and deploy a new version to turn on player reports. Until then, the Report button opens your Google Form." : "Couldn't load reports: " + message;
+          playerReportsBox.appendChild(p);
+        })
+        .getPlayerReports(adminDeviceToken);
+    }
     async function runBrokenCheck() {
+      loadPlayerReports();
       const run = ++brokenRun;
       brokenList.replaceChildren();
       let found = 0;
@@ -3557,7 +3840,7 @@
         card.append(cover, info, adminActions);
         container.appendChild(card);
 
-        loadImage(cover, titleText, candidatesFor(game), 0);
+        loadCoverWhenNear(cover, titleText, candidatesFor(game));
       });
 
       updateImageCounts();
@@ -3642,6 +3925,7 @@
       // Do not run the automatic missing-artwork lookup.
       renderGames();
       collectRandomImages();
+      openLinkedGameIfAny();
     }
 
     readCachedCatalog().then(cached => {

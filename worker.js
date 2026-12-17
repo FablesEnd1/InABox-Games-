@@ -372,6 +372,7 @@ function catalogResponse(body, status, source) {
   });
 }
 
+const reportLog = new Map(); // visitor -> times of recent reports
 const EMBED_CACHE_MS = 30 * 60 * 1000;
 const embedCache = new Map(); // game url -> { body, at, generation }
 function embedCacheKey(gameUrl) { return new Request("https://inabox-embed-cache.invalid/" + encodeURIComponent(gameUrl)); }
@@ -392,6 +393,16 @@ async function handleApi(request, env, ctx) {
     }
     const result = await refreshCatalog(env);
     return catalogResponse(withSiteOrigin(result.body, request), result.status, "origin");
+  }
+
+  // Player reports: at most 6 per visitor every 10 minutes.
+  if (method === "reportGameProblem") {
+    const who = request.headers.get("CF-Connecting-IP") || "local";
+    const now = Date.now();
+    const recent = (reportLog.get(who) || []).filter(t => now - t < 10 * 60 * 1000);
+    if (recent.length >= 6) return jsonResponse({ ok:false, error:"Thanks! You've sent a lot of reports; try again in a few minutes." }, 429);
+    recent.push(now); reportLog.set(who, recent);
+    if (reportLog.size > 5000) reportLog.clear();
   }
 
   // Long embed codes aren't in the game list, so opening or changing those games
