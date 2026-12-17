@@ -224,8 +224,8 @@ export default {
  },
  "x-summer-cycle": {
   "title": "Summer Cycle",
-  "url": "https://cdn.jsdelivr.net/gh/StarKnightt/summer-cycle@master/index.html",
-  "root": "https://cdn.jsdelivr.net/gh/StarKnightt/summer-cycle@master/",
+  "url": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/index.html",
+  "root": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/",
   "mode": "site",
   "categories": [
    "Simulation",

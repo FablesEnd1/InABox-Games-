@@ -1616,7 +1616,7 @@
         <input
           id="search"
           type="search"
-          placeholder="Search games..."
+          placeholder="Search games...  ( / )"
           autocomplete="off"
           aria-label="Search games"
         >
@@ -1766,6 +1766,7 @@
 
     const container = document.getElementById("games");
     const searchInput = document.getElementById("search");
+    let lastSearchResults = [];
     const countPill = document.getElementById("count-pill");
     const resultLabel = document.getElementById("result-label");
 
@@ -2323,7 +2324,7 @@
     }
 
     function isPlayableGame(game) {
-      return !!(game && (validUrl(game.playUrl) || game.hasEmbed || String(game.embedCode || "").trim()));
+      return !!(game && (validUrl(game.playUrl) || game.hasEmbed || String(game.embedCode || "").trim() || (game.swfGame && validUrl(game.swfUrl))));
     }
 
     // Clicking the Random card picks a game uniformly from every playable game
@@ -2700,6 +2701,14 @@
       li.append(text, actions);
       brokenList.appendChild(li);
     }
+    async function reachableFromBrowser(playUrl) {
+      if (!/^https?:\/\//i.test(playUrl)) return false;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      try { await fetch(playUrl, { mode:"no-cors", cache:"no-store", credentials:"omit", signal:controller.signal }); return true; }
+      catch (_) { return false; }
+      finally { clearTimeout(timer); }
+    }
     async function runBrokenCheck() {
       const run = ++brokenRun;
       brokenList.replaceChildren();
@@ -2724,7 +2733,13 @@
             const response = await fetch("/__inabox_check", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ games:batch.map((item, i) => ({ key:String(i), playUrl:item.playUrl })) }) });
             const data = await response.json();
             if (run !== brokenRun) return;
-            (data.results || []).forEach(r => { const item = batch[Number(r.key)]; if (item && !r.ok) { addBrokenRow(item.game, r.problem || "Didn't load"); found++; } });
+            const failures = (data.results || []).map(r => ({ item: batch[Number(r.key)], r })).filter(x => x.item && !x.r.ok);
+            // The server can't reach some hosts (other workers.dev sites on the same
+            // account, sites that block data centers), so anything it couldn't load is
+            // tried again from this browser before it's called broken.
+            const stillBroken = await Promise.all(failures.map(async x => (await reachableFromBrowser(x.item.playUrl)) ? null : x));
+            if (run !== brokenRun) return;
+            stillBroken.forEach(x => { if (x) { addBrokenRow(x.item.game, x.r.problem || "Didn't load"); found++; } });
           } catch (_) { failed = true; }
           done += batch.length; show();
         }
@@ -3178,49 +3193,92 @@
 
     function normalizeSearchText(value) {
       return String(value || "").toLowerCase()
-        .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
-        .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
     }
-    function searchScore(game, terms) {
-      if (!terms.length) return 0;
+    // Typo distance between two words (insert, delete, swap or change a letter),
+    // giving up once it passes max.
+    function editDistance(a, b, max) {
+      if (Math.abs(a.length - b.length) > max) return max + 1;
+      let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+      for (let i = 1; i <= a.length; i++) {
+        const row = [i]; let best = i;
+        for (let j = 1; j <= b.length; j++) {
+          let v = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+          if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+          row.push(v); if (v < best) best = v;
+        }
+        if (best > max) return max + 1;
+        prev2 = prev; prev = row;
+      }
+      return prev[b.length];
+    }
+    function typoAllowance(term) { return term.length >= 8 ? 2 : term.length >= 4 ? 1 : 0; }
+    // A typo'd term can match a whole word, or the start of a longer word
+    // ("minecrf" for "minecraft").
+    function fuzzyWordMatch(term, word) {
+      const max = typoAllowance(term);
+      if (!max || word.length < 3) return false;
+      if (editDistance(term, word, max) <= max) return true;
+      return word.length > term.length && editDistance(term, word.slice(0, term.length), max) <= max;
+    }
+    const searchIndexCache = new WeakMap();
+    function searchIndexFor(game) {
+      let entry = searchIndexCache.get(game);
+      if (entry && entry.title === game.title) return entry;
       const title = normalizeSearchText(game.title || "");
-      const url = normalizeSearchText(String(game.url || "") + " " + String(game.playUrl || ""));
+      const words = title.split(" ").filter(Boolean);
       const categories = normalizeSearchText(categoriesForGame(game).join(" "));
       const metadata = normalizeSearchText([
         game.description, game.summary, game.genre, game.genres, game.categories,
         game.tags, game.platform, game.platforms, game.developer, game.publisher
       ].flatMap(v => Array.isArray(v) ? v : [v]).filter(v => typeof v === "string").join(" "));
-      const all = [title, categories, metadata, url].join(" ");
-      let score = 0;
-      for (const term of terms) {
-        if (title === term) score += 120;
-        else if (title.startsWith(term)) score += 75;
-        else if (title.split(" ").some(word => word.startsWith(term))) score += 48;
-        else if (title.includes(term)) score += 34;
-        else if (categories.split(" ").some(word => word.startsWith(term))) score += 24;
-        else if (categories.includes(term)) score += 18;
-        else if (metadata.includes(term)) score += 12;
-        else if (url.includes(term)) score += 6;
-        else {
-          // Small typo tolerance: allow a query to match a word when its letters
-          // appear in order, without requiring them to be adjacent.
-          const fuzzy = title.split(" ").some(word => {
-            let at = 0;
-            for (const ch of word) { if (ch === term[at]) at++; if (at === term.length) return true; }
-            return false;
-          });
-          if (fuzzy && term.length >= 4) score += 5;
-          else return -1;
-        }
+      entry = { title: game.title, text: title, words, compact: words.join(""), initials: words.map(w => /^\d+$/.test(w) ? w : w[0]).join(""),
+        categories, categoryWords: categories.split(" ").filter(Boolean), metadata };
+      searchIndexCache.set(game, entry);
+      return entry;
+    }
+    function termScore(ix, term) {
+      if (ix.words.includes(term)) return 60;
+      if (ix.words.some(word => word.startsWith(term))) return term.length >= 2 || ix.words[0].startsWith(term) ? 44 : 20;
+      if (term.length >= 3 && ix.compact.includes(term)) {
+        // Inside one word ("raft" in "Minecraft") counts only for longer terms.
+        if (!ix.words.some(word => word.includes(term))) return 32;
+        if (term.length >= 5) return 14;
       }
-      return score;
+      if (ix.categoryWords.some(word => word.startsWith(term))) return 22;
+      if (term.length >= 3 && (" " + ix.metadata).includes(" " + term)) return 12;
+      if (ix.words.some(word => fuzzyWordMatch(term, word))) return 16;
+      if (ix.categoryWords.some(word => fuzzyWordMatch(term, word))) return 8;
+      return -1;
+    }
+    function searchScore(game, terms, query) {
+      if (!terms.length) return 0;
+      const ix = searchIndexFor(game);
+      const compactQuery = terms.join("");
+      if (ix.text === query || ix.compact === compactQuery) return 1000;
+      let score = 0;
+      if (ix.text.startsWith(query) || ix.compact.startsWith(compactQuery)) score += 300;
+      else if (compactQuery.length >= 3 && ix.compact.includes(compactQuery) && (compactQuery.length >= 5 || !ix.words.some(word => word.includes(compactQuery)))) score += 160;
+      else if (terms.length === 1 && compactQuery.length >= 2 && ix.initials.startsWith(compactQuery)) score += 140;
+      else if (compactQuery.length >= 5 && fuzzyWordMatch(compactQuery, ix.compact)) score += 90;
+      let missed = 0;
+      for (const term of terms) {
+        const s = termScore(ix, term);
+        if (s < 0) missed++; else score += s;
+      }
+      // Every word has to match, unless the whole query already matched the
+      // title with its spaces removed ("dewdrop" for "DewDrop Dynasty").
+      if (missed && score < 90) return -1;
+      if (missed) score -= 40 * missed;
+      return Math.max(score - ix.words.length, 1);
     }
 
     function renderGames() {
       const query = normalizeSearchText(searchInput.value);
       const queryTerms = query.split(" ").filter(Boolean);
 
-      const ranked = allGames.map((game, index) => ({ game, index, score: searchScore(game, queryTerms) }));
+      const ranked = allGames.map((game, index) => ({ game, index, score: searchScore(game, queryTerms, query) }));
       const filtered = ranked
         .filter(({game, score}) => {
           const title = String(game.title || "Untitled Game");
@@ -3229,6 +3287,7 @@
         })
         .sort((a,b) => b.score - a.score || a.index - b.index)
         .map(item => item.game);
+      lastSearchResults = filtered;
       container.replaceChildren();
       renderCategoryFilters();
 
@@ -3374,6 +3433,25 @@
     }
 
     searchInput.addEventListener("input", renderGames);
+    // "/" jumps to the search box, Enter opens the best match, Escape clears it.
+    searchInput.addEventListener("keydown", event => {
+      if (event.key === "Enter" && searchInput.value.trim() && lastSearchResults.length) {
+        event.preventDefault();
+        const game = lastSearchResults.find(isPlayableGame);
+        if (game) openGame(game);
+      } else if (event.key === "Escape" && searchInput.value) {
+        event.preventDefault(); event.stopPropagation();
+        searchInput.value = ""; renderGames();
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const t = event.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (gamePlayerModal.classList.contains("open") || document.querySelector(".add-game-backdrop.open")) return;
+      event.preventDefault();
+      searchInput.focus(); searchInput.select();
+    });
     
 
     document.getElementById("alphabet").addEventListener("click", event => {
