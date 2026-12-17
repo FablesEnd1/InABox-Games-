@@ -3103,21 +3103,22 @@
       return promise;
     }
 
-    // Covers load as they come near the screen instead of all ~300 at once.
-    const coverObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        coverObserver.unobserve(entry.target);
-        const job = entry.target._coverJob;
-        entry.target._coverJob = null;
-        if (job && entry.target.isConnected) { entry.target.dataset.imageStatus = "loading"; loadImage(entry.target, job.title, job.urls, 0); }
-      });
-    }, { rootMargin: "900px 0px 900px 0px" }) : null;
+    // Every cover starts loading straight away. Covers on the first screen start
+    // first; the rest follow right behind them in page order.
+    let coverQueue = [], coverQueueTimer = 0, firstScreenLoads = [];
     function loadCoverWhenNear(cover, title, urls) {
-      if (!coverObserver) { loadImage(cover, title, urls, 0); return; }
-      cover._coverJob = { title, urls };
-      cover.dataset.imageStatus = "waiting";
-      coverObserver.observe(cover);
+      const rect = cover.getBoundingClientRect();
+      if (rect.top < innerHeight * 1.5) {
+        loadImage(cover, title, urls, 0);
+        firstScreenLoads.push(probeCover(smallerCoverUrl(urls[0] || "")).catch(() => false));
+      } else coverQueue.push({ cover, title, urls });
+      if (!coverQueueTimer) coverQueueTimer = setTimeout(() => {
+        const waitFor = firstScreenLoads; firstScreenLoads = [];
+        Promise.race([Promise.all(waitFor), new Promise(r => setTimeout(r, 1500))]).then(() => {
+          const jobs = coverQueue; coverQueue = []; coverQueueTimer = 0;
+          jobs.forEach(job => { if (job.cover.isConnected) loadImage(job.cover, job.title, job.urls, 0); });
+        });
+      }, 0);
     }
 
     // Drive artwork is saved at 1600px; cards are at most ~460px wide, so 800px
