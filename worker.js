@@ -372,6 +372,13 @@ function catalogResponse(body, status, source) {
   });
 }
 
+const EMBED_CACHE_MS = 30 * 60 * 1000;
+const embedCache = new Map(); // game url -> { body, at, generation }
+function embedCacheKey(gameUrl) { return new Request("https://inabox-embed-cache.invalid/" + encodeURIComponent(gameUrl)); }
+function embedResponse(text, source) {
+  return new Response(text, { status:200, headers:{ "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "X-InABox-Embed": source } });
+}
+
 async function handleApi(request, env, ctx) {
   const body = await request.text();
   let method = "";
@@ -385,6 +392,33 @@ async function handleApi(request, env, ctx) {
     }
     const result = await refreshCatalog(env);
     return catalogResponse(withSiteOrigin(result.body, request), result.status, "origin");
+  }
+
+  // Long embed codes aren't in the game list, so opening or changing those games
+  // asks Apps Script, which takes 5-12 seconds. Answers are kept for 30 minutes
+  // (in this Worker and in Cloudflare's cache) and dropped when a game changes.
+  if (method === "getGameEmbed") {
+    let gameUrl = "", fresh = false;
+    try { const args = JSON.parse(body).args || []; gameUrl = String(args[0] || ""); fresh = args.length > 1; } catch (_) {}
+    if (gameUrl) {
+      // A second argument (sent after an admin edit) skips the saved copy.
+      const hit = fresh ? null : embedCache.get(gameUrl);
+      if (hit && hit.generation === catalogGeneration && Date.now() - hit.at < EMBED_CACHE_MS) return embedResponse(hit.body, "memory");
+      const key = embedCacheKey(gameUrl);
+      try {
+        const cached = fresh ? null : await caches.default.match(key);
+        if (cached) { const text = await cached.text(); embedCache.set(gameUrl, { body:text, at:Date.now(), generation:catalogGeneration }); return embedResponse(text, "edge"); }
+      } catch (_) {}
+      const response = await callAppsScript(JSON.stringify({ method:"getGameEmbed", args:[gameUrl] }), env);
+      const text = await response.text();
+      let good = false;
+      try { const data = JSON.parse(text); good = response.status === 200 && data && data.ok !== false && !data.error; } catch (_) {}
+      if (good) {
+        embedCache.set(gameUrl, { body:text, at:Date.now(), generation:catalogGeneration });
+        try { ctx.waitUntil(caches.default.put(key, new Response(text, { headers:{ "Content-Type":"application/json", "Cache-Control":"public, max-age=" + (EMBED_CACHE_MS / 1000) } }))); } catch (_) {}
+      }
+      return new Response(text, { status: response.status, headers: response.headers });
+    }
   }
 
   // A game edited in Admin Mode shows its /g/<id> address; saving it
@@ -403,6 +437,13 @@ async function handleApi(request, env, ctx) {
   if (CATALOG_CHANGING_METHODS.has(method) && response.status === 200) {
     catalogGeneration++;
     catalogCache = null;
+    embedCache.clear();
+    try {
+      const changedUrl = String((JSON.parse(body).args || [])[1] || "");
+      if (/^https?:\/\//.test(changedUrl)) ctx.waitUntil(caches.default.delete(embedCacheKey(changedUrl)).catch(() => {}));
+    } catch (_) {}
+    // Load the new list now, so the next visitor doesn't wait for Apps Script.
+    ctx.waitUntil(refreshCatalog(env).catch(() => {}));
     // Answers that describe a game use the same /g/<id> address as the list.
     try {
       const text = await response.text();
