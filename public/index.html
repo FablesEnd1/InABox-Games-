@@ -1202,6 +1202,22 @@
     html body:not(#_) .broken-games-actions button:disabled { opacity:.4; cursor:not-allowed; }
     html body:not(#_) .broken-games-list li.broken-games-empty { justify-content:center; padding:22px 0; color:var(--ui-muted); }
     html body:not(#_) .add-game-actions .preview, html body:not(#_) .edit-game-actions .preview { margin-right:auto; }
+    html body:not(#_) .edit-game-top { display:flex; gap:14px; align-items:center; margin:6px 0 4px; }
+    html body:not(#_) .edit-game-cover { flex:none; width:132px; aspect-ratio:1.73; border-radius:9px; background:#0d131c center/cover no-repeat; border:1px solid var(--ui-line); }
+    html body:not(#_) .edit-game-top-text { display:grid; gap:8px; justify-items:start; }
+    html body:not(#_) .edit-game-top-text p { margin:0; }
+    html body:not(#_) .edit-game-image { padding:6px 11px; border:1px solid var(--ui-line-strong) !important; border-radius:7px; background:var(--ui-raise); color:var(--ui-text); font-size:12.5px; font-weight:600; cursor:pointer; }
+    html body:not(#_) .edit-game-hint { margin:6px 0 0; min-height:1.2em; color:var(--ui-muted) !important; font-size:12.5px; }
+    html body:not(#_) .edit-game-hint.warn { color:#ffb36b !important; }
+    html body:not(#_) .edit-game-error { margin:12px 0 0; padding:9px 12px; border-radius:8px; background:rgba(255,90,90,.12); border:1px solid rgba(255,110,110,.4); color:#ffb4b4 !important; font-size:13px; }
+    html body:not(#_) .edit-game-keys { margin-right:auto; color:var(--ui-muted); font-size:12px; align-self:center; }
+    html body:not(#_) .edit-game-actions .preview { margin-right:0; }
+    html body:not(#_) #edit-game-source[aria-busy="true"] { opacity:.55; }
+    #admin-save-toast { position:fixed; left:50%; bottom:22px; z-index:100700; transform:translate(-50%,20px); opacity:0; pointer-events:none; display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:10px; background:rgba(10,14,20,.94); color:#e6ebf2; border:1px solid rgba(255,255,255,.16); box-shadow:0 12px 34px -10px rgba(0,0,0,.7); font:600 13.5px/1.3 system-ui,Segoe UI,Arial,sans-serif; transition:opacity .2s, transform .2s; }
+    #admin-save-toast.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+    #admin-save-toast.error { border-color:rgba(255,110,110,.55); }
+    #admin-save-toast button { padding:5px 10px; border-radius:7px; border:1px solid rgba(255,255,255,.25); background:transparent; color:inherit; font:inherit; cursor:pointer; }
+    @media (max-width:560px) { html body:not(#_) .edit-game-cover { width:96px; } html body:not(#_) .edit-game-keys { display:none; } }
     /* Empty results */
     html body:not(#_) .empty { border:1px dashed var(--ui-line-strong) !important; border-radius:12px; background:transparent; color:var(--ui-muted); font-size:14px; }
 
@@ -1709,16 +1725,24 @@
   <div id="edit-game-backdrop" class="edit-game-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-game-heading">
     <form id="edit-game-form" class="edit-game-panel">
       <h2 id="edit-game-heading">Change game</h2>
-      <p>Update the game name and its URL or embed code. Existing artwork will be kept.</p>
+      <div class="edit-game-top">
+        <div id="edit-game-cover" class="edit-game-cover" aria-hidden="true"></div>
+        <div class="edit-game-top-text">
+          <p>Update the name, link or embed code, and how to play. Changes show right away and save in the background.</p>
+          <button id="edit-game-image" class="edit-game-image" type="button">Change image</button>
+        </div>
+      </div>
       <label for="edit-game-name">Game name</label>
       <input id="edit-game-name" type="text" required autocomplete="off">
       <label for="edit-game-source">Game URL or embed code</label>
       <textarea id="edit-game-source" spellcheck="false"></textarea>
+      <p id="edit-game-source-kind" class="edit-game-hint" aria-live="polite"></p>
       <label for="edit-game-html-file">Or upload an HTML game file (.html or .htm, max 50 MB)</label>
       <input id="edit-game-html-file" type="file" accept=".html,.htm,text/html">
       <label for="edit-game-help">How to play (optional)</label>
       <textarea id="edit-game-help" spellcheck="true" style="min-height:90px" placeholder="Goal, controls, tips. One idea per line."></textarea>
-      <div class="edit-game-actions"><button id="edit-game-preview" class="preview" type="button">Preview</button><button id="edit-game-cancel" type="button">Cancel</button><button id="edit-game-save" class="primary" type="submit">Save changes</button></div>
+      <p id="edit-game-error" class="edit-game-error" role="alert" hidden></p>
+      <div class="edit-game-actions"><span class="edit-game-keys">Ctrl+Enter to save</span><button id="edit-game-preview" class="preview" type="button">Preview</button><button id="edit-game-cancel" type="button">Cancel</button><button id="edit-game-save" class="primary" type="submit">Save changes</button></div>
     </form>
   </div>
 
@@ -2219,74 +2243,179 @@
     let gameBeingEdited = null;
     let editGameOriginalSource = "";
 
-    function openEditGameDialog(game) {
-      gameBeingEdited = game;
-      editGameName.value = game.title || "";
-      editGameOriginalSource = game.embedCode || game.playUrl || "";
-      editGameSource.value = editGameOriginalSource;
-      editGameHtmlFile.value = "";
-      editGameSave.disabled = false;
-      if (game.hasEmbed && !game.embedCode && window.google && google.script && google.script.run) {
-        editGameSource.value = "Loading saved embed code...";
-        editGameSave.disabled = true;
-        google.script.run
-          .withSuccessHandler(result => { if (gameBeingEdited !== game) return; game.embedCode = String(result && result.embedCode || ""); editGameOriginalSource = game.embedCode || game.playUrl || ""; editGameSource.value = editGameOriginalSource; editGameSave.disabled = false; })
-          .withFailureHandler(() => { if (gameBeingEdited !== game) return; editGameOriginalSource = game.playUrl || ""; editGameSource.value = editGameOriginalSource; editGameSave.disabled = false; })
-          .getGameEmbed(game.url);
-      }
-      editGameHelp.value = game.help || "";
-      editGameBackdrop.classList.add("open");
-      setTimeout(() => editGameName.focus(), 0);
+    // Changing a game: the dialog opens at once (long embed codes are fetched
+    // ahead of time when the Change button is hovered), Save applies the change
+    // to the library immediately and saves it in the background, and a failed
+    // save puts the old values back and reopens the dialog with the reason.
+    const editGameError = document.getElementById("edit-game-error");
+    const editGameKind = document.getElementById("edit-game-source-kind");
+    const editGameCover = document.getElementById("edit-game-cover");
+    const embedLoads = new WeakMap();
+    const freshEmbedGames = new WeakSet();
+    let editGameSnapshot = null;
+    function loadGameEmbed(game) {
+      if (!game || !game.hasEmbed || String(game.embedCode || "").trim()) return Promise.resolve(String(game && game.embedCode || ""));
+      if (embedLoads.has(game)) return embedLoads.get(game);
+      const promise = new Promise(resolve => {
+        if (!(window.google && google.script && google.script.run)) return resolve("");
+        const runner = google.script.run
+          .withSuccessHandler(result => { game.embedCode = String(result && result.embedCode || ""); resolve(game.embedCode); })
+          .withFailureHandler(() => { embedLoads.delete(game); resolve(""); });
+        if (freshEmbedGames.has(game)) runner.getGameEmbed(game.url, "fresh"); else runner.getGameEmbed(game.url);
+      });
+      embedLoads.set(game, promise);
+      return promise;
     }
-    document.getElementById("edit-game-cancel").addEventListener("click", () => {
+    function describeGameSource(value) {
+      const v = String(value || "").trim();
+      if (!v) return { text:"Add a link or embed code, or upload an HTML file.", warn:true };
+      if (/^\/g\/[A-Za-z0-9_-]+$/.test(v)) return { text:"Site game: runs on this site at " + v + "." };
+      if (/^https?:\/\/\S+$/i.test(v)) { try { return { text:"Link to " + new URL(v).hostname.replace(/^www\./, "") + "." }; } catch (_) {} }
+      if (v.includes("<")) {
+        const kb = Math.max(1, Math.round(new Blob([v]).size / 1024));
+        const frame = /<iframe[^>]+src=["']([^"']+)/i.exec(v);
+        return { text:"Embed code (" + kb + " KB)" + (frame ? ", frames " + frame[1].replace(/^https?:\/\/(www\.)?/i, "").split("/")[0] : "") + "." };
+      }
+      return { text:"This doesn't look like a link or embed code. Links start with https://.", warn:true };
+    }
+    function updateEditGameKind() {
+      if (editGameSource.getAttribute("aria-busy") === "true") { editGameKind.textContent = "Loading saved embed code..."; editGameKind.classList.remove("warn"); return; }
+      const file = editGameHtmlFile.files && editGameHtmlFile.files[0];
+      const d = file ? { text:"HTML file " + file.name + " (" + Math.max(1, Math.round(file.size / 1024)) + " KB) will replace the link or code." } : describeGameSource(editGameSource.value);
+      editGameKind.textContent = d.text; editGameKind.classList.toggle("warn", !!d.warn);
+    }
+    function showEditError(message) { editGameError.textContent = message || ""; editGameError.hidden = !message; }
+    function editGameValues() { return { title:editGameName.value.trim(), source:editGameSource.value.trim(), help:editGameHelp.value.trim(), file:!!(editGameHtmlFile.files && editGameHtmlFile.files[0]) }; }
+    function editGameDirty() {
+      if (!editGameSnapshot) return false;
+      const v = editGameValues();
+      return v.file || v.title !== editGameSnapshot.title || v.source !== editGameSnapshot.source || v.help !== editGameSnapshot.help;
+    }
+    function closeEditGameDialog(force) {
+      if (!force && editGameDirty() && !confirm("Discard your changes to " + (gameBeingEdited && gameBeingEdited.title || "this game") + "?")) return false;
       editGameBackdrop.classList.remove("open");
-      gameBeingEdited = null;
+      gameBeingEdited = null; editGameSnapshot = null;
+      return true;
+    }
+    function paintEditCover(game) {
+      const card = [...document.querySelectorAll("#games .cover")].find(c => c.dataset.gameUrl === String(game.url || game.title || ""));
+      const img = card && card.querySelector("img");
+      const src = (img && img.currentSrc) || (candidatesFor(game)[0] || "");
+      editGameCover.style.backgroundImage = src ? 'url("' + src.replace(/"/g, "%22") + '")' : "";
+      return card;
+    }
+    function openEditGameDialog(game, restore) {
+      gameBeingEdited = game;
+      showEditError(restore && restore.error);
+      editGameName.value = restore ? restore.title : (game.title || "");
+      editGameHelp.value = restore ? restore.help : (game.help || "");
+      editGameHtmlFile.value = "";
+      const original = String(game.embedCode || game.playUrl || "");
+      editGameOriginalSource = original;
+      editGameSnapshot = { title:String(game.title || "").trim(), source:original.trim(), help:String(game.help || "").trim() };
+      editGameSource.value = restore ? restore.source : original;
+      editGameSource.removeAttribute("aria-busy"); editGameSource.readOnly = false;
+      editGameSave.disabled = false; editGameSave.textContent = "Save changes";
+      if (!restore && game.hasEmbed && !String(game.embedCode || "").trim()) {
+        editGameSource.value = ""; editGameSource.readOnly = true; editGameSource.setAttribute("aria-busy", "true");
+        loadGameEmbed(game).then(code => {
+          if (gameBeingEdited !== game) return;
+          editGameOriginalSource = code || game.playUrl || "";
+          editGameSnapshot.source = editGameOriginalSource.trim();
+          editGameSource.value = editGameOriginalSource;
+          editGameSource.readOnly = false; editGameSource.removeAttribute("aria-busy");
+          updateEditGameKind();
+        });
+      }
+      paintEditCover(game);
+      updateEditGameKind();
+      editGameBackdrop.classList.add("open");
+      setTimeout(() => { editGameName.focus(); editGameName.select(); }, 0);
+    }
+    document.getElementById("edit-game-cancel").addEventListener("click", () => closeEditGameDialog(false));
+    editGameBackdrop.addEventListener("click", event => { if (event.target === editGameBackdrop) closeEditGameDialog(false); });
+    editGameSource.addEventListener("input", updateEditGameKind);
+    editGameHtmlFile.addEventListener("change", updateEditGameKind);
+    editGameForm.addEventListener("input", () => showEditError(""));
+    editGameForm.addEventListener("keydown", event => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); editGameForm.requestSubmit(); }
+      else if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeEditGameDialog(false); }
     });
+    document.getElementById("edit-game-image").addEventListener("click", () => {
+      const game = gameBeingEdited;
+      if (!game) return;
+      const cover = paintEditCover(game);
+      if (!cover) { showEditError("Show this game in the library (clear the search or letter filter) to change its image."); return; }
+      if (!closeEditGameDialog(false)) return;
+      openArtworkPicker(game, cover, cover.querySelector(".upload-artwork") || document.getElementById("edit-game-image"));
+    });
+
+    let adminToastTimer = 0;
+    function adminToast(message, kind, action) {
+      let toast = document.getElementById("admin-save-toast");
+      if (!toast) { toast = document.createElement("div"); toast.id = "admin-save-toast"; toast.setAttribute("role", "status"); toast.setAttribute("aria-live", "polite"); document.body.appendChild(toast); }
+      toast.replaceChildren(document.createTextNode(message));
+      if (action) { const b = document.createElement("button"); b.type = "button"; b.textContent = action.label; b.addEventListener("click", () => { toast.classList.remove("show"); action.run(); }); toast.appendChild(b); }
+      toast.classList.toggle("error", kind === "error");
+      toast.classList.add("show");
+      clearTimeout(adminToastTimer);
+      if (kind !== "saving") adminToastTimer = setTimeout(() => toast.classList.remove("show"), kind === "error" ? 9000 : 2600);
+    }
+
+    const pendingGameSaves = new Map(); // game -> promise of the save in flight
     editGameForm.addEventListener("submit", event => {
       event.preventDefault();
-      if (!gameBeingEdited) return;
+      const game = gameBeingEdited;
+      if (!game) return;
+      if (editGameSource.getAttribute("aria-busy") === "true") { showEditError("The saved embed code is still loading. Try again in a moment."); return; }
       const htmlFile = editGameHtmlFile.files && editGameHtmlFile.files[0];
-      if (htmlFile && !/\.html?$/i.test(htmlFile.name)) { alert("Choose an .html or .htm file."); return; }
-      if (htmlFile && htmlFile.size > 50 * 1024 * 1024) { alert("HTML files must be 50 MB or smaller."); return; }
-      editGameSave.disabled = true;
-      editGameSave.textContent = htmlFile ? "Reading HTML..." : "Saving...";
-      const saveSource = source => {
-        editGameSave.textContent = "Saving...";
-        google.script.run
-        .withSuccessHandler(result => {
-          if (result && result.success) {
-            const edited = allGames.find(game => String(game.url || "") === String(result.url || ""));
-            if (edited) {
-              edited.title = result.title;
-              edited.playUrl = result.playUrl || "";
-              edited.embedCode = result.embedCode || "";
-              edited.help = result.help || "";
-              edited.hasEmbed = !!edited.embedCode;
-            }
-            renderGames(); collectRandomImages(); updateImageCounts();
-            resultLabel.textContent = "Updated game: " + (result.title || "game");
-            editGameBackdrop.classList.remove("open");
-            gameBeingEdited = null;
-          } else alert("The game URL could not be updated.");
-          editGameSave.disabled = false;
-          editGameSave.textContent = "Save changes";
-        })
-        .withFailureHandler(error => {
-          alert(error && error.message ? error.message : String(error));
-          editGameSave.disabled = false;
-          editGameSave.textContent = "Save changes";
-        })
-        .saveGameEditsInCatalog_v2(adminDeviceToken, gameBeingEdited.url, editGameName.value, source, editGameHelp.value);
-      };
-      if (htmlFile) {
+      if (htmlFile && !/\.html?$/i.test(htmlFile.name)) { showEditError("Choose an .html or .htm file."); return; }
+      if (htmlFile && htmlFile.size > 50 * 1024 * 1024) { showEditError("HTML files must be 50 MB or smaller."); return; }
+      const values = editGameValues();
+      if (!values.title) { showEditError("Enter the game name."); editGameName.focus(); return; }
+      if (!htmlFile && !values.source) { showEditError("Add a link or embed code, or upload an HTML file."); editGameSource.focus(); return; }
+      if (!editGameDirty()) { closeEditGameDialog(true); adminToast("No changes to save."); return; }
+      const formValues = { title:editGameName.value, source:editGameSource.value, help:editGameHelp.value };
+      const before = { title:game.title, playUrl:game.playUrl, embedCode:game.embedCode, help:game.help, hasEmbed:game.hasEmbed };
+      const readSource = htmlFile ? new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => saveSource(String(reader.result || ""));
-        reader.onerror = () => { alert("The HTML file could not be read."); editGameSave.disabled = false; editGameSave.textContent = "Save changes"; };
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("The HTML file could not be read."));
         reader.readAsText(htmlFile);
-      } else {
-        saveSource(editGameSource.value);
-      }
+      }) : Promise.resolve(formValues.source);
+      readSource.then(source => {
+        // Show the change now.
+        const trimmed = String(source).trim();
+        game.title = values.title; game.help = values.help;
+        if (trimmed !== editGameOriginalSource.trim()) {
+          if (/^(https?:\/\/\S+|\/g\/[A-Za-z0-9_-]+)$/i.test(trimmed)) { game.playUrl = trimmed; game.embedCode = ""; game.hasEmbed = false; }
+          else { game.embedCode = trimmed; game.playUrl = ""; game.hasEmbed = true; }
+        }
+        closeEditGameDialog(true);
+        renderGames(); collectRandomImages(); updateImageCounts();
+        adminToast("Saving " + values.title + "...", "saving");
+        const previous = pendingGameSaves.get(game) || Promise.resolve();
+        const save = previous.catch(() => {}).then(() => new Promise((resolve, reject) => {
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)
+            .saveGameEditsInCatalog_v2(adminDeviceToken, game.url, formValues.title, source, formValues.help);
+        })).then(result => {
+          if (!(result && result.success)) throw new Error("The game could not be saved.");
+          game.title = result.title; game.playUrl = result.playUrl || ""; game.embedCode = result.embedCode || ""; game.help = result.help || "";
+          game.hasEmbed = !!game.embedCode;
+          freshEmbedGames.add(game); embedLoads.delete(game);
+          renderGames(); collectRandomImages();
+          adminToast("Saved " + (result.title || "game") + ".");
+        }).catch(error => {
+          Object.assign(game, before);
+          renderGames(); collectRandomImages();
+          const message = error && error.message ? error.message : String(error);
+          adminToast("Couldn't save " + values.title + ".", "error", { label:"Fix it", run:() => openEditGameDialog(game, Object.assign({ error:"Not saved: " + message }, formValues)) });
+          if (!editGameBackdrop.classList.contains("open")) openEditGameDialog(game, Object.assign({ error:"Not saved: " + message }, formValues));
+        }).finally(() => { if (pendingGameSaves.get(game) === save) pendingGameSaves.delete(game); });
+        pendingGameSaves.set(game, save);
+      }).catch(error => showEditError(error && error.message ? error.message : String(error)));
     });
+    window.addEventListener("beforeunload", event => { if (pendingGameSaves.size) { event.preventDefault(); event.returnValue = ""; } });
 
     function candidatesFor(game) {
       const result = [];
@@ -3411,6 +3540,8 @@
           event.preventDefault(); event.stopPropagation();
           openEditGameDialog(game);
         });
+        editButton.addEventListener("pointerenter", () => loadGameEmbed(game));
+        editButton.addEventListener("focus", () => loadGameEmbed(game));
         const adminActions = document.createElement("div");
         adminActions.className = "admin-card-actions";
         if (secretModeEnabled || document.body.classList.contains("secret-artwork-mode")) {
