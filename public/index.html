@@ -1957,7 +1957,7 @@
     let gamePreviousOverflow = "";
     function openGame(game) {
       // Offline: open the downloaded copy of this game when its pack is on this device.
-      const offlineSource = navigator.onLine === false ? offlineEntryForGame(game) : "";
+      const offlineSource = offlineOnlyMode() ? offlineEntryForGame(game) : "";
       const source = offlineSource || validUrl(game && game.playUrl);
       const code = String(game && game.embedCode || "").trim();
       const swfUrl = validUrl(game && game.swfUrl);
@@ -2860,7 +2860,7 @@
       return (runningAsApp() || preview) && "caches" in window && "serviceWorker" in navigator;
     }
     function offlineState() { try { return JSON.parse(localStorage.getItem(OFFLINE_STATE_KEY) || "{}") || {}; } catch (_) { return {}; } }
-    function saveOfflineState(state) { try { localStorage.setItem(OFFLINE_STATE_KEY, JSON.stringify(state)); } catch (_) {} }
+    function saveOfflineState(state) { try { localStorage.setItem(OFFLINE_STATE_KEY, JSON.stringify(state)); } catch (_) {} saveOfflineMap(); }
     function formatBytes(n) {
       n = Number(n) || 0;
       if (n >= 1e9) return (n / 1e9).toFixed(1) + " GB";
@@ -2943,7 +2943,26 @@
     function offlineTitleKey(title) { return String(title || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
     // While the device is offline, the library and the Random button only use
     // games from downloaded packs. Online, every game shows as usual.
-    function offlineOnlyMode() { return navigator.onLine === false; }
+    // navigator.onLine stays true on Wi-Fi with no internet, so also ask the site
+    // itself: if it doesn't answer, act as offline until it does.
+    let netDown = false, netTimer = null;
+    async function checkInternet() {
+      if (navigator.onLine === false) return setNetDown(true);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      let ok = false;
+      try { await fetch("/__inabox_ping?t=" + Date.now(), { method: "HEAD", cache: "no-store", signal: controller.signal }); ok = true; } catch (_) {}
+      clearTimeout(timer);
+      setNetDown(!ok);
+    }
+    function setNetDown(down) {
+      clearTimeout(netTimer);
+      if (down) netTimer = setTimeout(checkInternet, 20000);
+      if (down === netDown) return;
+      netDown = down;
+      if (navigator.onLine !== false) refreshForConnection();
+    }
+    function offlineOnlyMode() { return navigator.onLine === false || netDown; }
     function downloadedTitleKeys() {
       const keys = new Set();
       Object.values(offlineState()).forEach(saved => {
@@ -2961,8 +2980,9 @@
       if (offlineOnlyMode()) adminToast("You're offline. Showing only your downloaded games.");
       else adminToast("You're back online. Showing all games.");
     }
-    addEventListener("offline", refreshForConnection);
-    addEventListener("online", refreshForConnection);
+    addEventListener("offline", () => { netDown = false; setNetDown(true); refreshForConnection(); });
+    addEventListener("online", () => { netDown = false; refreshForConnection(); checkInternet(); });
+    if (offlineSectionWanted() || Object.keys(offlineState()).length) checkInternet();
     function offlineEntryForGame(game) {
       if (!game) return "";
       const wanted = offlineTitleKey(game.title);
@@ -2978,6 +2998,30 @@
       }
       return "";
     }
+    // A download that was redirected can't be opened later as a page with no internet,
+    // so always save a plain copy.
+    async function savable(response) {
+      if (!response || !response.redirected) return response;
+      return new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers: response.headers });
+    }
+    // Lets the app's offline helper open the downloaded copy when a game's normal
+    // address (/g/...) can't be reached.
+    async function saveOfflineMap() {
+      if (!("caches" in window)) return;
+      const entries = {};
+      const byTitle = new Map(allGames.map(game => [offlineTitleKey(game && game.title), game]));
+      Object.values(offlineState()).forEach(saved => {
+        (saved && saved.pack && Array.isArray(saved.pack.games) ? saved.pack.games : []).forEach(item => {
+          const game = item && byTitle.get(offlineTitleKey(item.title));
+          const m = game && /^\/g\/([A-Za-z0-9_-]+)$/.exec(String(game.playUrl || "").replace(location.origin, ""));
+          if (m && typeof item.entry === "string" && item.entry.startsWith("/offline/")) entries["/g/" + m[1]] = item.entry;
+        });
+      });
+      try {
+        const cache = await caches.open("inabox-offline-shell");
+        await cache.put("/__inabox-offline-map", new Response(JSON.stringify(entries), { headers: { "Content-Type": "application/json" } }));
+      } catch (_) {}
+    }
     async function offlinePool(items, limit, task) {
       let next = 0;
       const run = async () => { while (next < items.length) { const item = items[next++]; try { await task(item); } catch (_) {} } };
@@ -2989,7 +3033,7 @@
     async function saveOfflineShell() {
       const cache = await caches.open("inabox-offline-shell");
       const page = await fetch("/", { cache: "no-store" });
-      if (page.ok) await cache.put("/", page);
+      if (page.ok) await cache.put("/", await savable(page));
       const defaults = ["/inabox-saves.js", "/manifest.webmanifest", "/offline-packs.json", "/offline-shell.json",
         "/app/icon-192.png", "/app/icon-512.png", "/app/icon-maskable-512.png", "/app/favicon-32.png", "/app/apple-touch-icon.png"];
       let paths = defaults.slice();
@@ -3002,7 +3046,7 @@
       } catch (_) {}
       await offlinePool(paths, 6, async path => {
         const response = await fetch(path, { cache: "no-store" });
-        if (response.ok) await cache.put(path, response);
+        if (response.ok) await cache.put(path, await savable(response));
       });
       // Save the game list and game covers so the normal home page works offline too.
       try {
@@ -3052,7 +3096,7 @@
             const file = queue.shift();
             const response = await fetch(file.path, { cache: "no-store", signal: controller.signal });
             if (!response.ok) throw new Error("Couldn't download " + file.path + " (" + response.status + ").");
-            await cache.put(file.path, response);
+            await cache.put(file.path, await savable(response));
             done += Number(file.bytes) || 1;
             show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...");
           }
@@ -3113,7 +3157,7 @@
     }
     function renderOfflinePicker() {
       if (!offlinePickBox) return;
-      const games = navigator.onLine === false ? [] : pickableGames();
+      const games = offlineOnlyMode() ? [] : pickableGames();
       offlinePickBox.hidden = !games.length;
       if (!games.length) return;
       const state = offlineState();
@@ -3216,7 +3260,7 @@
               const file = queue.shift();
               const response = await fetch(file.path, { cache: "no-store", signal: controller.signal });
               if (!response.ok) throw new Error("Couldn't download " + game.title + " (" + response.status + ").");
-              await (file.path.startsWith("/offline/_shared/") ? shared : cache).put(file.path, response);
+              await (file.path.startsWith("/offline/_shared/") ? shared : cache).put(file.path, await savable(response));
               if (!fetched.has(file.path)) { fetched.add(file.path); done += Number(file.bytes) || 1; }
               show(done, total, label());
             }
@@ -3263,6 +3307,14 @@
       document.getElementById("site-settings-open").addEventListener("click", () => { if (!offlineBusy.size) loadOfflinePacks(); });
       addEventListener("online", renderOfflinePacks); addEventListener("offline", renderOfflinePacks);
       loadOfflinePacks();
+      // Keep a saved copy of the site in the app, so it opens with no internet even
+      // before any game is downloaded. Refreshed at most every 12 hours.
+      setTimeout(async () => {
+        if (offlineOnlyMode()) return;
+        let last = 0; try { last = Number(localStorage.getItem("inabox_offline_shell_at")) || 0; } catch (_) {}
+        if (Date.now() - last < 12 * 3600 * 1000) return;
+        try { await saveOfflineShell(); localStorage.setItem("inabox_offline_shell_at", String(Date.now())); } catch (_) {}
+      }, 8000);
     }
 
     function candidatesFor(game) {
@@ -4590,6 +4642,7 @@
       shownCatalogJson = json;
       allGames = Array.isArray(games) ? games : [];
       allGames.forEach((game, index) => { if (game._originalOrder == null) game._originalOrder = index; });
+      if (Object.keys(offlineState()).length) setTimeout(saveOfflineMap, 0);
 
       if (!catalogShown) {
         catalogShown = true;
