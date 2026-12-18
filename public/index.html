@@ -5171,7 +5171,14 @@
       window.addEventListener("pointermove", e => {
         mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1;
         if (frame) return;
-        frame = requestAnimationFrame(() => { frame = 0; const r = document.documentElement.style; r.setProperty("--theme-mx", mx.toFixed(3)); r.setProperty("--theme-my", my.toFixed(3)); });
+        // Only the built-in themes' decoration layer uses these values. Setting them there (not on
+        // the whole page) and only when such a theme is on keeps mouse movement from restyling everything.
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const fx = document.getElementById("theme-fx");
+          if (!fx || !/\btheme-[a-z]/.test(document.body.className) || document.getElementById("theme-maker") || document.body.classList.contains("game-active")) return;
+          fx.style.setProperty("--theme-mx", mx.toFixed(3)); fx.style.setProperty("--theme-my", my.toFixed(3));
+        });
       }, { passive:true });
     })();
 </script>
