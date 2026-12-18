@@ -1246,6 +1246,11 @@
       #game-report-pop { top:50px; right:8px; }
     }
     .offline-games-field[hidden] { display:none !important; }
+    .theme-maker-cta { display:flex; align-items:center; gap:12px; margin-top:10px; padding:12px; border-radius:10px; border:1px solid rgba(45,212,191,.35); background:linear-gradient(115deg,rgba(20,184,166,.14),rgba(122,92,255,.12)); }
+    .theme-maker-cta span { font-size:12.5px; color:var(--ui-muted,#9aa6b8); }
+    html body .theme-maker-cta button#theme-maker-open { flex:none; padding:9px 13px; border-radius:8px; border:0; background:#14b8a6; color:#04110f; font-weight:800; cursor:pointer; }
+    html body .theme-maker-cta button#theme-maker-open:hover { background:#2dd4bf; }
+    #personal-background-layer canvas.inabox-made-theme { position:absolute; inset:0; width:100%; height:100%; }
     .offline-storage { margin:8px 0 6px; color:var(--ui-muted,#9aa6b8); font-size:12.5px; }
     .offline-packs { display:grid; gap:10px; }
     .offline-pack { padding:12px; border:1px solid var(--ui-line,rgba(255,255,255,.12)); border-radius:10px; background:rgba(255,255,255,.03); }
@@ -1281,7 +1286,7 @@
     @keyframes offlinePickPop { from { transform:translateY(8px); opacity:0 } to { transform:none; opacity:1 } }
     html.using-pad :focus { outline:3px solid #2dd4bf !important; outline-offset:3px !important; box-shadow:0 0 0 6px rgba(45,212,191,.25) !important; }
     html.using-pad #games .card:focus { transform:translateY(-3px) scale(1.02); }
-    .pad-hint { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:2147483000; padding:9px 14px; border-radius:10px; background:rgba(6,10,16,.92); border:1px solid rgba(45,212,191,.6); color:#e6ebf2; font:600 13px/1.35 system-ui,sans-serif; pointer-events:none; opacity:0; transition:opacity .2s; max-width:92vw; text-align:center; }
+    .pad-hint { position:fixed !important; left:50%; bottom:18px; transform:translateX(-50%); z-index:2147483000; padding:9px 14px; border-radius:10px; background:rgba(6,10,16,.92); border:1px solid rgba(45,212,191,.6); color:#e6ebf2; font:600 13px/1.35 system-ui,sans-serif; pointer-events:none; opacity:0; transition:opacity .2s; max-width:92vw; text-align:center; z-index:2147483000 !important; }
     .pad-hint.visible { opacity:1; }
     .offline-empty { padding:14px; border:1px dashed var(--ui-line,rgba(255,255,255,.16)); border-radius:10px; color:var(--ui-muted,#9aa6b8); font-size:13px; text-align:center; }
     #install-help { position:fixed; inset:0; z-index:100650; display:none; place-items:center; padding:18px; background:rgba(3,6,12,.72); }
@@ -1679,8 +1684,8 @@
       <div class="site-settings-field"><label for="settings-hover-effect">Game card hover effect</label><select id="settings-hover-effect"><option value="lift">Smooth lift</option><option value="glow">Neon glow</option><option value="tilt">3D tilt</option><option value="shine">Light sweep</option><option value="pop">Soft pop</option><option value="pulse">Pulse glow</option><option value="float">Float</option><option value="zoom">Artwork zoom</option><option value="flip">3D edge tilt</option><option value="none">No animation</option></select><div class="settings-hover-preview"><span class="settings-hover-preview-label">Live card preview</span><div id="settings-hover-preview-card" class="settings-hover-preview-card"><div class="settings-hover-preview-art">GAME ART</div><div class="settings-hover-preview-title">Example Game</div><div class="settings-hover-preview-subtitle">▶ PLAY GAME</div></div><p>Hover an effect above to preview how game cards will look.</p></div></div>
       <div class="site-settings-field"><label for="settings-opening-page">Default opening page</label><select id="settings-opening-page"><option value="home">Home</option><option value="favorites">Favorites</option></select></div>
       <div class="site-settings-field"><label for="settings-fullscreen-games">Open games</label><select id="settings-fullscreen-games"><option value="window">In the game window</option><option value="fullscreen">In fullscreen</option></select><p style="margin:0">Every game you open goes straight to fullscreen. Press Esc twice to leave fullscreen.</p></div>
-      <div class="site-settings-field"><label for="settings-background">Background theme</label><select id="settings-background"><option value="default">Plain dark</option><option value="aurora">Northern lights</option><option value="starfield">Deep space</option><option value="neongrid">Cyber grid</option><option value="embers">Campfire night</option><option value="ocean">Deep sea</option><option value="sunset">Retro sunset</option><option value="forest">Moonlit forest</option><option value="galaxy">Cosmic spiral</option><option value="rainycity">Midnight rain</option><option value="winter">Frost peaks</option><option value="blossom">Sakura dusk</option><option value="lavalamp">Lava lamp</option><option value="custom">My uploaded background</option></select></div>
-      <div class="site-settings-field"><label for="settings-custom-background">Upload your own animated background</label><input id="settings-custom-background" type="file" accept=".webm,.mp4,.gif,.webp,video/webm,video/mp4,image/gif,image/webp"><p id="settings-custom-status" style="margin:0">Use WebM or MP4 video, or an animated GIF/WebP. Max file size: 25 MB.</p><button id="settings-custom-remove" type="button">Remove uploaded background</button></div>
+      <div class="site-settings-field"><label for="settings-background">Background theme</label><select id="settings-background"><option value="default">Plain dark</option><option value="aurora">Northern lights</option><option value="starfield">Deep space</option><option value="neongrid">Cyber grid</option><option value="embers">Campfire night</option><option value="ocean">Deep sea</option><option value="sunset">Retro sunset</option><option value="forest">Moonlit forest</option><option value="galaxy">Cosmic spiral</option><option value="rainycity">Midnight rain</option><option value="winter">Frost peaks</option><option value="blossom">Sakura dusk</option><option value="lavalamp">Lava lamp</option><option value="custom">My uploaded background</option></select><div class="theme-maker-cta"><button id="theme-maker-open" type="button">🎨 Theme Maker</button><span>Make your own theme: draw, add stickers, pictures, text and animated effects like snow or stars. Saved themes show up in this list.</span></div></div>
+      <div class="site-settings-field"><label for="settings-custom-background">Upload your own background</label><input id="settings-custom-background" type="file" accept=".webm,.mp4,.gif,.webp,.png,.jpg,.jpeg,.avif,.bmp,.svg,.json,video/webm,video/mp4,image/*,application/json"><p id="settings-custom-status" style="margin:0">Use a picture (PNG, JPG, WebP, AVIF, BMP, SVG), an animated GIF/WebP, a WebM or MP4 video, or a theme file from the Theme Maker. Max file size: 25 MB.</p><button id="settings-custom-remove" type="button">Remove uploaded background</button></div>
       <div id="admin-shared-background-tools" class="site-settings-field" style="display:none;border:1px solid #526078;border-radius:10px;padding:12px;background:rgba(25,184,176,.08)">
         <strong>Admin: Add a background for everyone</strong>
         <label for="settings-shared-name">Background name</label><input id="settings-shared-name" type="text" maxlength="40" placeholder="e.g. Cyber City" style="width:100%;padding:10px;border:1px solid #526078;border-radius:8px;background:#202b3d;color:white">
@@ -4681,7 +4686,7 @@
       });
       function safeSettings(raw) {
         const x = raw && typeof raw === "object" ? raw : {};
-        return { fullscreenGames:x.fullscreenGames === true, hoverEffect:["lift","glow","tilt","shine","pop","pulse","float","zoom","flip","none"].includes(x.hoverEffect) ? x.hoverEffect : "lift", hideHomeTitle:x.hideHomeTitle === true, outline:/^#[0-9a-f]{6}$/i.test(x.outline || "") ? x.outline : "#19b8b0", background:(backgrounds[x.background] || x.background === "custom" || (typeof x.background === "string" && /^shared:[A-Za-z0-9_-]+$/.test(x.background))) ? x.background : "default", cursor:Object.hasOwn(cursorValues, x.cursor) ? x.cursor : "default" };
+        return { fullscreenGames:x.fullscreenGames === true, hoverEffect:["lift","glow","tilt","shine","pop","pulse","float","zoom","flip","none"].includes(x.hoverEffect) ? x.hoverEffect : "lift", hideHomeTitle:x.hideHomeTitle === true, outline:/^#[0-9a-f]{6}$/i.test(x.outline || "") ? x.outline : "#19b8b0", background:(backgrounds[x.background] || x.background === "custom" || (typeof x.background === "string" && /^(shared:[A-Za-z0-9_-]+|made:[a-z0-9]{1,40})$/i.test(x.background))) ? x.background : "default", cursor:Object.hasOwn(cursorValues, x.cursor) ? x.cursor : "default" };
       }
       const customDbName = "inabox-personal-backgrounds-v1";
       let customObjectUrl = "";
@@ -4825,6 +4830,94 @@
         } catch (error) { sharedStatus.textContent = error && error.message ? error.message : "Upload failed."; }
         finally { sharedUploadButton.disabled = false; }
       });
+      // ---------- Made themes (Theme Maker) ----------
+      // theme-engine.js draws them on a canvas; theme-maker.js is the editor. Both load
+      // only when needed. Saved themes live in IndexedDB and show as "made:<id>" options.
+      const scriptLoads = {};
+      function loadScriptOnce(src) {
+        if (!scriptLoads[src]) scriptLoads[src] = new Promise((resolve, reject) => {
+          const el = document.createElement("script"); el.src = src; el.async = true;
+          el.onload = resolve; el.onerror = () => { delete scriptLoads[src]; el.remove(); reject(new Error("Couldn't load " + src)); };
+          document.head.appendChild(el);
+        });
+        return scriptLoads[src];
+      }
+      const loadThemeEngine = () => loadScriptOnce("/theme-engine.js").then(() => window.InaboxThemeEngine);
+      async function refreshMadeThemes() {
+        let list = [];
+        try { list = await (await loadThemeEngine()).db.list(); } catch (error) { console.warn("Made themes unavailable:", error); }
+        const keep = backgroundSelect.value;
+        [...backgroundSelect.querySelectorAll('option[data-made="1"]')].forEach(o => o.remove());
+        const customOption = backgroundSelect.querySelector('option[value="custom"]');
+        list.forEach(item => {
+          const option = document.createElement("option"); option.value = "made:" + item.id; option.textContent = item.name || "My theme";
+          option.dataset.made = "1"; if (item.cover) option.dataset.cover = item.cover;
+          backgroundSelect.insertBefore(option, customOption);
+        });
+        if ([...backgroundSelect.options].some(o => o.value === keep)) backgroundSelect.value = keep;
+        syncPickers();
+        return list;
+      }
+      let madeThemeHandle = null;
+      async function applyMadeTheme(id) {
+        const layer = document.getElementById("personal-background-layer");
+        if (!layer) return false;
+        try {
+          const E = await loadThemeEngine();
+          const rec = await E.db.get(id);
+          if (!rec) return false;
+          const doc = E.sanitizeDoc(rec.doc);
+          // A newer choice may have been made while this loaded.
+          if (saved.background !== "made:" + id && !(backdrop.classList.contains("open") && backgroundSelect.value === "made:" + id)) return true;
+          if (madeThemeHandle) madeThemeHandle.stop();
+          layer.replaceChildren(); layer.style.backgroundImage = "none";
+          madeThemeHandle = E.mount(layer, doc);
+          const colors = E.pageColors(doc), root = document.documentElement.style;
+          root.setProperty("--user-page-bg", colors.page); root.setProperty("--user-panel-bg", colors.panel); root.setProperty("--user-hero-bg", colors.hero);
+          return true;
+        } catch (error) { console.warn("Could not show the made theme:", error); return false; }
+      }
+      function persistSettings() { try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {} }
+      async function useMadeTheme(id) {
+        saved = safeSettings(Object.assign({}, saved, { background: "made:" + id }));
+        apply(saved);
+        if (await applyMadeTheme(id)) { persistSettings(); fillForm(saved); openSnapshot = backdrop.classList.contains("open") ? formSnapshot() : ""; updateUnsaved(); }
+      }
+      async function openThemeMaker(editId) {
+        const button = document.getElementById("theme-maker-open");
+        if (button) button.disabled = true;
+        try {
+          await loadThemeEngine(); await loadScriptOnce("/theme-maker.js");
+          window.InaboxThemeMaker.open({
+            editId,
+            onSaved: async rec => { await refreshMadeThemes(); backgroundSelect.value = "made:" + rec.id; syncPickers(); updateUnsaved(); if (saved.background === "made:" + rec.id) applyMadeTheme(rec.id); },
+            onUse: id => useMadeTheme(id),
+            onDeleted: async id => {
+              await refreshMadeThemes();
+              if (saved.background === "made:" + id) { saved.background = "default"; apply(saved); persistSettings(); }
+              if (backgroundSelect.value === "made:" + id || !backgroundSelect.value) { backgroundSelect.value = saved.background; syncPickers(); }
+            },
+            onClose: () => { const b = document.getElementById("theme-maker-open"); if (b) b.focus({ preventScroll: true }); }
+          });
+        } catch (error) { console.error(error); customStatus.textContent = "The Theme Maker couldn't open. Check your connection and try again."; }
+        finally { if (button) button.disabled = false; }
+      }
+      document.getElementById("theme-maker-open").addEventListener("click", () => openThemeMaker());
+      // A theme file chosen in "Upload your own background" is added to the list.
+      async function importThemeFile(file) {
+        try {
+          const E = await loadThemeEngine();
+          const doc = E.sanitizeDoc(JSON.parse(await file.text()));
+          const name = (doc.name || file.name.replace(/\.inabox-theme\.json$|\.json$/i, "")).slice(0, 40) || "My theme";
+          doc.name = name;
+          const rec = { id: E.newId().replace(/[^a-z0-9]/gi, ""), name, doc, cover: await E.makeCover(doc), updatedAt: Date.now() };
+          await E.db.save(rec);
+          await refreshMadeThemes();
+          backgroundSelect.value = "made:" + rec.id; syncPickers(); updateUnsaved();
+          customStatus.textContent = "Added “" + name + "” to your themes. Choose Save to use it.";
+        } catch (error) { customStatus.textContent = "That file isn't a theme from the Theme Maker."; }
+        customFileInput.value = "";
+      }
       function apply(settings) {
         const v = safeSettings(settings), bg = backgrounds[v.background] || backgrounds.default;
         document.documentElement.style.setProperty("--user-outline", v.outline);
@@ -4842,7 +4935,7 @@
         const playerShell = document.querySelector(".game-player-shell");
         document.body.classList.toggle("hide-home-title", v.hideHomeTitle);
         document.body.classList.remove("theme-aurora","theme-starfield","theme-neongrid","theme-embers","theme-ocean","theme-sunset","theme-forest","theme-galaxy","theme-rainycity","theme-winter","theme-blossom","theme-lavalamp");
-        if (v.background !== "default" && v.background !== "custom" && !v.background.startsWith("shared:")) document.body.classList.add("theme-" + v.background);
+        if (v.background !== "default" && v.background !== "custom" && !v.background.startsWith("shared:") && !v.background.startsWith("made:")) document.body.classList.add("theme-" + v.background);
         let style = document.getElementById(cursorCssId);
         if (!style) { style = document.createElement("style"); style.id = cursorCssId; document.head.appendChild(style); }
         if (v.cursor === "default") style.textContent = "";
@@ -4857,8 +4950,9 @@
       customFileInput.addEventListener("change", () => {
         const file = customFileInput.files && customFileInput.files[0];
         if (!file) return;
-        const allowed = /\.(webm|mp4|gif|webp)$/i.test(file.name);
-        if (!allowed) { customStatus.textContent = "Unsupported file. Choose WebM, MP4, GIF, or WebP."; customFileInput.value = ""; return; }
+        if (/\.json$/i.test(file.name) || file.type === "application/json") { importThemeFile(file); return; }
+        const allowed = /\.(webm|mp4|gif|webp|png|jpe?g|avif|bmp|svg)$/i.test(file.name);
+        if (!allowed) { customStatus.textContent = "Unsupported file. Choose a picture (PNG, JPG, WebP, AVIF, BMP, SVG, GIF), a WebM or MP4 video, or a theme file."; customFileInput.value = ""; return; }
         if (file.size > 25 * 1024 * 1024) { customStatus.textContent = "That file is over 25 MB. Choose a smaller background."; customFileInput.value = ""; return; }
         storeCustomFile(file).then(() => {
           backgroundSelect.value = "custom"; syncPickers();
@@ -4979,6 +5073,7 @@
       buildPicker(backgroundSelect, { cols:3, hint:"Hover over a theme to preview it on the page. Click to choose, then Save.", render:(b, o) => {
         const t = document.createElement("span"); t.className = "bg-thumb";
         if (backgrounds[o.value]) { const pg = backgrounds[o.value].page; t.style.background = pg; if (!pg.includes("/")) t.style.backgroundSize = "cover"; t.style.background = `url("/theme-thumbs/${o.value}.webp") center/cover no-repeat, ` + pg; t.classList.add("bg-thumb-shot"); }
+        else if (o.dataset.cover && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(o.dataset.cover)) { t.style.background = 'url("' + o.dataset.cover + '") center/cover no-repeat'; t.classList.add("bg-thumb-shot"); }
         else { t.classList.add("bg-thumb-empty"); t.innerHTML = o.value === "custom" ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>'; }
         b.appendChild(t); tileLabel(b, o);
       }, onEnter:(v, label) => startBgPreview(v, label), onLeave:() => endBgPreview() });
@@ -5021,6 +5116,8 @@
       if (saved.outline.toLowerCase() === "#b77719") saved.outline = "#19b8b0";
       apply(saved);
       if (saved.background === "custom") applyCustomBackground().then(ok => { if (!ok) { saved.background = "default"; apply(saved); } });
+      if (saved.background.startsWith("made:")) applyMadeTheme(saved.background.slice(5)).then(ok => { if (!ok) { saved.background = "default"; apply(saved); } });
+      refreshMadeThemes();
       refreshSharedBackgrounds();
       
       const settingsOpenButton = document.getElementById("site-settings-open");
@@ -5036,7 +5133,7 @@
       });
       document.getElementById("settings-close").addEventListener("click", () => { endBgPreview(); backdrop.classList.remove("open"); });
       backdrop.addEventListener("click", e => { if (e.target === backdrop) { endBgPreview(); backdrop.classList.remove("open"); } });
-      document.getElementById("settings-save").addEventListener("click", async () => { endBgPreview(); saved=readForm(); apply(saved); if (saved.background === "custom") { const ok = await applyCustomBackground(); if (!ok) { customStatus.textContent = "Upload a background file first."; return; } } else if (saved.background.startsWith("shared:")) { if (!applySharedBackground(saved.background.slice(7))) { sharedStatus.textContent = "That shared background is no longer available."; return; } } try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {} backdrop.classList.remove("open"); });
+      document.getElementById("settings-save").addEventListener("click", async () => { endBgPreview(); saved=readForm(); apply(saved); if (saved.background === "custom") { const ok = await applyCustomBackground(); if (!ok) { customStatus.textContent = "Upload a background file first."; return; } } else if (saved.background.startsWith("shared:")) { if (!applySharedBackground(saved.background.slice(7))) { sharedStatus.textContent = "That shared background is no longer available."; return; } } else if (saved.background.startsWith("made:")) { if (!(await applyMadeTheme(saved.background.slice(5)))) { customStatus.textContent = "That theme couldn't be found on this device."; return; } } try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {} backdrop.classList.remove("open"); });
       document.getElementById("settings-reset").addEventListener("click", () => { endBgPreview(); saved=safeSettings({}); fillForm(saved); apply(saved); if (customObjectUrl) { URL.revokeObjectURL(customObjectUrl); customObjectUrl=""; } try { localStorage.removeItem(storageKey); localStorage.removeItem(openingPageKey); } catch (_) {} openingPageSelect.value="home"; backdrop.classList.remove("open"); });
       // Esc closes like Close; focus moves into the panel and back to the Settings button.
       const unsavedNote = document.getElementById("settings-unsaved");

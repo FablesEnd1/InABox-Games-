@@ -79,6 +79,8 @@
   "/theme-thumbs/rainycity.webp",
   "/theme-thumbs/starfield.webp",
   "/theme-thumbs/sunset.webp",
-  "/theme-thumbs/winter.webp"
+  "/theme-thumbs/winter.webp",
+  "/theme-engine.js",
+  "/theme-maker.js"
  ]
 }
