@@ -3122,20 +3122,6 @@
       size.textContent = games.length + " games" + (doneCount ? " · " + doneCount + " downloaded" : "");
       head.append(name, size); offlinePickBox.appendChild(head);
       const p = document.createElement("p"); p.textContent = "Tick the box next to each game you want, then press Download."; offlinePickBox.appendChild(p);
-      // One button that downloads every favorite (♡) game that has an offline copy.
-      const favKeys = new Set(allGames.filter(g => favoriteGameUrls.has(String(g.url || ""))).map(g => offlineTitleKey(g.title)));
-      const favGames = games.filter(g => favKeys.has(offlineTitleKey(g.title)));
-      const favMissing = favGames.filter(g => !gameDownloadedAnywhere(g, state));
-      const favRow = document.createElement("div"); favRow.className = "offline-pack-actions";
-      const favButton = document.createElement("button"); favButton.type = "button"; favButton.className = "primary offline-fav-download";
-      if (!favoriteGameUrls.size) favButton.textContent = "\u2661 Download my favorites (no favorites yet)";
-      else if (!favGames.length) favButton.textContent = "\u2661 None of your favorites can be downloaded";
-      else if (!favMissing.length) favButton.textContent = "\u2713 All " + favGames.length + (favGames.length === 1 ? " favorite is" : " favorites are") + " downloaded";
-      else favButton.textContent = "\u2661 Download my favorites (" + favMissing.length + (favMissing.length === 1 ? " game \u00b7 " : " games \u00b7 ") + formatBytes(uniqueFileBytes(favMissing)) + ")";
-      favButton.disabled = busy || !favMissing.length || !navigator.onLine;
-      if (!favoriteGameUrls.size) favButton.title = "Tap the \u2661 on a game to add it to your favorites.";
-      favButton.addEventListener("click", () => downloadPickedGames(favMissing));
-      favRow.appendChild(favButton); offlinePickBox.appendChild(favRow);
       const search = document.createElement("input"); search.type = "search"; search.className = "offline-pick-search"; search.placeholder = "Search games..."; search.value = query; search.setAttribute("aria-label", "Search games to download");
       offlinePickBox.appendChild(search);
       const list = document.createElement("div"); list.className = "offline-pick-list";
@@ -4468,7 +4454,6 @@
           event.preventDefault(); event.stopPropagation();
           if (favoriteGameUrls.has(gameKey)) favoriteGameUrls.delete(gameKey); else favoriteGameUrls.add(gameKey);
           saveFavorites(); renderGames();
-          if (typeof renderOfflinePicker === "function" && offlinePacks) renderOfflinePicker();
         });
         cover.appendChild(favoriteButton);
 
