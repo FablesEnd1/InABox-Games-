@@ -2723,6 +2723,28 @@
       updateOfflineStorage();
     }
     function offlineTitleKey(title) { return String(title || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+    // While the device is offline, the library and the Random button only use
+    // games from downloaded packs. Online, every game shows as usual.
+    function offlineOnlyMode() { return navigator.onLine === false; }
+    function downloadedTitleKeys() {
+      const keys = new Set();
+      Object.values(offlineState()).forEach(saved => {
+        const list = saved && saved.pack && Array.isArray(saved.pack.games) ? saved.pack.games : [];
+        list.forEach(item => { if (item && typeof item.entry === "string" && item.entry.startsWith("/offline/")) keys.add(offlineTitleKey(item.title)); });
+      });
+      return keys;
+    }
+    function availableNow(game, keys) {
+      if (!offlineOnlyMode()) return true;
+      return (keys || downloadedTitleKeys()).has(offlineTitleKey(game && game.title));
+    }
+    function refreshForConnection() {
+      renderGames(); collectRandomImages(); updateImageCounts();
+      if (offlineOnlyMode()) adminToast("You're offline. Showing only your downloaded games.");
+      else adminToast("You're back online. Showing all games.");
+    }
+    addEventListener("offline", refreshForConnection);
+    addEventListener("online", refreshForConnection);
     function offlineEntryForGame(game) {
       if (!game) return "";
       const wanted = offlineTitleKey(game.title);
@@ -2916,9 +2938,10 @@
     function gameKeyOf(game) { return String(game && (game.url || game.title) || ""); }
     function openRandomGame() {
       if (randomSpinning) return;
-      const playable = allGames.filter(isPlayableGame);
+      const playable = allGames.filter(isPlayableGame).filter(game => availableNow(game));
       if (!playable.length) {
-        resultLabel.textContent = "No playable games are loaded yet";
+        resultLabel.textContent = offlineOnlyMode() ? "No downloaded games to pick from" : "No playable games are loaded yet";
+        if (offlineOnlyMode()) adminToast("You're offline and have no downloaded games. Download a pack in Settings → Offline games.");
         return;
       }
       // Skip up to the last 40 picks, but always leave at least half the games to choose from.
@@ -2940,8 +2963,8 @@
       if (randomImageTimer) { clearInterval(randomImageTimer); randomImageTimer = null; }
       // Frames: every loaded game picture, topped up with title cards so the spin
       // always runs, even before any artwork has loaded.
-      const frames = [...randomImageCache.values()].map(entry => () => { const f = entry.img.cloneNode(); f.className = "random-card-image"; f.alt = ""; return f; });
-      const playable = allGames.filter(isPlayableGame);
+      const frames = [...randomImageCache.values()].filter(entry => availableNow({ title: entry.item.title })).map(entry => () => { const f = entry.img.cloneNode(); f.className = "random-card-image"; f.alt = ""; return f; });
+      const playable = allGames.filter(isPlayableGame).filter(game => availableNow(game));
       while (frames.length < 8 && playable.length) { const g = playable[randomIndex(playable.length)]; frames.push(() => createFallback(g.title || "Game")); }
       // Starts fast and slows down, about two seconds in all.
       const delays = [50, 50, 55, 55, 60, 65, 70, 75, 85, 95, 105, 120, 135, 155, 180, 210, 245, 290];
@@ -3079,7 +3102,8 @@
         cover.dataset.imageStatus === "missing"
       ).length;
 
-      countPill.textContent = allGames.length + " games";
+      const downloadedCount = offlineOnlyMode() ? allGames.filter(game => availableNow(game)).length : 0;
+      countPill.textContent = offlineOnlyMode() ? downloadedCount + " downloaded" : allGames.length + " games";
 
       resultLabel.textContent = finished < covers.length
         ? loaded + " images loaded · checking artwork..."
@@ -3946,8 +3970,10 @@
       const queryTerms = query.split(" ").filter(Boolean);
 
       const ranked = allGames.map((game, index) => ({ game, index, score: searchScore(game, queryTerms, query) }));
+      const offlineKeys = offlineOnlyMode() ? downloadedTitleKeys() : null;
       const filtered = ranked
         .filter(({game, score}) => {
+          if (offlineKeys && !offlineKeys.has(offlineTitleKey(game.title))) return false;
           const title = String(game.title || "Untitled Game");
           const categoryMatch = selectedCategory === "all" || (selectedCategory === "favorites" ? favoriteGameUrls.has(String(game.url || "")) : categoriesForGame(game).includes(selectedCategory));
           return score >= 0 && matchesLetter(title) && categoryMatch;
@@ -3982,7 +4008,7 @@
       if (randomShownImg && randomShownItem && randomShownImg.complete && randomShownImg.naturalWidth) paintRandomCover(randomCover, randomShownImg, randomShownItem);
 
       resultLabel.textContent =
-        filtered.length + (filtered.length === 1 ? " game" : " games");
+        (offlineKeys ? "Offline · " : "") + filtered.length + (filtered.length === 1 ? " game" : " games") + (offlineKeys ? " downloaded" : "");
 
       if (filtered.length === 0) {
         const empty = document.createElement("div");
@@ -3990,10 +4016,13 @@
 
         const heading = document.createElement("strong");
         const noFavorites = selectedCategory === "favorites" && favoriteGameUrls.size === 0 && !query && selectedLetter === "all";
-        heading.textContent = noFavorites ? "No favorites yet" : "No games found";
+        const noDownloads = !!offlineKeys && offlineKeys.size === 0;
+        heading.textContent = noDownloads ? "No downloaded games" : noFavorites ? "No favorites yet" : offlineKeys ? "No downloaded games found" : "No games found";
 
         const message = document.createElement("span");
-        message.textContent = noFavorites ? "Tap the ♡ on any game to add it here, or choose All Games above." : "Try another search or letter.";
+        message.textContent = noDownloads ? "You're offline. Connect to the internet, then download a pack in Settings → Offline games." :
+          noFavorites ? "Tap the ♡ on any game to add it here, or choose All Games above." :
+          offlineKeys ? "You're offline, so only downloaded games show. Try another search or letter." : "Try another search or letter.";
 
         empty.append(heading, message);
         container.appendChild(empty);
