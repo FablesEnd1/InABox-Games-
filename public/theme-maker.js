@@ -295,7 +295,7 @@
       opts, doc: E.blankDoc(), editingId: null, selected: null, tool: "select", panel: "templates",
       brush: { tool: "neon", color: "#7cf3ff", size: 12, opacity: 1, mirror: "none" },
       playing: true, t0: performance.now(), pausedAt: 0, images: new Map(), hist: [], idx: -1, dirty: false, raf: 0,
-      view: { s: 1, ox: 0, oy: 0 }, drag: null, preview: null, hover: null, stickerCat: "Games", secState: {}
+      view: { s: 1, ox: 0, oy: 0 }, mouse: { x: 0, y: 0 }, aim: { x: 0, y: 0 }, guides: [], clipboard: null, drag: null, preview: null, hover: null, stickerCat: "Games", secState: {}
     };
     buildUi();
     resetHistory();
@@ -384,7 +384,7 @@
       h("hr"),
       h("div", { class: "tm-keys" },
         h("kbd", {}, "V"), "Select tool", h("kbd", {}, "B"), "Draw tool", h("kbd", {}, "E"), "Eraser",
-        h("kbd", {}, "Del"), "Delete selected", h("kbd", {}, "Ctrl+D"), "Duplicate", h("kbd", {}, "Ctrl+Z / Y"), "Undo / redo",
+        h("kbd", {}, "Del"), "Delete selected", h("kbd", {}, "Ctrl+D"), "Duplicate", h("kbd", {}, "Ctrl+C / V"), "Copy / paste", h("kbd", {}, "Alt + drag"), "Move without snapping", h("kbd", {}, "Ctrl+Z / Y"), "Undo / redo",
         h("kbd", {}, "Arrows"), "Nudge (Shift = more)", h("kbd", {}, "Shift"), "Snap spin to 15°", h("kbd", {}, "Space"), "Pause / play", h("kbd", {}, "Ctrl+S"), "Save", h("kbd", {}, "Esc"), "Deselect / close")
     ], "Help and shortcuts");
     root.addEventListener("pointerdown", e => { if (!e.target.closest(".tm-menu")) root.querySelectorAll(".tm-pop").forEach(p => { p.hidden = true; }); });
@@ -419,7 +419,7 @@
       h("p", {}, "Pick a starter to change, or build your own with scenery, effects, drawings and pictures."),
       h("div", { class: "tm-row" },
         h("button", { class: "tm-btn primary", type: "button", onclick: () => selectPanel("templates") }, icon("starters"), "Browse starters"),
-        h("button", { class: "tm-btn", type: "button", onclick: () => selectPanel("effects") }, icon("effects"), "Add an effect"))));
+        h("button", { class: "tm-btn", type: "button", onclick: () => surprise() }, icon("dice"), "Surprise me"))));
     const wrap = h("div", { class: "tm-stage-wrap" }, h("div", { class: "tm-stage-label" }, "Preview · fills your screen like this"), S.canvas, S.floatEl, S.emptyEl, S.hintEl, h("div", { class: "tm-drop" }, "Drop a picture or theme file"));
     S.wrap = wrap;
     S.propsEl = h("div", { class: "tm-props" });
@@ -466,7 +466,11 @@
     S.raf = requestAnimationFrame(loop);
     if (S.preview) return;
     const c = S.canvas;
-    S.view = E.renderFrame(S.ctx, S.doc, now(), { width: c.width, height: c.height, fit: "contain", images: S.images });
+    // Mouse depth preview: only while nothing is selected, so handles stay lined up with items.
+    const aim = S.selected || S.drag || S.stroke ? { x: 0, y: 0 } : S.aim;
+    S.mouse.x += (aim.x - S.mouse.x) * 0.12; S.mouse.y += (aim.y - S.mouse.y) * 0.12;
+    S.view = E.renderFrame(S.ctx, S.doc, now(), { width: c.width, height: c.height, fit: "contain", images: S.images, mouse: S.mouse });
+    drawGuides(S.ctx);
     drawSelection(S.ctx);
     if (S.hover) { const hv = S.hover; S.hover = null; hoverCursor(hv[0], hv[1], hv[2]); }
     placeFloat();
@@ -480,6 +484,37 @@
     const dpr = S.canvas.width / (S.canvas.clientWidth || 1);
     const rot = [topMid[0] + dx / len * 26 * dpr, topMid[1] + dy / len * 26 * dpr];
     return { corners, topMid, rot, center, dpr };
+  }
+  // The item's outline on the stage, ignoring motion: used for snapping and aligning.
+  function stageBounds(L) {
+    const m = E.layerMatrix(L), b = E.layerBox(L, S.ctx);
+    const pts = [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]].map(([x, y]) => m.transformPoint(new DOMPoint(x, y)));
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) };
+  }
+  function drawGuides(ctx) {
+    if (!S.drag || !S.guides.length) return;
+    const v = S.view, d = S.canvas.width / (S.canvas.clientWidth || 1);
+    ctx.save(); ctx.strokeStyle = "#ff4fd8"; ctx.lineWidth = 1 * d; ctx.setLineDash([6 * d, 5 * d]);
+    S.guides.forEach(g => { ctx.beginPath(); if (g.x != null) { const x = g.x * v.s + v.ox; ctx.moveTo(x, v.oy); ctx.lineTo(x, v.oy + SH * v.s); } else { const y = g.y * v.s + v.oy; ctx.moveTo(v.ox, y); ctx.lineTo(v.ox + SW * v.s, y); } ctx.stroke(); });
+    ctx.restore();
+  }
+  // Snaps a moved item to the middle and the edges of the screen (hold Alt to move freely).
+  function snapMove(L, free) {
+    S.guides = [];
+    if (free) return;
+    const th = 10 / Math.max(0.2, S.view.s) * (S.canvas.width / (S.canvas.clientWidth || 1)) * 0.6;
+    const bx = stageBounds(L), cx = (bx.l + bx.r) / 2, cy = (bx.t + bx.b) / 2;
+    const tryX = [[cx, SW / 2], [bx.l, 0], [bx.r, SW]].find(([v, to]) => Math.abs(v - to) < th);
+    if (tryX) { L.x = Math.round(L.x + tryX[1] - tryX[0]); S.guides.push({ x: tryX[1] }); }
+    const tryY = [[cy, SH / 2], [bx.t, 0], [bx.b, SH]].find(([v, to]) => Math.abs(v - to) < th);
+    if (tryY) { L.y = Math.round(L.y + tryY[1] - tryY[0]); S.guides.push({ y: tryY[1] }); }
+  }
+  function alignLayer(L, how) {
+    const bx = stageBounds(L);
+    if (how === "left") L.x += -bx.l; else if (how === "right") L.x += SW - bx.r; else if (how === "hcenter") L.x += SW / 2 - (bx.l + bx.r) / 2;
+    else if (how === "top") L.y += -bx.t; else if (how === "bottom") L.y += SH - bx.b; else if (how === "vcenter") L.y += SH / 2 - (bx.t + bx.b) / 2;
+    L.x = Math.round(L.x); L.y = Math.round(L.y); commit();
   }
   function drawSelection(ctx) {
     const L = selLayer();
@@ -553,21 +588,23 @@
     });
     c.addEventListener("pointermove", e => {
       const px = eventPx(e), [sx, sy] = pxToStage(px);
+      const r = S.canvas.getBoundingClientRect();
+      S.aim = { x: clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), y: clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1) };
       if (S.stroke) { addStrokePoint(sx, sy); return; }
       const d = S.drag;
       if (!d) { S.hover = [px, sx, sy]; return; } // checked once per frame, not on every mouse event
-      if (d.mode === "move") { d.L.x = Math.round(d.lx + sx - d.x0); d.L.y = Math.round(d.ly + sy - d.y0); }
+      if (d.mode === "move") { d.L.x = Math.round(d.lx + sx - d.x0); d.L.y = Math.round(d.ly + sy - d.y0); snapMove(d.L, e.altKey); }
       else if (d.mode === "scale") { const dist = Math.hypot(px[0] - d.c0[0], px[1] - d.c0[1]); d.L.scale = clamp(+(d.s0 * dist / d.d0).toFixed(3), 0.05, 30); }
       else if (d.mode === "rotate") { const a = Math.atan2(px[1] - d.c0[1], px[0] - d.c0[0]); let r = d.r0 + (a - d.a0) * 180 / Math.PI; if (e.shiftKey) r = Math.round(r / 15) * 15; d.L.rotation = Math.round(r); }
       d.moved = true;
     });
     const end = () => {
       if (S.stroke) { endStroke(); return; }
-      if (S.drag) { const moved = S.drag.moved; S.drag = null; if (moved) { commit(); renderProps(); } }
+      if (S.drag) { const moved = S.drag.moved; S.drag = null; S.guides = []; if (moved) { commit(); renderProps(); } }
     };
     c.addEventListener("pointerup", end);
     c.addEventListener("pointercancel", end);
-    c.addEventListener("pointerleave", () => { S.hover = null; });
+    c.addEventListener("pointerleave", () => { S.hover = null; S.aim = { x: 0, y: 0 }; });
     c.addEventListener("dblclick", e => {
       const [sx, sy] = pxToStage(eventPx(e)), hit = hitTest(sx, sy);
       if (hit && hit.type === "text") { select(hit.id); const ta = S.propsEl.querySelector("textarea"); if (ta) { ta.focus(); ta.select(); } }
@@ -647,6 +684,12 @@
     if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
     else if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); }
     else if (mod && e.key.toLowerCase() === "d") { e.preventDefault(); if (L) duplicate(L); }
+    else if (mod && (e.key.toLowerCase() === "c" || e.key.toLowerCase() === "x") && L) {
+      e.preventDefault();
+      S.clipboard = { layer: clone(L), asset: L.type === "image" ? { id: L.asset, url: S.doc.assets[L.asset] } : null };
+      if (e.key.toLowerCase() === "x") removeLayer(L); else toast("Copied " + (L.name || TYPE_NAMES[L.type]) + ". Press Ctrl+V to paste.");
+    }
+    else if (mod && e.key.toLowerCase() === "v" && S.clipboard) { e.preventDefault(); pasteLayer(); }
     else if ((e.key === "Delete" || e.key === "Backspace") && L) { e.preventDefault(); removeLayer(L); }
     else if (L && e.key.startsWith("Arrow") && !L.locked) {
       e.preventDefault(); const step = e.shiftKey ? 20 : 2;
@@ -665,6 +708,13 @@
     S.selected = L.id;
     commit(); renderSide();
     toast("Added " + (L.name || TYPE_NAMES[L.type]) + (L.type === "effect" ? ". Change it on the right." : ". Drag it to move it."));
+  }
+  function pasteLayer() {
+    const c = clone(S.clipboard.layer); c.id = E.newId();
+    if (S.clipboard.asset && S.clipboard.asset.url && !S.doc.assets[c.asset]) S.doc.assets[c.asset] = S.clipboard.asset.url;
+    if (S.doc.layers.some(l => l.x === c.x && l.y === c.y)) { c.x += 30; c.y += 30; }
+    S.clipboard.layer = clone(c);
+    S.doc.layers.push(c); S.selected = c.id; commit(); renderSide();
   }
   function select(id) { S.selected = id; renderProps(); renderLayers(); }
   function removeLayer(L) { S.doc.layers = S.doc.layers.filter(l => l !== L); S.selected = null; commit(); renderSide(); }
@@ -883,6 +933,7 @@
   }
   function panelBackground(p) { backgroundControls(p, false); }
   function panelTemplates(p) {
+    p.append(h("button", { class: "tm-btn primary block", type: "button", style: "height:40px;margin:2px 0 14px", onclick: surprise }, icon("dice"), "Surprise me"));
     const g = h("div", { class: "tm-grid two" });
     E.TEMPLATES.forEach(([id, name, build]) => {
       const cv = h("canvas", { width: "240", height: "135" });
@@ -925,6 +976,33 @@
           if (S.opts.onDeleted) S.opts.onDeleted(rec.id);
           selectPanel("mine"); toast("Deleted " + rec.name + ".");
         } }, icon("trash")))))));
+  }
+
+  // Builds a random but tidy theme: sky, light, a far and near layer of scenery, then weather.
+  function surprise() {
+    if (S.dirty && S.doc.layers.length && !confirm("Make a surprise theme? This replaces what's on the canvas now.")) return;
+    const pick = a => a[Math.floor(Math.random() * a.length)], R = (a, b) => a + Math.random() * (b - a);
+    const sky = pick(GRADIENTS.filter(g => g[0] !== "#0b0f17")), d = E.blankDoc();
+    d.bg = { type: pick(["linear", "linear", "radial"]), colors: sky.slice(), angle: 180, animate: pick(["none", "none", "breathe", "hue"]), speed: 0.4 };
+    d.panel = E.mix ? E.mix(sky[0], "#000000", 0.35) : "#10172a";
+    const dark = (c, k) => E.mix ? E.mix(c, "#000000", k) : c;
+    const L = [];
+    L.push(E.makeEffect(pick(["stars", "stars", "bokeh", "sparkles"]), { density: R(0.4, 0.8), opacity: 0.8 }));
+    L.push(E.makeShape("glow", { y: R(380, 560), w: 1800, h: 460, fill: sky[2], fill2: sky[2], opacity: 0.5 }));
+    const light = pick(["fullmoon", "retrosun", "orb", "planet", "sun", "none"]);
+    if (light !== "none") L.push(E.makeShape(light, { x: R(380, 1220), y: R(200, 340), anim: { type: "float", speed: 0.4, amount: 0.4 } }));
+    const land = pick(["mountains", "hills", "city", "waves", "pines"]);
+    const farCol = dark(sky[1], 0.35), nearCol = dark(sky[0], 0.45);
+    if (land === "mountains") { L.push(E.makeShape("mountains", { y: 640, h: 300, fill: farCol, fill2: dark(farCol, 0.4), caps: Math.random() < 0.5, seed: Math.floor(R(1, 999)) })); L.push(E.makeShape("pines", { y: 800, fill: nearCol, fill2: dark(nearCol, 0.5), seed: Math.floor(R(1, 999)) })); }
+    else if (land === "hills") { L.push(E.makeShape("hills", { y: 720, fill: farCol, fill2: dark(farCol, 0.4), seed: Math.floor(R(1, 999)) })); L.push(E.makeShape("hills", { y: 820, fill: nearCol, fill2: dark(nearCol, 0.5), seed: Math.floor(R(1, 999)) })); }
+    else if (land === "city") { L.push(E.makeShape("city", { y: 700, fill: farCol, fill2: "#ffd56a", seed: Math.floor(R(1, 999)), opacity: 0.7 })); L.push(E.makeShape("city", { y: 760, fill: nearCol, fill2: "#ffe9a8", seed: Math.floor(R(1, 999)) })); }
+    else if (land === "waves") { L.push(E.makeShape("waves", { y: 760, fill: farCol, fill2: dark(farCol, 0.4) })); L.push(E.makeShape("waves", { y: 820, fill: nearCol, fill2: dark(nearCol, 0.5), seed: 9 })); }
+    else L.push(E.makeShape("pines", { y: 800, fill: nearCol, fill2: dark(nearCol, 0.5), seed: Math.floor(R(1, 999)) }));
+    const weather = pick(["snow", "fireflies", "rain", "petals", "leaves", "embers", "shooting", "fog", "aurora", "none"]);
+    if (weather !== "none" && E.EFFECTS.some(e => e[0] === weather)) L.push(E.makeEffect(weather, { density: R(0.6, 1.1) }));
+    L.forEach((x, i) => { x.depth = +(0.05 + i / Math.max(1, L.length - 1) * 0.35).toFixed(2); });
+    S.doc.bg = d.bg; S.doc.panel = d.panel; S.doc.layers = L; S.selected = null;
+    commit(); renderSide(); toast("Here's a surprise theme. Press Surprise me again for another.");
   }
 
   // ---------- Right side: properties and layers ----------
@@ -992,6 +1070,13 @@
       content.append(seg("Shape", [["none", "Original"], ["round", "Rounded"], ["circle", "Circle"]], get("crop"), v => { L.crop = v; commit(); renderProps(); }));
       if (L.crop === "round") content.append(range("Corner size", 0, 400, 1, get("radius"), set("radius")));
       content.append(h("button", { class: "tm-btn sm", type: "button", style: "margin-bottom:14px", onclick: () => { const s = Math.max(SW / L.w, SH / L.h); L.x = SW / 2; L.y = SH / 2; L.scale = +s.toFixed(3); L.rotation = 0; commit(); renderProps(); } }, "Fill the whole screen"));
+      const adj = h("div", {});
+      adj.append(range("Brightness", 0, 200, 1, () => L.bright == null ? 100 : L.bright, set("bright"), v => v + "%"),
+        range("Color strength", 0, 200, 1, () => L.sat == null ? 100 : L.sat, set("sat"), v => v + "%"),
+        range("Color shift", -180, 180, 1, () => L.hueShift || 0, set("hueShift"), v => v + "°"),
+        range("Blur", 0, 40, 0.5, () => L.blurAmt || 0, set("blurAmt")),
+        h("button", { class: "tm-btn sm", type: "button", style: "margin-bottom:14px", onclick: () => { L.bright = 100; L.sat = 100; L.hueShift = 0; L.blurAmt = 0; commit(); renderProps(); } }, "Reset adjustments"));
+      content.append(h("div", { class: "tm-label", style: "margin-top:4px" }, "Adjust picture"), adj);
     } else if (L.type === "effect") {
       content.append(selectBox("Effect", E.EFFECTS.map(e => [e[0], e[1]]), get("effect"), v => { const e = E.EFFECTS.find(x => x[0] === v); L.effect = v; L.color = e[2]; L.color2 = e[3]; renderProps(); }),
         colorPick("Color", get("color"), set("color")), colorPick("Second color", get("color2"), set("color2")),
@@ -999,6 +1084,7 @@
         range("Speed", 0, 4, 0.05, get("speed"), set("speed"), v => v.toFixed(2) + "×"),
         range("Size", 0.2, 4, 0.05, get("size"), set("size"), v => v.toFixed(2) + "×"),
         h("button", { class: "tm-btn sm", type: "button", style: "margin-bottom:14px", onclick: () => { L.seed = Math.floor(Math.random() * 1e6); commit(); } }, icon("dice"), "Shuffle"));
+      content.append(depthControl(L));
     } else if (L.type === "drawing") {
       content.append(h("p", { style: "margin:0 0 12px;color:var(--muted)" }, L.strokes.length + (L.strokes.length === 1 ? " line drawn." : " lines drawn.")),
         h("button", { class: "tm-btn sm", type: "button", style: "margin-bottom:14px", onclick: () => selectPanel("draw") }, icon("draw"), "Keep drawing on this"));
@@ -1015,13 +1101,26 @@
     if (L.type !== "effect") {
       const pos = h("div", {});
       pos.append(range("Size", 0.05, 6, 0.01, get("scale"), set("scale"), v => Math.round(v * 100) + "%"), range("Rotation", -180, 180, 1, () => ((L.rotation + 540) % 360) - 180, set("rotation"), v => v + "°"), check("Flip sideways", get("flipX"), set("flipX")));
+      const alignBtn = (how, tip, svg) => { const b = h("button", { class: "tm-ibtn", type: "button", title: tip, "aria-label": tip, onclick: () => alignLayer(L, how) }); b.innerHTML = '<svg class="tm-ic" viewBox="0 0 24 24" aria-hidden="true">' + svg + "</svg>"; return b; };
+      pos.append(h("div", { class: "tm-field" }, h("span", { class: "tm-field-head" }, "Line up on screen"), h("div", { class: "tm-row", style: "gap:2px" },
+        alignBtn("left", "Left edge", '<path d="M4 3v18"/><rect x="7" y="6" width="12" height="4" rx="1"/><rect x="7" y="14" width="7" height="4" rx="1"/>'),
+        alignBtn("hcenter", "Center sideways", '<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>'),
+        alignBtn("right", "Right edge", '<path d="M20 3v18"/><rect x="5" y="6" width="12" height="4" rx="1"/><rect x="10" y="14" width="7" height="4" rx="1"/>'),
+        alignBtn("top", "Top edge", '<path d="M3 4h18"/><rect x="6" y="7" width="4" height="12" rx="1"/><rect x="14" y="7" width="4" height="7" rx="1"/>'),
+        alignBtn("vcenter", "Center up and down", '<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>'),
+        alignBtn("bottom", "Bottom edge", '<path d="M3 20h18"/><rect x="6" y="5" width="4" height="12" rx="1"/><rect x="14" y="10" width="4" height="7" rx="1"/>'))));
       p.append(section("Size and position", false, pos));
+      p.append(section("Mouse depth", false, depthControl(L)));
       const motion = h("div", {});
       motion.append(selectBox("Motion", E.ANIMS, () => L.anim.type, v => { L.anim.type = v; renderProps(); }));
       if (L.anim.type !== "none") motion.append(range("Speed", 0.05, 4, 0.05, () => L.anim.speed, v => { L.anim.speed = v; }, v => v.toFixed(2) + "×"), range("Strength", 0.1, 4, 0.05, () => L.anim.amount, v => { L.anim.amount = v; }, v => v.toFixed(2) + "×"));
       p.append(section("Motion", true, motion));
     }
     if (sameItem) p.scrollTop = scroll;
+  }
+  function depthControl(L) {
+    return h("div", {}, range("Moves with the mouse", 0, 1, 0.01, () => L.depth || 0, v => { L.depth = v; }, v => v ? Math.round(v * 100) + "%" : "Off"),
+      h("p", { style: "margin:-6px 0 14px;color:var(--muted);font-size:11.5px" }, "Gives a 3D feel: things up front should move more than things far away. Click an empty spot to deselect, then move your mouse over the canvas to try it."));
   }
   function renderLayers() {
     const box = S.layersEl; box.replaceChildren();

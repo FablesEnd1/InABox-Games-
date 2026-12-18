@@ -1250,6 +1250,12 @@
     .theme-maker-cta span { font-size:12.5px; color:var(--ui-muted,#9aa6b8); }
     html body .theme-maker-cta button#theme-maker-open { flex:none; padding:9px 13px; border-radius:8px; border:0; background:#14b8a6; color:#04110f; font-weight:800; cursor:pointer; }
     html body .theme-maker-cta button#theme-maker-open:hover { background:#2dd4bf; }
+    .made-theme-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.03); }
+    .made-theme-actions[hidden] { display:none; }
+    .made-theme-actions .made-theme-name { flex:1; min-width:140px; font-size:13px; color:var(--ui-muted,#9aa6b8); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .made-theme-actions .made-theme-name b { color:#e8eef8; }
+    html body #site-settings-backdrop .made-theme-actions button.made-theme-delete { color:#ff8fa3; border-color:rgba(255,92,124,.45); }
+    html body #site-settings-backdrop .made-theme-actions button.made-theme-delete:hover { background:rgba(255,92,124,.12); }
     #personal-background-layer canvas.inabox-made-theme { position:absolute; inset:0; width:100%; height:100%; }
     .offline-storage { margin:8px 0 6px; color:var(--ui-muted,#9aa6b8); font-size:12.5px; }
     .offline-packs { display:grid; gap:10px; }
@@ -1684,7 +1690,7 @@
       <div class="site-settings-field"><label for="settings-hover-effect">Game card hover effect</label><select id="settings-hover-effect"><option value="lift">Smooth lift</option><option value="glow">Neon glow</option><option value="tilt">3D tilt</option><option value="shine">Light sweep</option><option value="pop">Soft pop</option><option value="pulse">Pulse glow</option><option value="float">Float</option><option value="zoom">Artwork zoom</option><option value="flip">3D edge tilt</option><option value="none">No animation</option></select><div class="settings-hover-preview"><span class="settings-hover-preview-label">Live card preview</span><div id="settings-hover-preview-card" class="settings-hover-preview-card"><div class="settings-hover-preview-art">GAME ART</div><div class="settings-hover-preview-title">Example Game</div><div class="settings-hover-preview-subtitle">▶ PLAY GAME</div></div><p>Hover an effect above to preview how game cards will look.</p></div></div>
       <div class="site-settings-field"><label for="settings-opening-page">Default opening page</label><select id="settings-opening-page"><option value="home">Home</option><option value="favorites">Favorites</option></select></div>
       <div class="site-settings-field"><label for="settings-fullscreen-games">Open games</label><select id="settings-fullscreen-games"><option value="window">In the game window</option><option value="fullscreen">In fullscreen</option></select><p style="margin:0">Every game you open goes straight to fullscreen. Press Esc twice to leave fullscreen.</p></div>
-      <div class="site-settings-field"><label for="settings-background">Background theme</label><select id="settings-background"><option value="default">Plain dark</option><option value="aurora">Northern lights</option><option value="starfield">Deep space</option><option value="neongrid">Cyber grid</option><option value="embers">Campfire night</option><option value="ocean">Deep sea</option><option value="sunset">Retro sunset</option><option value="forest">Moonlit forest</option><option value="galaxy">Cosmic spiral</option><option value="rainycity">Midnight rain</option><option value="winter">Frost peaks</option><option value="blossom">Sakura dusk</option><option value="lavalamp">Lava lamp</option><option value="custom">My uploaded background</option></select><div class="theme-maker-cta"><button id="theme-maker-open" type="button">🎨 Theme Maker</button><span>Make your own theme: draw, add stickers, pictures, text and animated effects like snow or stars. Saved themes show up in this list.</span></div></div>
+      <div class="site-settings-field"><label for="settings-background">Background theme</label><select id="settings-background"><option value="default">Plain dark</option><option value="aurora">Northern lights</option><option value="starfield">Deep space</option><option value="neongrid">Cyber grid</option><option value="embers">Campfire night</option><option value="ocean">Deep sea</option><option value="sunset">Retro sunset</option><option value="forest">Moonlit forest</option><option value="galaxy">Cosmic spiral</option><option value="rainycity">Midnight rain</option><option value="winter">Frost peaks</option><option value="blossom">Sakura dusk</option><option value="lavalamp">Lava lamp</option><option value="custom">My uploaded background</option></select><div class="theme-maker-cta"><button id="theme-maker-open" type="button">🎨 Theme Maker</button><span>Make your own theme: draw, add stickers, pictures, text and animated effects like snow or stars. Saved themes show up in this list.</span></div><div id="made-theme-actions" class="made-theme-actions" hidden><span class="made-theme-name">Your theme: <b></b></span><button type="button" data-act="edit">Edit</button><button type="button" data-act="download">Download</button><button type="button" data-act="delete" class="made-theme-delete">Delete</button></div></div>
       <div class="site-settings-field"><label for="settings-custom-background">Upload your own background</label><input id="settings-custom-background" type="file" accept=".webm,.mp4,.gif,.webp,.png,.jpg,.jpeg,.avif,.bmp,.svg,.json,video/webm,video/mp4,image/*,application/json"><p id="settings-custom-status" style="margin:0">Use a picture (PNG, JPG, WebP, AVIF, BMP, SVG), an animated GIF/WebP, a WebM or MP4 video, or a theme file from the Theme Maker. Max file size: 25 MB.</p><button id="settings-custom-remove" type="button">Remove uploaded background</button></div>
       <div id="admin-shared-background-tools" class="site-settings-field" style="display:none;border:1px solid #526078;border-radius:10px;padding:12px;background:rgba(25,184,176,.08)">
         <strong>Admin: Add a background for everyone</strong>
@@ -4892,17 +4898,48 @@
             editId,
             onSaved: async rec => { await refreshMadeThemes(); backgroundSelect.value = "made:" + rec.id; syncPickers(); updateUnsaved(); if (saved.background === "made:" + rec.id) applyMadeTheme(rec.id); },
             onUse: id => useMadeTheme(id),
-            onDeleted: async id => {
-              await refreshMadeThemes();
-              if (saved.background === "made:" + id) { saved.background = "default"; apply(saved); persistSettings(); }
-              if (backgroundSelect.value === "made:" + id || !backgroundSelect.value) { backgroundSelect.value = saved.background; syncPickers(); }
-            },
+            onDeleted: id => afterMadeDeleted(id),
             onClose: () => { const b = document.getElementById("theme-maker-open"); if (b) b.focus({ preventScroll: true }); }
           });
         } catch (error) { console.error(error); customStatus.textContent = "The Theme Maker couldn't open. Check your connection and try again."; }
         finally { if (button) button.disabled = false; }
       }
       document.getElementById("theme-maker-open").addEventListener("click", () => openThemeMaker());
+      async function afterMadeDeleted(id) {
+        await refreshMadeThemes();
+        if (saved.background === "made:" + id) { if (madeThemeHandle) { madeThemeHandle.stop(); madeThemeHandle = null; } saved.background = "default"; apply(saved); persistSettings(); }
+        if (backgroundSelect.value === "made:" + id || !backgroundSelect.value) { backgroundSelect.value = saved.background; syncPickers(); }
+        updateUnsaved();
+      }
+      // Edit, download or delete the made theme picked in the list.
+      function updateMadeActions() {
+        const bar = document.getElementById("made-theme-actions");
+        if (!bar) return;
+        const v = backgroundSelect.value || "", opt = backgroundSelect.selectedOptions[0];
+        bar.hidden = !v.startsWith("made:");
+        if (!bar.hidden) bar.querySelector("b").textContent = opt ? opt.textContent : "My theme";
+      }
+      backgroundSelect.addEventListener("change", updateMadeActions);
+      document.getElementById("made-theme-actions").addEventListener("click", async e => {
+        const btn = e.target.closest("button[data-act]"), v = backgroundSelect.value || "";
+        if (!btn || !v.startsWith("made:")) return;
+        const id = v.slice(5), name = (backgroundSelect.selectedOptions[0] || {}).textContent || "this theme";
+        if (btn.dataset.act === "edit") { openThemeMaker(id); return; }
+        try {
+          const E = await loadThemeEngine();
+          if (btn.dataset.act === "download") {
+            const rec = await E.db.get(id); if (!rec) throw new Error();
+            const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(rec.doc)], { type: "application/json" }));
+            a.download = (String(rec.name || "my-theme").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my-theme") + ".inabox-theme.json";
+            document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+          } else if (btn.dataset.act === "delete") {
+            if (!confirm("Delete “" + name + "” from this device? This can't be undone.")) return;
+            await E.db.remove(id);
+            await afterMadeDeleted(id);
+            customStatus.textContent = "Deleted “" + name + "”.";
+          }
+        } catch (_) { customStatus.textContent = "That theme couldn't be found on this device."; }
+      });
       // A theme file chosen in "Upload your own background" is added to the list.
       async function importThemeFile(file) {
         try {
@@ -4987,11 +5024,35 @@
       let bgSnap = null;
       const themeClassNames = ["theme-aurora","theme-starfield","theme-neongrid","theme-embers","theme-ocean","theme-sunset","theme-forest","theme-galaxy","theme-rainycity","theme-winter","theme-blossom","theme-lavalamp"];
       const previewBadge = document.createElement("div"); previewBadge.id = "bg-preview-badge"; backdrop.appendChild(previewBadge);
+      let madePreview = null, madePreviewToken = 0;
+      function stopMadePreview() { madePreviewToken++; if (madePreview) { madePreview.stop(); madePreview = null; } }
+      // While previewing, the theme in use is hidden so the preview isn't drawn underneath it.
+      function hideActiveMade(hide) { if (madeThemeHandle && madeThemeHandle.canvas) madeThemeHandle.canvas.style.visibility = hide ? "hidden" : ""; }
+      function snapBg(layer) { const root = document.documentElement.style; if (!bgSnap) bgSnap = { themes:themeClassNames.filter(c => document.body.classList.contains(c)), css:layer.style.cssText, page:root.getPropertyValue("--user-page-bg"), panel:root.getPropertyValue("--user-panel-bg"), hero:root.getPropertyValue("--user-hero-bg") }; }
+      async function startMadePreview(id, label) {
+        const layer = document.getElementById("personal-background-layer");
+        if (!layer) return;
+        stopMadePreview(); const token = madePreviewToken;
+        try {
+          const E = await loadThemeEngine(), rec = await E.db.get(id);
+          if (!rec || token !== madePreviewToken || !backdrop.classList.contains("open")) return;
+          const doc = E.sanitizeDoc(rec.doc);
+          snapBg(layer); hideActiveMade(true);
+          document.body.classList.remove(...themeClassNames);
+          layer.style.cssText = ""; layer.style.backgroundImage = "none"; layer.classList.add("bg-previewing");
+          madePreview = E.mount(layer, doc);
+          const c = E.pageColors(doc), root = document.documentElement.style;
+          root.setProperty("--user-page-bg", c.page); root.setProperty("--user-panel-bg", c.panel); root.setProperty("--user-hero-bg", c.hero);
+          previewBadge.textContent = "Previewing: " + label; backdrop.classList.add("previewing-bg");
+        } catch (_) {}
+      }
       function startBgPreview(key, label) {
+        if (key && key.startsWith("made:")) { startMadePreview(key.slice(5), label); return; }
+        stopMadePreview();
         const bg = backgrounds[key]; const layer = document.getElementById("personal-background-layer");
         if (!bg || !layer) return;
         const root = document.documentElement.style;
-        if (!bgSnap) bgSnap = { themes:themeClassNames.filter(c => document.body.classList.contains(c)), css:layer.style.cssText, page:root.getPropertyValue("--user-page-bg"), panel:root.getPropertyValue("--user-panel-bg"), hero:root.getPropertyValue("--user-hero-bg") };
+        snapBg(layer); hideActiveMade(true);
         document.body.classList.remove(...themeClassNames);
         if (key !== "default") document.body.classList.add("theme-" + key);
         layer.style.cssText = ""; if (key === "default") layer.style.backgroundImage = bg.page;
@@ -5002,6 +5063,7 @@
       }
       function endBgPreview() {
         backdrop.classList.remove("previewing-bg");
+        stopMadePreview(); hideActiveMade(false);
         if (!bgSnap) return;
         const layer = document.getElementById("personal-background-layer"), root = document.documentElement.style;
         document.body.classList.remove(...themeClassNames); bgSnap.themes.forEach(c => document.body.classList.add(c));
@@ -5012,7 +5074,7 @@
 
       // ---------- Generic tile picker (keeps the original <select> as the source of truth) ----------
       const pickers = [];
-      function syncPickers() { pickers.forEach(p => p.sync()); }
+      function syncPickers() { pickers.forEach(p => p.sync()); updateMadeActions(); }
       function buildPicker(select, opts) {
         const wrap = document.createElement("div"); wrap.className = "pick-grid"; wrap.setAttribute("role", "radiogroup"); wrap.style.setProperty("--cols", opts.cols || 3);
         const hint = document.createElement("span"); hint.className = "pick-hint"; hint.textContent = opts.hint || "";
@@ -5126,6 +5188,7 @@
         fillForm(saved);
         sharedTools.style.display = document.body.classList.contains("secret-artwork-mode") ? "grid" : "none";
         backdrop.classList.add("open");
+        refreshMadeThemes().catch(() => {});
         refreshSharedBackgrounds().catch(error => {
           console.warn("Could not refresh shared backgrounds:", error);
           if (sharedStatus) sharedStatus.textContent = "Could not refresh shared backgrounds right now.";
