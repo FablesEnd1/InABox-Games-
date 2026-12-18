@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head><script id="__noGameSW">(function(){try{var sw=navigator.serviceWorker;if(!sw)return;var fake={unregister:function(){return Promise.resolve(true)},update:function(){return Promise.resolve()},addEventListener:function(){},removeEventListener:function(){}};var noop=function(){return Promise.resolve(fake)};try{Object.defineProperty(sw,"register",{value:noop,configurable:true})}catch(e){try{sw.register=noop}catch(e2){}}}catch(e){}})();</script>
+  
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+
+  <title>Unity Web Player | BloonsTD6</title>
+  <link rel="shortcut icon" href="TemplateData/favicon.ico">
+
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
+
+    #unity-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+    }
+
+    #unity-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      outline: none;
+    }
+
+    .unity-mobile #unity-canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    #unity-loading-bar {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      font-family: Arial, sans-serif;
+    }
+
+    #recovery-loading-head {
+      width: min(104px, 22vw);
+      height: min(104px, 22vw);
+      object-fit: contain;
+      animation: recovery-spin 2.4s linear infinite;
+    }
+
+    @keyframes recovery-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #recovery-loading-status {
+      color: #ffcf11;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 0 #9a5000;
+      margin-top: 10px;
+    }
+
+    #unity-logo,
+    #unity-logo-title-footer,
+    #unity-build-title {
+      display: none;
+    }
+
+    #unity-progress-bar-empty {
+      width: min(360px, 70vw);
+      height: 20px;
+      overflow: hidden;
+      border: 4px solid #236722;
+      border-radius: 18px;
+      background: #f3f8da;
+      box-shadow: 0 5px 0 #163f1b;
+      margin-top: 18px;
+    }
+
+    #unity-progress-bar-full {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(#89ff29, #39c600);
+      transition: width .2s;
+    }
+
+    #unity-footer {
+      display: block;
+      position: fixed;
+      right: 8px;
+      bottom: 8px;
+      z-index: 15;
+    }
+
+    #unity-fullscreen-button {
+      cursor: pointer;
+      width: auto;
+      height: 36px;
+      padding: 4px 12px;
+      border: 1px solid #ffffff88;
+      border-radius: 5px;
+      color: white;
+      background: #142135dc;
+      font: 14px Arial, sans-serif;
+    }
+
+    #unity-fullscreen-button:hover {
+      background: #263d5c;
+    }
+
+    #unity-warning {
+      position: fixed;
+      left: 50%;
+      top: 5%;
+      transform: translateX(-50%);
+      z-index: 30;
+      width: min(90%, 600px);
+      background: white;
+      color: black;
+      font-family: Arial, sans-serif;
+    }
+
+    :fullscreen #unity-footer {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      #unity-fullscreen-button {
+        height: 40px;
+        padding: 6px 14px;
+      }
+    }
+  </style>
+
+  <script src="split-loader.js?v=tutorial-all19mb-20261111"></script>
+</head>
+
+<body>
+  <div id="unity-container" class="unity-desktop">
+
+    <canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
+
+    <div id="unity-loading-bar">
+      <img
+        id="recovery-loading-head"
+        src="TemplateData/LoadingMonkeyHead-Recovered.png"
+        alt="Loading"
+      >
+
+      <div id="unity-logo"></div>
+
+      <div id="unity-progress-bar-empty">
+        <div id="unity-progress-bar-full"></div>
+      </div>
+
+      <div id="recovery-loading-status">LOADING...</div>
+    </div>
+
+    <div id="unity-warning"></div>
+
+    <div id="unity-footer">
+      <button
+        id="unity-fullscreen-button"
+        type="button"
+        aria-label="Enter fullscreen"
+      >Fullscreen</button>
+    </div>
+
+  </div>
+
+  <script>
+    const canvas = document.querySelector("#unity-canvas");
+    const container = document.querySelector("#unity-container");
+    const loadingBar = document.querySelector("#unity-loading-bar");
+    const loadingStatus = document.querySelector("#recovery-loading-status");
+    const progressBar = document.querySelector("#unity-progress-bar-full");
+    const fullscreenButton = document.querySelector("#unity-fullscreen-button");
+
+    // Mobile detection
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+    if (isMobile) {
+      container.className = "unity-mobile";
+      canvas.className = "unity-mobile";
+    }
+
+    // Keep canvas dimensions synchronized with its container.
+    // Let Unity manage its own WebGL render resolution.
+    function fitUnityCanvas() {
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+    }
+
+    window.addEventListener("resize", fitUnityCanvas);
+    fitUnityCanvas();
+
+    // Unity warning and error messages
+    function unityShowBanner(msg, type) {
+      const warningBanner = document.querySelector("#unity-warning");
+
+      const div = document.createElement("div");
+      div.textContent = msg;
+
+      div.style.padding = "10px";
+      div.style.marginBottom = "5px";
+
+      if (type === "error") {
+        div.style.background = "#c62828";
+        div.style.color = "#fff";
+      } else if (type === "warning") {
+        div.style.background = "#ffeb3b";
+        div.style.color = "#000";
+      }
+
+      warningBanner.appendChild(div);
+      warningBanner.style.display = "block";
+
+      if (type !== "error") {
+        setTimeout(() => {
+          div.remove();
+
+          if (!warningBanner.children.length) {
+            warningBanner.style.display = "none";
+          }
+        }, 5000);
+      }
+    }
+
+    // Unity build configuration
+    const buildUrl = "Build";
+
+    const loaderUrl =
+      buildUrl + "/02cb7006f5636c95ded66b8dd5612e06.loader.js";
+
+    const config = {
+      autoSyncPersistentDataPath: true,
+      devicePixelRatio: isMobile
+        ? Math.min(window.devicePixelRatio || 1, 2)
+        : window.devicePixelRatio || 1,
+
+      arguments: [],
+
+      dataUrl:
+        buildUrl + "/d9c12d9b2d770bbc731835177d97fce3.data",
+
+      frameworkUrl:
+        buildUrl + "/0016d840ae4602fbd8fad8aca92552f1.framework.js",
+
+      codeUrl:
+        buildUrl + "/794c8a20019ab38dd0ef48bfcce00b64.wasm",
+
+      streamingAssetsUrl:
+        "/offline/over-50-mb/bloons-td-6/StreamingAssets",
+
+      companyName: "Ninja Kiwi",
+      productName: "BloonsTD6",
+      productVersion: "56.3",
+
+      showBanner: unityShowBanner
+    };
+
+    // Loading screen controls
+    let unityReady = false;
+    let recoveryReady = false;
+
+    function finishRecoveryLoading() {
+      if (!unityReady) return;
+
+      loadingBar.style.display = "none";
+    }
+
+    window.recoveryTitleReady = function() {
+      recoveryReady = true;
+      finishRecoveryLoading();
+    };
+
+    // Preserve compatibility with split-loader.js.
+    loadingBar.style.display = "flex";
+
+    // Fullscreen controls
+    function updateFullscreenButton() {
+      fullscreenButton.textContent =
+        document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen";
+    }
+
+    document.addEventListener("fullscreenchange", updateFullscreenButton);
+
+    fullscreenButton.addEventListener("click", async function() {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else if (container.requestFullscreen) {
+          await container.requestFullscreen();
+        } else {
+          fullscreenButton.textContent = "Fullscreen unavailable";
+        }
+      } catch (error) {
+        console.error("Fullscreen error:", error);
+        fullscreenButton.textContent = "Fullscreen unavailable";
+      }
+    });
+
+    // Load Unity
+    const script = document.createElement("script");
+    script.src = loaderUrl;
+
+    script.onload = function() {
+      if (typeof createUnityInstance !== "function") {
+        unityShowBanner("Unity loader failed to initialize.", "error");
+        return;
+      }
+
+      createUnityInstance(
+        canvas,
+        config,
+        function(progress) {
+          progressBar.style.width = (100 * progress) + "%";
+
+          loadingStatus.textContent =
+            "LOADING... " + Math.round(progress * 100) + "%";
+        }
+      ).then(function(unityInstance) {
+        window.unityInstance = unityInstance;
+        unityReady = true;
+
+        finishRecoveryLoading();
+
+        console.log("BloonsTD6 successfully initialized.");
+
+      }).catch(function(message) {
+        console.error("Unity initialization failed:", message);
+
+        loadingStatus.textContent = "LOADING FAILED";
+
+        unityShowBanner(
+          "Unable to load BloonsTD6: " + message,
+          "error"
+        );
+      });
+    };
+
+    script.onerror = function() {
+      console.error("Failed to load Unity loader:", loaderUrl);
+
+      loadingStatus.textContent = "LOADING FAILED";
+
+      unityShowBanner(
+        "Could not download the Unity loader. Check the game files and CDN.",
+        "error"
+      );
+    };
+
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

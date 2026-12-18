@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="en-us">
+<head><script id="__noGameSW">(function(){try{var sw=navigator.serviceWorker;if(!sw)return;var fake={unregister:function(){return Promise.resolve(true)},update:function(){return Promise.resolve()},addEventListener:function(){},removeEventListener:function(){}};var noop=function(){return Promise.resolve(fake)};try{Object.defineProperty(sw,"register",{value:noop,configurable:true})}catch(e){try{sw.register=noop}catch(e2){}}}catch(e){}})();</script>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Apes vs Helium</title>
+
+  <link rel="shortcut icon" href="TemplateData/favicon.ico">
+  <link rel="stylesheet" href="TemplateData/style.css">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #231F20;
+    }
+
+    .webgl-content {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      transform: none !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #unityContainer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw !important;
+      height: 100vh !important;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* Size is set from JS (snapCanvas) so the canvas maps 1:1 onto
+       physical screen pixels; 100% is only the pre-script fallback. */
+    #unityContainer canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .webgl-content .logo,
+    .webgl-content .progress {
+      z-index: 5;
+    }
+
+    #fullscreenButton {
+      position: fixed;
+      right: 12px;
+      top: 12px;
+      z-index: 20;
+      padding: 9px 14px;
+      color: white;
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #fullscreenButton:hover {
+      background: rgba(0,0,0,0.8);
+    }
+
+    #unityContainer canvas {
+      touch-action: none;
+    }
+
+    /* Touch controls: hidden until the script below sees a touch screen,
+       so nothing shows on a desktop PC. */
+    #touchControls {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      pointer-events: none;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    body.has-touch #touchControls {
+      display: block;
+    }
+
+    #stick {
+      position: absolute;
+      pointer-events: auto;
+      left: calc(18px + env(safe-area-inset-left, 0px));
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: 2px solid rgba(255,255,255,0.35);
+    }
+
+    #knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 58px;
+      height: 58px;
+      margin: -29px 0 0 -29px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      border: 2px solid rgba(255,255,255,0.7);
+    }
+
+    .touch-btn {
+      position: absolute;
+      pointer-events: auto;
+      right: calc(18px + env(safe-area-inset-right, 0px));
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(255,255,255,0.16);
+      border: 2px solid rgba(255,255,255,0.45);
+      font: bold 13px/1 Helvetica, Arial, sans-serif;
+      letter-spacing: 0.5px;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .touch-btn.pressed {
+      background: rgba(255,255,255,0.5);
+    }
+
+    #btnJump {
+      bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #btnThrow {
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+  </style>
+</head>
+
+<body>
+  <div class="webgl-content">
+    <div id="unityContainer"></div>
+  </div>
+
+  <button id="fullscreenButton" onclick="goFullscreen()">
+    Fullscreen
+  </button>
+
+  <div id="touchControls">
+    <div id="stick"><div id="knob"></div></div>
+    <button id="btnJump" class="touch-btn" type="button">JUMP</button>
+    <button id="btnThrow" class="touch-btn" type="button">THROW</button>
+  </div>
+
+  <script src="TemplateData/UnityProgress.js"></script>
+  <script src="Build/UnityLoader.js"></script>
+
+  <script>
+    // Build/webglboii.data.unityweb has been patched (see tools/data-patch/)
+    // so models use their colour palette and in-game text uses a real
+    // TextMeshPro shader.
+    (function () {
+      window.unityInstance = UnityLoader.instantiate("unityContainer", "Build/webglboii.json", {
+        onProgress: UnityProgress
+      });
+    })();
+
+    // Sharp rendering: Unity 2019 sizes its drawing buffer as
+    // canvas.clientWidth * devicePixelRatio. clientWidth is a whole number of
+    // CSS pixels, so with fractional scaling (125%/150% Windows scaling,
+    // browser zoom) or a fractional window size the buffer ends up a few
+    // pixels off the canvas's real on-screen size, and the browser stretches
+    // the image. That resampling is what makes text look blurry.
+    // Fix: pick a canvas size in whole CSS pixels that is also a whole
+    // number of device pixels, so the buffer lands exactly 1:1 on screen.
+    function snapCanvas() {
+      var canvas = document.querySelector("#unityContainer canvas");
+      if (!canvas) return;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+
+      var dpr = window.devicePixelRatio || 1;
+      // Smallest CSS-pixel step that is a whole number of device pixels
+      // (1 at 100%/200%, 2 at 150%, 4 at 125%/175%, ...).
+      var step = 1;
+      while (step < 20 && Math.abs(step * dpr - Math.round(step * dpr)) > 0.01) step++;
+      if (Math.abs(step * dpr - Math.round(step * dpr)) > 0.01) step = 1;
+
+      var w = Math.max(step, Math.floor(window.innerWidth / step) * step);
+      var h = Math.max(step, Math.floor(window.innerHeight / step) * step);
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+    }
+
+    (function watchCanvasSize() {
+      window.addEventListener("resize", snapCanvas);
+      document.addEventListener("fullscreenchange", function () { setTimeout(snapCanvas, 50); });
+      document.addEventListener("webkitfullscreenchange", function () { setTimeout(snapCanvas, 50); });
+
+      // Zooming the page changes devicePixelRatio without always firing resize.
+      function watchDpr() {
+        if (!window.matchMedia) return;
+        var mq = window.matchMedia("(resolution: " + (window.devicePixelRatio || 1) + "dppx)");
+        var onChange = function () {
+          if (mq.removeEventListener) mq.removeEventListener("change", onChange);
+          else if (mq.removeListener) mq.removeListener(onChange);
+          snapCanvas();
+          watchDpr();
+        };
+        if (mq.addEventListener) mq.addEventListener("change", onChange);
+        else if (mq.addListener) mq.addListener(onChange);
+      }
+      watchDpr();
+
+      // The loader adds the canvas asynchronously; size it as soon as it appears.
+      var container = document.getElementById("unityContainer");
+      new MutationObserver(snapCanvas).observe(container, { childList: true });
+      snapCanvas();
+    })();
+
+    function goFullscreen() {
+      if (window.unityInstance) {
+        window.unityInstance.SetFullscreen(1);
+      }
+    }
+
+    // Touch controls. The game reads a keyboard (WASD to move, Space to jump)
+    // and the mouse (click to throw), so the joystick and the buttons send the
+    // same keys and mouse clicks a PC sends. Only a touch screen shows them.
+    (function () {
+      var isTouch = (navigator.maxTouchPoints || 0) > 0 &&
+        window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      if (!isTouch) return;
+      document.body.classList.add("has-touch");
+
+      // code -> [keyCode, key]
+      var KEYS = {
+        KeyW: [87, "w"], KeyA: [65, "a"], KeyS: [83, "s"], KeyD: [68, "d"],
+        Space: [32, " "]
+      };
+      var MOVE = ["KeyW", "KeyA", "KeyS", "KeyD"];
+      var held = {};
+
+      function fire(code, down) {
+        var map = KEYS[code];
+        var ev = new KeyboardEvent(down ? "keydown" : "keyup", {
+          key: map[1], code: code, bubbles: true, cancelable: true
+        });
+        // keyCode is read-only in the constructor but Unity reads it.
+        Object.defineProperty(ev, "keyCode", { get: function () { return map[0]; } });
+        Object.defineProperty(ev, "which", { get: function () { return map[0]; } });
+        document.dispatchEvent(ev);
+      }
+
+      function sendKey(code, down) {
+        if (!!held[code] === down) return;
+        if (down) held[code] = true; else delete held[code];
+        fire(code, down);
+      }
+
+      // Keep telling the game that unused keys are up. A keyup that the game
+      // misses, or drops at the end of a touch, can no longer leave the ape
+      // walking one way for ever.
+      setInterval(function () {
+        for (var code in KEYS) {
+          if (!held[code]) fire(code, false);
+        }
+      }, 150);
+
+      function canvas() {
+        return document.querySelector("#unityContainer canvas");
+      }
+
+      function mouse(type, x, y) {
+        var c = canvas();
+        if (!c) return;
+        var ev = new MouseEvent(type, {
+          bubbles: true, cancelable: true, clientX: x, clientY: y,
+          button: 0, buttons: type === "mouseup" ? 0 : 1
+        });
+        c.dispatchEvent(ev);
+      }
+
+      // Aim point: where the player last touched the game, else the middle.
+      // Unity turns the touch into a mouse itself, so only the point is saved.
+      var aim = null;
+      function aimPoint() {
+        if (aim) return aim;
+        var c = canvas();
+        var r = c ? c.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      }
+
+      // Keeps a finger on the control when it slides off, and never throws on
+      // browsers that cannot capture a pointer.
+      function capture(el, e) {
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+
+      var stick = document.getElementById("stick");
+      var knob = document.getElementById("knob");
+      var radius = 58;
+      var stickId = null;
+      var throwing = false;
+
+      function setStick(dx, dy) {
+        knob.style.transform = "translate(" + dx + "px," + dy + "px)";
+      }
+
+      function stickMove(x, y) {
+        var r = stick.getBoundingClientRect();
+        var dx = x - (r.left + r.width / 2);
+        var dy = y - (r.top + r.height / 2);
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (len > radius) { dx = dx / len * radius; dy = dy / len * radius; }
+        setStick(dx, dy);
+        var nx = dx / radius;
+        var ny = dy / radius;
+        var dead = 0.25;
+        sendKey("KeyA", nx < -dead);
+        sendKey("KeyD", nx > dead);
+        sendKey("KeyW", ny < -dead);
+        sendKey("KeyS", ny > dead);
+      }
+
+      function stopStick() {
+        stickId = null;
+        setStick(0, 0);
+        for (var i = 0; i < MOVE.length; i++) sendKey(MOVE[i], false);
+      }
+
+      function stopThrow() {
+        if (!throwing) return;
+        throwing = false;
+        var b = document.getElementById("btnThrow");
+        if (b) b.classList.remove("pressed");
+        var p = aimPoint();
+        mouse("mouseup", p.x, p.y);
+      }
+
+      // Safety net: when a finger lifts anywhere, or the page goes away, every
+      // control is released. This stops a stuck direction.
+      function releaseAll() {
+        stopStick();
+        stopThrow();
+        held = {};
+        for (var code in KEYS) fire(code, false);
+        var b = document.getElementById("btnJump");
+        if (b) b.classList.remove("pressed");
+      }
+
+      window.addEventListener("pointerup", function (e) {
+        if (e.pointerId === stickId) stopStick();
+        stopThrow();
+      }, true);
+      window.addEventListener("pointercancel", releaseAll, true);
+      window.addEventListener("blur", releaseAll);
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) releaseAll();
+      });
+
+      stick.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        stickId = e.pointerId;
+        capture(stick, e);
+        stickMove(e.clientX, e.clientY);
+      });
+      stick.addEventListener("pointermove", function (e) {
+        if (e.pointerId !== stickId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        stickMove(e.clientX, e.clientY);
+      });
+      stick.addEventListener("lostpointercapture", function (e) {
+        if (e.pointerId === stickId) stopStick();
+      });
+
+      function holdButton(id, onDown, onUp) {
+        var b = document.getElementById(id);
+        b.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          b.classList.add("pressed");
+          capture(b, e);
+          onDown();
+        });
+        b.addEventListener("pointerup", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          b.classList.remove("pressed");
+          onUp();
+        });
+        b.addEventListener("pointercancel", function (e) {
+          e.stopPropagation();
+          b.classList.remove("pressed");
+          onUp();
+        });
+      }
+
+      holdButton("btnJump",
+        function () { sendKey("Space", true); },
+        function () { sendKey("Space", false); });
+
+      holdButton("btnThrow",
+        function () {
+          throwing = true;
+          var p = aimPoint();
+          mouse("mousedown", p.x, p.y);
+        },
+        function () { stopThrow(); });
+
+      // A touch on the game remembers where to throw.
+      document.addEventListener("pointerdown", function (e) {
+        if (e.target && e.target.tagName === "CANVAS") {
+          aim = { x: e.clientX, y: e.clientY };
+        }
+      }, true);
+      document.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "touch") return;
+        if (e.target && e.target.tagName === "CANVAS") {
+          aim = { x: e.clientX, y: e.clientY };
+        }
+      }, true);
+    })();
+  </script>
+</body>
+</html>
