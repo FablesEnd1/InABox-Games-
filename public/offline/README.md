@@ -12,6 +12,14 @@ internet.
 - `all-games` — every game from both packs. It uses the same file paths as the two
   packs, so a browser that already saved one pack does not store those files again.
 
+## Picking single games
+
+Under the packs, **Pick games one by one** lists every game with a checkbox. Ticking
+games shows a Download button with the total size. Each picked game is saved as its
+own one-game pack (`inabox-offline-pack-game-<id>`). Shared files such as the Ruffle
+Flash player are saved once in `inabox-offline-pack-shared`. Games marked
+`"flash": true` in `/offline-packs.json` need those shared files.
+
 Pack files live under `/offline/<pack-id>/<game-id>/`. Shared files (the Ruffle
 Flash player) live under `/offline/_shared/ruffle/`.
 
