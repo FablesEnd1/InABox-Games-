@@ -1669,7 +1669,7 @@
       <div class="site-settings-field"><label for="settings-cursor">Cursor style</label><select id="settings-cursor"><option value="default">Default arrow</option><option value="circle">Circle</option><option value="dot">Small dot</option><option value="square">Square</option><option value="diamond">Diamond</option><option value="crosshair">Crosshair</option><option value="star">Star</option><option value="bolt">Lightning bolt</option><option value="neon">Neon arrow</option><option value="pixel">Pixel arrow</option><option value="ghost">Ghost</option></select></div>
       <div id="offline-games-field" class="site-settings-field offline-games-field" hidden>
         <label>Offline games</label>
-        <p style="margin:0">Download a pack to play its games with no internet. Packs are saved in this app only.</p>
+        <p style="margin:0">Download a pack to play its games with no internet. Each download also saves the whole site in this app, so the home page and the downloaded games open offline.</p>
         <div id="offline-storage" class="offline-storage" aria-live="polite"></div>
         <div id="offline-packs" class="offline-packs"></div>
       </div>
@@ -1922,11 +1922,13 @@
     let gameReturnScrollY = 0;
     let gamePreviousOverflow = "";
     function openGame(game) {
-      const source = validUrl(game && game.playUrl);
+      // Offline: open the downloaded copy of this game when its pack is on this device.
+      const offlineSource = navigator.onLine === false ? offlineEntryForGame(game) : "";
+      const source = offlineSource || validUrl(game && game.playUrl);
       const code = String(game && game.embedCode || "").trim();
       const swfUrl = validUrl(game && game.swfUrl);
       const isSwf = !!(game && game.swfGame && swfUrl);
-      const needsEmbedFetch = !code && !!(game && game.hasEmbed);
+      const needsEmbedFetch = !offlineSource && !code && !!(game && game.hasEmbed);
       if (!source && !code && !needsEmbedFetch && !isSwf) {
         resultLabel.textContent = "No playable embed URL was found for " + (game && game.title || "this game");
         return;
@@ -1944,7 +1946,8 @@
       gamePlayerModal.classList.add("open");
       requestAnimationFrame(() => {
         if (!gamePlayerModal.classList.contains("open") || activeGame !== game) return;
-        if (isSwf) {
+        if (offlineSource) gamePlayerFrame.src = offlineSource;
+        else if (isSwf) {
           loadSwfGameFromServer(game);
         } else if (code) gamePlayerFrame.srcdoc = code;
         else if (needsEmbedFetch) loadGameEmbedFromServer(game, source);
@@ -2719,12 +2722,70 @@
       });
       updateOfflineStorage();
     }
+    function offlineTitleKey(title) { return String(title || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+    function offlineEntryForGame(game) {
+      if (!game) return "";
+      const wanted = offlineTitleKey(game.title);
+      if (!wanted) return "";
+      const state = offlineState();
+      for (const saved of Object.values(state)) {
+        const list = saved && saved.pack && Array.isArray(saved.pack.games) ? saved.pack.games : [];
+        for (const item of list) {
+          if (offlineTitleKey(item && item.title) === wanted && typeof item.entry === "string" && item.entry.startsWith("/offline/")) {
+            return location.origin + item.entry;
+          }
+        }
+      }
+      return "";
+    }
+    async function offlinePool(items, limit, task) {
+      let next = 0;
+      const run = async () => { while (next < items.length) { const item = items[next++]; try { await task(item); } catch (_) {} } };
+      await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run));
+    }
+    // Saves the whole site (home page, styles, app icons, every theme picture, the
+    // offline pack list, the game list and game covers) so the home page and the
+    // downloaded games open with no internet. Runs after each pack download.
     async function saveOfflineShell() {
       const cache = await caches.open("inabox-offline-shell");
       const page = await fetch("/", { cache: "no-store" });
       if (page.ok) await cache.put("/", page);
-      await Promise.all(["/inabox-saves.js", "/manifest.webmanifest", "/app/icon-192.png", "/app/icon-512.png", "/app/favicon-32.png"].map(path =>
-        fetch(path).then(r => r.ok ? cache.put(path, r) : null).catch(() => null)));
+      const defaults = ["/inabox-saves.js", "/manifest.webmanifest", "/offline-packs.json", "/offline-shell.json",
+        "/app/icon-192.png", "/app/icon-512.png", "/app/icon-maskable-512.png", "/app/favicon-32.png", "/app/apple-touch-icon.png"];
+      let paths = defaults.slice();
+      try {
+        const listResponse = await fetch("/offline-shell.json", { cache: "no-store" });
+        if (listResponse.ok) {
+          const data = await listResponse.json();
+          if (Array.isArray(data && data.files)) data.files.forEach(p => { if (typeof p === "string" && p.startsWith("/") && !paths.includes(p)) paths.push(p); });
+        }
+      } catch (_) {}
+      await offlinePool(paths, 6, async path => {
+        const response = await fetch(path, { cache: "no-store" });
+        if (response.ok) await cache.put(path, response);
+      });
+      // Save the game list and game covers so the normal home page works offline too.
+      try {
+        const response = await fetch("/__inabox_api", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ method: "getGames", args: [] }) });
+        if (response.ok) {
+          const text = await response.text();
+          await cache.put("/__inabox-offline-catalog", new Response(text, { headers: { "Content-Type": "application/json; charset=utf-8" } }));
+          let games = [];
+          try { games = JSON.parse(text).result || []; } catch (_) {}
+          const covers = [];
+          for (const game of games) {
+            const candidates = [game && game.preferredThumbnail, ...(Array.isArray(game && game.imageCandidates) ? game.imageCandidates : [])];
+            const picture = candidates.find(url => typeof url === "string" && /^https:\/\//i.test(url));
+            if (picture && !covers.includes(picture)) covers.push(picture);
+          }
+          await offlinePool(covers, 6, async url => {
+            if (await cache.match(url)) return;
+            const picture = await fetch(url, { mode: "no-cors" });
+            if (picture && (picture.ok || picture.type === "opaque")) await cache.put(url, picture);
+          });
+        }
+      } catch (_) {}
     }
     async function downloadOfflinePack(pack) {
       if (offlineBusy.has(pack.id)) return;
@@ -4130,6 +4191,7 @@
       } catch (_) {}
     });
 
+    if (window.google && google.script && google.script.run) {
     google.script.run
       .withSuccessHandler(games => {
         const list = Array.isArray(games) ? games : [];
@@ -4158,6 +4220,7 @@
         container.appendChild(empty);
       })
       .getGames();
+    }
 
 
     // Personal appearance preferences are stored locally per browser/device.
