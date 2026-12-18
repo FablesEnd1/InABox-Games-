@@ -89,9 +89,11 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Game covers and other site pictures hosted on other websites.
+  // Game covers and other site pictures hosted on other websites: only when
+  // offline. Online they load straight from their sites, because passing them
+  // through here made some covers fail to load.
   if (url.origin !== self.location.origin) {
-    if (request.method !== "GET" || request.destination !== "image") return;
+    if (request.method !== "GET" || request.destination !== "image" || !isOffline()) return;
     event.respondWith((async () => {
       if (isOffline()) {
         const hit = await fromShell(request);
