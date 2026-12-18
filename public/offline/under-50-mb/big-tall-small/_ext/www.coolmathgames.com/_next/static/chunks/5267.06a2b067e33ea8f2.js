@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[5267,7648],{87648:(I,_,T)=>{T.d(_,{$:()=>a,n:()=>E});let E=10,a={DOTS:{SLIDING_VIEWPORT_WIDTH:"w-[63px]",FULL_VIEWPORT_WIDTH:"w-auto"},TITLE:{MOBILE_WIDTH:"w-[calc(100%-80px)]",DESKTOP_WIDTH:"w-auto",RESPONSIVE_CLASS:"max-w-[calc(100%-80px)]"}}}}]);

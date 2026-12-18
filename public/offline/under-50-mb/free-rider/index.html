@@ -1,0 +1,110 @@
+<meta charset="utf-8">
+<html lang="en"><head><script id="__noGameSW">(function(){try{var sw=navigator.serviceWorker;if(!sw)return;var fake={unregister:function(){return Promise.resolve(true)},update:function(){return Promise.resolve()},addEventListener:function(){},removeEventListener:function(){}};var noop=function(){return Promise.resolve(fake)};try{Object.defineProperty(sw,"register",{value:noop,configurable:true})}catch(e){try{sw.register=noop}catch(e2){}}}catch(e){}})();</script><script src="/offline/under-50-mb/free-rider/_ext/s0.2mdn.net/instream/video/client.js" async="" type="text/javascript"></script><script async="" src="/offline/under-50-mb/free-rider/_ext/www.google-analytics.com/analytics.js"></script><script type="text/javascript" id="analytics" async="" src="/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/st39/sdk@main/ga.js"></script><script type="text/javascript" async="" src="/offline/under-50-mb/free-rider/_ext/imasdk.googleapis.com/js/sdkloader/ima3.js"></script><script id="gamemonetize-sdk" src="/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/st39/sdk@main/sdkjs.js"></script><script src="/offline/under-50-mb/free-rider/_ext/www.google.com/jsapi"></script><script>(function(){try{if(typeof window.parent.maeExportApis_==='function')window.parent.maeExportApis_()}catch(e){}})();</script>
+
+
+
+<title>WAFLASH</title>
+<link rel="stylesheet" href="/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/aeiea/3kh0-Assets-1@ae7f5e20b8aafb0adc8c56a2cca6868f0c0d357f/Run%202/waflash/waflash-style.css" type="text/css">
+<script>
+		var gameConfig = {
+			swfUrl: location.origin + "/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/fr3.swf"		
+		}
+</script>
+<meta http-equiv="origin-trial" content="A9AxgGSwmnfgzzkyJHILUr3H8nJ/3D+57oAsL4DBt4USlng4jZ0weq+fZtHC/Qwwn6gd4QSa5DzT3OBif+kXVA0AAAB4eyJvcmlnaW4iOiJodHRwczovL2ltYXNkay5nb29nbGVhcGlzLmNvbTo0NDMiLCJmZWF0dXJlIjoiUHJpdmFjeVNhbmRib3hBZHNBUElzIiwiZXhwaXJ5IjoxNjk1MTY3OTk5LCJpc1RoaXJkUGFydHkiOnRydWV9"><meta http-equiv="origin-trial" content="AlK2UR5SkAlj8jjdEc9p3F3xuFYlF6LYjAML3EOqw1g26eCwWPjdmecULvBH5MVPoqKYrOfPhYVL71xAXI1IBQoAAAB8eyJvcmlnaW4iOiJodHRwczovL2RvdWJsZWNsaWNrLm5ldDo0NDMiLCJmZWF0dXJlIjoiV2ViVmlld1hSZXF1ZXN0ZWRXaXRoRGVwcmVjYXRpb24iLCJleHBpcnkiOjE3NTgwNjcxOTksImlzU3ViZG9tYWluIjp0cnVlfQ=="><style type="text/css">#button {
+  display:none;
+}
+.imgb_vis {
+  animation: imgb-animation 7s linear;
+}
+@keyframes imgb-animation {
+  10% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(100px);
+  }
+  90% {
+    transform: translateX(100px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}</style></head>
+<body>
+<div id="waflashContainer">
+<canvas class="waflashCanvas" id="canvas" tabindex="1" width="224" height="150" style="cursor: default; --waf-content-width: 800px; --waf-content-height: 450px;" waf-content-width="800" waf-content-height="450" waf-content-fps="30"></canvas>
+<div id="waflashStatus" style="display: none;">Playing..</div>
+<!-- removed legacy IE warning -->
+<script type="module" crossorigin="anonymous">
+		let is_mobile = /Mobi/i.test(window.navigator.userAgent);
+		if (is_mobile) {
+			function scrollToSubject() {
+				try {
+					window.scrollTo({
+						top: 100,
+						left: 0,
+						behavior: 'smooth'
+					});
+				} catch (e) {}
+			}
+			scrollToSubject();
+			window.addEventListener("orientationchange", function() {
+				setTimeout(scrollToSubject, 100);
+			});
+		} else {
+			document.getElementById('canvas').focus();
+		}
+		document.getElementById('canvas').addEventListener("keydown", function(ev) {
+			ev.preventDefault();
+			ev.stopPropagation();
+		});
+		document.getElementById('canvas').addEventListener("click", function() {
+			document.getElementById('canvas').focus();
+		});
+		document.addEventListener("mousedown", (function() {
+			const canvasElement = document.getElementById('canvas');
+			let focused = false;
+			return function(ev) {
+				if (ev.target == canvasElement) {
+					if (!focused) {
+						canvasElement.focus();
+						focused = true;
+					}
+				} else {
+					if (focused) {
+						focused = false;
+					}
+				}
+				return true;
+			}
+		})());
+		import {
+			createWaflash
+		} from '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/zhit73/wafedit@b8543abf2881dfb9519de3f0d5022de154b7df3d/wasm/waflash-player.min.js';
+		createWaflash(gameConfig.swfUrl, window.wafOptions || {});
+	</script>
+</div>
+<script>
+  window.wafOptions = {
+    resourceMap : [
+      [ '', '' ],
+      [ '~^.*rider3/links.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/links.xml' ],
+      [ '~^.*rider3/featured_tracks.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/featured_tracks.xml' ],
+      [ '~^.*load_track\?.*&t_id=1075.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/load_track?attach=1&knm=tfile.dat' ],
+      [ '~^.*load_track\?.*&t_id=1007.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/load_track-2.xml?attach=1&knm=tfile.xml' ],
+      [ '~^.*load_track\?.*&t_id=1242.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/load_track-3.xml?attach=1&knm=tfile.xml' ],
+      [ '~^.*load_track\?.*&t_id=1070.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/load_track-4.xml?attach=1&knm=tfile.xml' ],
+      [ '~^.*load_track\?.*&t_id=1138.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/load_track-5.xml?attach=1&knm=tfile.xml' ],
+      [ '~^.*load_track\?.*&t_id=1509.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/load_track-6.xml?attach=1&knm=tfile.xml' ],
+      [ '~^.*load_track\?.*&t_id=1142.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/load_track-7.xml?attach=1&knm=tfile.xml' ],
+      [ '~^.*load_track\?.*&t_id=1004.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/load_track-8.xml?attach=1&knm=tfile.xml' ],
+      [ '~^.*load_track\?.*&t_id=1035.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/load_track-9.xml?attach=1&knm=tfile.xml' ],
+      [ '~^.*load_track\?.*&t_id=1032.*$', '/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/jackilyna/SWFWire@46824d6f03ef383936d40346df6febb032ced2a2/rider3/load_track-10.xml?attach=1&knm=tfile.xml' ],
+    ],
+  };
+</script>
+<script src="/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/st39/sdk@main/api.js"></script>
+
+<script type="text/javascript">window.SDK_OPTIONS={gameId:"r2tzpy9cgrn2u4xgzc9z0zbtvxm16mby",onEvent:function(a){switch(a.name){case"SDK_GAME_PAUSE":break;case"SDK_GAME_START":break;case"SDK_READY":break}}};(function(a,b,c){var d=a.getElementsByTagName(b)[0];a.getElementById(c)||(a=a.createElement(b),a.id=c,a.src="/offline/under-50-mb/free-rider/_ext/cdn.jsdelivr.net/gh/st39/sdk@main/sdkjs.js",d.parentNode.insertBefore(a,d))})(document,"script","gamemonetize-sdk");</script><script type="text/javascript">let isAdShown=false;function onClick(e){if(!isAdShown&&typeof sdk!=='undefined'&&typeof sdk.showBanner==='function'){sdk.showBanner();isAdShown=true}window.removeEventListener("click",onClick)}window.addEventListener("click",onClick);</script>
+
+<div id="imaContainer" style="position: absolute; z-index: 10000; top: 0px; left: 0px; width: 100%; height: 100%; background-color: rgb(0, 0, 0); visibility: hidden; overflow: hidden;"><video id="imaVideo"></video></div><div id="imaContainer_new" style="position: absolute; z-index: 10000; top: 0px; left: 0px; width: 100%; height: 100%; background-color: rgb(0, 0, 0); visibility: hidden; overflow: hidden;"><video2 id="imaVideo2"></video2></div><div id="sdk__advertisement" style="position: fixed; z-index: 0; top: 0px; left: 0px; width: 100%; height: 100%; transform: translateX(-9999px); background-color: rgba(0, 0, 0, 0.8); opacity: 0; transition: opacity 300ms cubic-bezier(0.55, 0, 0.1, 1);"><div id="sdk__advertisement_slot" style="position: absolute; background-color: rgb(0, 0, 0); top: 0px; left: 0px; width: 224px; height: 150px;"><div style="position: absolute;"><div style="display: none;"><video title="Advertisement" webkit-playsinline="true" playsinline="true" style="background-color: rgb(0, 0, 0); height: 100%; width: 100%; position: absolute; left: 0px; top: 0px;"></video><div style="position: absolute; width: 100%; height: 100%; left: 0px; top: 0px;"></div></div><div style="display: none;"><video title="Advertisement" webkit-playsinline="true" playsinline="true" style="background-color: rgb(0, 0, 0); height: 100%; width: 100%; position: absolute; left: 0px; top: 0px;"></video><div style="position: absolute; width: 100%; height: 100%; left: 0px; top: 0px;"></div></div><iframe src="/offline/under-50-mb/free-rider/_ext/imasdk.googleapis.com/js/core/bridge3.695.1_en.html?gdpr=1#fid=goog_1000814591" allowfullscreen="" allow="attribution-reporting" id="goog_1000814591" title="Advertisement" style="border: 0px; opacity: 0; margin: 0px; padding: 0px; position: relative; color-scheme: light;"></iframe><iframe title="Advertisement" style="display: none;"></iframe></div></div></div><div id="button" class="imgb imgb_vis" style="position: fixed; top: 10%; left: -100px; z-index: 10; display: none;"><a target="_blank" href="/offline/under-50-mb/free-rider/_ext/sites.google.com/view/classroom6x/" title="More Unblocked Games 6x"><img src="/offline/under-50-mb/free-rider/_ext/lh4.googleusercontent.com/lUEWrXMVEr4AdjKISyJahDRJ61bwfvHdpeYm86Djn5U8oCm9dI60NGXSBqad9HUvzTXgqlkosA_hWV-VuXPjzrkGvh3_kNSgYk8ySWzXnDpbBCBiooyBbU8oBy3YBZMDkW8RcRVmDuC0raoeqZBm8kBlqs6c5mdfkJeN2aE68lXS_lcOZ5_F7lIuM6qLVg" width="100" height="30" style="cursor:pointer;" alt="More of best Classroom 6x Unblocked Games"></a></div><iframe name="google_video_inner_static_iframe" id="google_video_inner_static_iframe" src="about:blank" style="height: 0px; width: 0px; display:none"></iframe></body></html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script id="__noGameSW">(function(){try{var sw=navigator.serviceWorker;if(!sw)return;var fake={unregister:function(){return Promise.resolve(true)},update:function(){return Promise.resolve()},addEventListener:function(){},removeEventListener:function(){}};var noop=function(){return Promise.resolve(fake)};try{Object.defineProperty(sw,"register",{value:noop,configurable:true})}catch(e){try{sw.register=noop}catch(e2){}}}catch(e){}})();</script>
+    
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <title>Bowmasters</title>
+
+    <link rel="stylesheet" href="style/index.css">
+
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        body {
+            position: fixed;
+            inset: 0;
+            touch-action: none;
+        }
+
+        #game {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        canvas {
+            touch-action: none;
+        }
+    </style>
+
+    <!-- Standalone YouTube Playables compatibility -->
+    <script>
+    if (!window.ytgame) {
+        window.ytgame = {
+            SDK_VERSION: "standalone",
+            IN_PLAYABLES_ENV: false,
+
+            SdkError: function (t) {
+                this.errorType = t;
+                this.message = "";
+            },
+
+            SdkErrorType: {
+                UNDEFINED: 0,
+                GAMEAPI_UNDEFINED: 1
+            },
+
+            game: {
+                firstFrameReady: function () {},
+                gameReady: function () {},
+
+                loadData: function () {
+                    return Promise.resolve(
+                        localStorage.getItem("bowmasters-save") || ""
+                    );
+                },
+
+                saveData: function (data) {
+                    localStorage.setItem("bowmasters-save", data);
+                    return Promise.resolve();
+                }
+            },
+
+            engagement: {
+                sendScore: function () {
+                    return Promise.resolve();
+                }
+            },
+
+            ads: {
+                requestAd: function () {
+                    return Promise.resolve(3);
+                },
+
+                requestInterstitialAd: function () {
+                    return Promise.resolve();
+                },
+
+                AdResult: {
+                    UNKNOWN: 0,
+                    SHOWED: 1,
+                    REJECTED: 3,
+                    DISMISSED: 2
+                }
+            },
+
+            health: {
+                logError: function () {},
+                logWarning: function () {}
+            },
+
+            system: {
+                getLanguage: function () {
+                    return Promise.resolve("en");
+                },
+
+                isAudioEnabled: function () {
+                    return true;
+                },
+
+                onAudioEnabledChange: function () {
+                    return function () {};
+                },
+
+                onPause: function () {
+                    return function () {};
+                },
+
+                onResume: function () {
+                    return function () {};
+                }
+            }
+        };
+
+        window.ytgamehelper = {
+            myConsoleLog: function () {}
+        };
+    }
+    </script>
+
+    <!-- Load the actual Bowmasters game -->
+    <script src="game.js"></script>
+
+    <script>
+        window.addEventListener("load", function () {
+            if (typeof window.runGame === "function") {
+                window.runGame();
+            } else {
+                console.error("Bowmasters: runGame() was not found.");
+            }
+        });
+    </script>
+</head>
+
+<body>
+    <div id="game"></div>
+</body>
+</html>
