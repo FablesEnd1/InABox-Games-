@@ -3022,6 +3022,19 @@
         await cache.put("/__inabox-offline-map", new Response(JSON.stringify(entries), { headers: { "Content-Type": "application/json" } }));
       } catch (_) {}
     }
+    // Downloads one game file, trying twice. Copies of files from other websites
+    // (ads, trackers, sign-in helpers saved under _ext/) are skipped if they fail,
+    // because the game works without them; anything else stops the download.
+    async function fetchOfflineFile(path, signal) {
+      let response = null, error = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try { response = await fetch(path, { cache: "no-store", signal }); error = null; if (response.ok) return savable(response); }
+        catch (e) { error = e; if (e && e.name === "AbortError") throw e; }
+      }
+      if (/\/_ext\//.test(path)) return null;
+      if (error) throw error;
+      return response;
+    }
     async function offlinePool(items, limit, task) {
       let next = 0;
       const run = async () => { while (next < items.length) { const item = items[next++]; try { await task(item); } catch (_) {} } };
@@ -3094,9 +3107,9 @@
         const worker = async () => {
           while (queue.length) {
             const file = queue.shift();
-            const response = await fetch(file.path, { cache: "no-store", signal: controller.signal });
-            if (!response.ok) throw new Error("Couldn't download " + file.path + " (" + response.status + ").");
-            await cache.put(file.path, await savable(response));
+            const response = await fetchOfflineFile(file.path, controller.signal);
+            if (response && !response.ok) throw new Error("Couldn't download " + file.path + " (" + response.status + ").");
+            if (response) await cache.put(file.path, response);
             done += Number(file.bytes) || 1;
             show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...");
           }
@@ -3258,9 +3271,9 @@
           const worker = async () => {
             while (queue.length) {
               const file = queue.shift();
-              const response = await fetch(file.path, { cache: "no-store", signal: controller.signal });
-              if (!response.ok) throw new Error("Couldn't download " + game.title + " (" + response.status + ").");
-              await (file.path.startsWith("/offline/_shared/") ? shared : cache).put(file.path, await savable(response));
+              const response = await fetchOfflineFile(file.path, controller.signal);
+              if (response && !response.ok) throw new Error("Couldn't download " + game.title + " (" + response.status + ").");
+              if (response) await (file.path.startsWith("/offline/_shared/") ? shared : cache).put(file.path, response);
               if (!fetched.has(file.path)) { fetched.add(file.path); done += Number(file.bytes) || 1; }
               show(done, total, label());
             }

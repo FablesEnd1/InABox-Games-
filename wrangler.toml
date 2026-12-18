@@ -1,6 +1,8 @@
 name = "inabox-games-forager-test"
 main = "worker.js"
 compatibility_date = "2026-11-24"
+# Don't add __name(...) to functions: the worker copies some function source into game pages.
+keep_names = false
 
 [assets]
 directory = "./public"
