@@ -33,6 +33,7 @@
     ["cloud", "Cloud"], ["moon", "Moon"], ["lightning", "Lightning"], ["burst", "Burst"], ["cross", "Plus"]
   ];
   const SCENERY = [
+    ["glow", "Soft glow"], ["orb", "Glowing orb"], ["retrosun", "Retro sun"], ["fullmoon", "Full moon"],
     ["mountains", "Mountains"], ["hills", "Hills"], ["city", "City skyline"], ["pines", "Pine forest"], ["waves", "Ocean waves"],
     ["sun", "Sun"], ["planet", "Planet"], ["rainbow", "Rainbow"], ["castle", "Castle"], ["island", "Island"]
   ];
@@ -44,7 +45,7 @@
     ["flames", "Flames", "#ff6a1a", "#ffd23f"], ["petals", "Cherry petals", "#ffb7d0", "#ff8fb5"], ["leaves", "Autumn leaves", "#f08a24", "#c2371b"],
     ["aurora", "Aurora", "#3ef0a8", "#8a5cff"], ["grid", "Neon grid floor", "#ff3ec8", "#3ee8ff"], ["lava", "Lava lamp blobs", "#ff5a3c", "#ff3ec8"],
     ["lightning", "Lightning storm", "#dbe8ff", "#9fb8ff"], ["warp", "Warp speed", "#ffffff", "#9fd5ff"], ["clouds", "Drifting clouds", "#ffffff", "#dfe8f5"],
-    ["bokeh", "Bokeh lights", "#ffcf6a", "#ff6ab4"], ["ripples", "Ripples", "#6ae0ff", "#ffffff"], ["fog", "Fog", "#c8d2e0", "#8090a8"]
+    ["bokeh", "Bokeh lights", "#ffcf6a", "#ff6ab4"], ["ripples", "Ripples", "#6ae0ff", "#ffffff"], ["fog", "Fog", "#c8d2e0", "#8090a8"], ["rays", "Light rays", "#fff3c4", "#bff4ff"]
   ];
   const ANIMS = [
     ["none", "None"], ["float", "Float up and down"], ["sway", "Sway"], ["spin", "Spin"], ["pulse", "Pulse"], ["bounce", "Bounce"],
@@ -80,7 +81,11 @@
   function makeShape(shape, extra) {
     const scenery = SCENERY.some(s => s[0] === shape);
     const defaults = {
-      mountains: { w: 1700, h: 380, y: 720, fill: "#3b4a6b", fill2: "#1c2440", fillMode: "gradient", seed: 7 },
+      glow: { w: 900, h: 600, fill: "#ff3ec8", fill2: "#ff3ec8", fillMode: "solid", opacity: 0.6 },
+      orb: { w: 280, h: 280, y: 360, fill: "#ffd56a", fill2: "#ff6a3c", fillMode: "gradient", glow: 40, glowColor: "#ffb347" },
+      retrosun: { w: 440, h: 440, y: 380, fill: "#ffe14d", fill2: "#ff3d81", fillMode: "gradient", glow: 30, glowColor: "#ff3d81" },
+      fullmoon: { w: 220, h: 220, x: 1220, y: 220, fill: "#fffbea", fill2: "#d9cfae", fillMode: "gradient", glow: 40, glowColor: "#fff2c8" },
+      mountains: { w: 1700, h: 380, y: 720, fill: "#5b6f96", fill2: "#1c2440", fillMode: "gradient", seed: 7, caps: true },
       hills: { w: 1700, h: 300, y: 780, fill: "#2f6b4a", fill2: "#173826", fillMode: "gradient", seed: 3 },
       city: { w: 1700, h: 360, y: 730, fill: "#141a2e", fill2: "#ffd56a", fillMode: "solid", seed: 11 },
       pines: { w: 1700, h: 260, y: 790, fill: "#12311f", fill2: "#0a1f13", fillMode: "gradient", seed: 5 },
@@ -91,7 +96,7 @@
       castle: { w: 520, h: 420, y: 650, fill: "#2b2f45", fill2: "#ffd56a", fillMode: "solid" },
       island: { w: 600, h: 260, y: 700, fill: "#e8c77a", fill2: "#2f8a4a", fillMode: "solid" }
     }[shape] || {};
-    return baseLayer("shape", Object.assign({ name: (SHAPES.concat(SCENERY).find(s => s[0] === shape) || [0, shape])[1], shape, w: 260, h: 260, fill: "#3ee0c8", fill2: "#7a5cff", fillMode: "solid", stroke: "#ffffff", strokeWidth: 0, radius: 16, points: 5, seed: 1 }, defaults, extra || {}, { scenery }));
+    return baseLayer("shape", Object.assign({ name: (SHAPES.concat(SCENERY).find(s => s[0] === shape) || [0, shape])[1], shape, w: 260, h: 260, fill: "#3ee0c8", fill2: "#7a5cff", fillMode: "solid", stroke: "#ffffff", strokeWidth: 0, radius: 16, points: 5, seed: 1, caps: false }, defaults, extra || {}, { scenery }));
   }
   function makeText(text, extra) {
     return baseLayer("text", Object.assign({ name: String(text || "Hello!").split("\n")[0].slice(0, 30), text: text || "Hello!", font: FONTS[0][0], size: 110, weight: 800, color: "#ffffff", color2: "", stroke: "#000000", strokeWidth: 0, italic: false, letter: 0 }, extra || {}));
@@ -128,7 +133,7 @@
         anim: { type: animKinds.has(L.anim && L.anim.type) ? L.anim.type : "none", speed: num(L.anim && L.anim.speed, 1, 0, 6), amount: num(L.anim && L.anim.amount, 1, 0, 6) }
       };
       let layer = null;
-      if (L.type === "shape" && shapeKinds.has(L.shape)) layer = makeShape(L.shape, { w: num(L.w, 200, 1, 8000), h: num(L.h, 200, 1, 8000), fill: col(L.fill, "#3ee0c8"), fill2: col(L.fill2, "#7a5cff"), fillMode: ["solid", "gradient", "none"].includes(L.fillMode) ? L.fillMode : "solid", stroke: col(L.stroke, "#ffffff"), strokeWidth: num(L.strokeWidth, 0, 0, 200), radius: num(L.radius, 16, 0, 2000), points: Math.round(num(L.points, 5, 3, 24)), seed: Math.round(num(L.seed, 1, 0, 1e6)) });
+      if (L.type === "shape" && shapeKinds.has(L.shape)) layer = makeShape(L.shape, { w: num(L.w, 200, 1, 8000), h: num(L.h, 200, 1, 8000), fill: col(L.fill, "#3ee0c8"), fill2: col(L.fill2, "#7a5cff"), fillMode: ["solid", "gradient", "none"].includes(L.fillMode) ? L.fillMode : "solid", stroke: col(L.stroke, "#ffffff"), strokeWidth: num(L.strokeWidth, 0, 0, 200), radius: num(L.radius, 16, 0, 2000), points: Math.round(num(L.points, 5, 3, 24)), seed: Math.round(num(L.seed, 1, 0, 1e6)), caps: L.caps === true });
       else if (L.type === "text") layer = makeText(String(L.text || "").slice(0, 400), { font: FONTS.some(f => f[0] === L.font) ? L.font : FONTS[0][0], size: num(L.size, 100, 4, 2000), weight: [400, 600, 800, 900].includes(L.weight) ? L.weight : 800, color: col(L.color, "#ffffff"), color2: isColor(L.color2) ? L.color2 : "", stroke: col(L.stroke, "#000000"), strokeWidth: num(L.strokeWidth, 0, 0, 100), italic: L.italic === true, letter: num(L.letter, 0, -20, 100) });
       else if (L.type === "sticker") layer = makeSticker(String(L.emoji || "⭐").slice(0, 16), { size: num(L.size, 150, 4, 3000) });
       else if (L.type === "effect" && effectKinds.has(L.effect)) layer = makeEffect(L.effect, { color: col(L.color, "#ffffff"), color2: col(L.color2, "#ffffff"), density: num(L.density, 1, 0.05, 4), speed: num(L.speed, 1, 0, 5), size: num(L.size, 1, 0.1, 5), seed: Math.round(num(L.seed, 1, 0, 1e7)) });
@@ -278,6 +283,33 @@
         cols.forEach((c, i) => { ctx.beginPath(); ctx.ellipse(0, hh, hw - i * bw - bw / 2, hh * 2 - i * bw * 2 - bw, 0, Math.PI, TAU); ctx.strokeStyle = c; ctx.stroke(); });
         break;
       }
+      case "glow": {
+        ctx.save(); ctx.scale(hw, hh); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        g.addColorStop(0, rgba(L.fill, 0.9)); g.addColorStop(0.3, rgba(L.fill, 0.5)); g.addColorStop(0.65, rgba(L.fill, 0.15)); g.addColorStop(1, rgba(L.fill, 0));
+        ctx.shadowBlur = 0; ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); break;
+      }
+      case "orb": {
+        const r = Math.min(hw, hh); ctx.arc(0, 0, r, 0, TAU);
+        const g = ctx.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.05, 0, 0, r);
+        g.addColorStop(0, "#fffdf0"); g.addColorStop(0.35, L.fill); g.addColorStop(1, L.fillMode === "gradient" ? L.fill2 : L.fill);
+        ctx.fillStyle = g; ctx.fill(); break;
+      }
+      case "fullmoon": {
+        const r = Math.min(hw, hh); ctx.arc(0, 0, r, 0, TAU);
+        const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r); g.addColorStop(0, L.fill); g.addColorStop(1, L.fillMode === "gradient" ? L.fill2 : L.fill);
+        ctx.fillStyle = g; ctx.fill();
+        ctx.save(); ctx.clip(); ctx.shadowBlur = 0; ctx.fillStyle = "rgba(120,110,90,.16)";
+        [[-0.35, -0.2, 0.22], [0.3, 0.15, 0.16], [0.05, 0.45, 0.12], [0.4, -0.4, 0.1], [-0.2, 0.35, 0.08]].forEach(([x, y, c]) => { ctx.beginPath(); ctx.arc(x * r, y * r, c * r, 0, TAU); ctx.fill(); });
+        ctx.restore(); break;
+      }
+      case "retrosun": {
+        const r = Math.min(hw, hh), step = r * 0.17, off = (t * 0.25 % 1) * step;
+        ctx.save(); ctx.arc(0, 0, r, 0, TAU); ctx.closePath(); ctx.fillStyle = "rgba(0,0,0,0)"; ctx.fill(); ctx.clip();
+        ctx.beginPath(); ctx.rect(-r - 2, -r - 2, r * 2 + 4, r * 2 + 4);
+        for (let i = -1; i < 8; i++) { const y = r * 0.05 + i * step + off; if (y < 0 || y > r) continue; const th = Math.max(1, (y / r) * step * 0.55); ctx.rect(-r - 2, y, r * 2 + 4, th); }
+        const g = ctx.createLinearGradient(0, -r, 0, r); g.addColorStop(0, L.fill); g.addColorStop(1, L.fillMode === "gradient" ? L.fill2 : L.fill);
+        ctx.fillStyle = g; ctx.fill("evenodd"); ctx.restore(); break;
+      }
       case "mountains": case "hills": case "pines": case "city": case "waves": case "castle": case "island":
         drawScenery(ctx, L, t, hw, hh); break;
     }
@@ -285,13 +317,25 @@
   function drawScenery(ctx, L, t, hw, hh) {
     const r = rng(L.seed || 1);
     if (L.shape === "mountains") {
-      ctx.moveTo(-hw, hh); let x = -hw; const peaks = [];
-      ctx.lineTo(-hw, hh * 0.2);
-      while (x < hw) { const w = 80 + r() * 200, top = -hh + r() * hh * 0.9; peaks.push([x + w / 2, top, w]); ctx.lineTo(x + w / 2, top); ctx.lineTo(x + w, hh * (0.05 + r() * 0.4)); x += w; }
-      ctx.lineTo(hw, hh); ctx.closePath(); paint(ctx, L, hw, hh);
-      ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255,255,255,.82)";
-      peaks.forEach(([px, py, w]) => { if (py < -hh * 0.45) { const s = w * 0.16; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + s, py + s * 1.1); ctx.lineTo(px + s * 0.3, py + s * 0.8); ctx.lineTo(px - s * 0.2, py + s * 1.2); ctx.lineTo(px - s, py + s * 1.1); ctx.closePath(); ctx.fill(); } });
-      ctx.restore();
+      // A natural ridge from layered smooth noise, with snow on the high parts.
+      const layers = [[7, 0.62], [15, 0.26], [41, 0.12]].map(([n, w]) => { const v = []; for (let i = 0; i <= n; i++) v.push(r()); return [v, w]; });
+      const noise = u => layers.reduce((sum, [v, w]) => { const f = u * (v.length - 1), i = Math.floor(f), k = f - i, c = (1 - Math.cos(k * Math.PI)) / 2; return sum + (v[i] * (1 - c) + v[Math.min(v.length - 1, i + 1)] * c) * w; }, 0);
+      const N = 140, ys = []; let lo = Infinity, hi = -Infinity;
+      for (let i = 0; i <= N; i++) { const v = noise(i / N); ys.push(v); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      const Y = ys.map(v => hh - (0.18 + 0.82 * Math.pow((v - lo) / ((hi - lo) || 1), 1.35)) * hh * 2);
+      const X = i => -hw + i / N * hw * 2;
+      ctx.moveTo(-hw, hh); for (let i = 0; i <= N; i++) ctx.lineTo(X(i), Y[i]); ctx.lineTo(hw, hh); ctx.closePath();
+      paint(ctx, L, hw, hh);
+      if (L.caps) {
+        const line = -hh + hh * 0.85;
+        ctx.save(); ctx.clip(); ctx.shadowBlur = 0;
+        ctx.beginPath(); ctx.moveTo(X(0), Y[0]);
+        for (let i = 0; i <= N; i++) ctx.lineTo(X(i), Y[i] - 2);
+        for (let i = N; i >= 0; i--) { const depth = Math.max(0, line - Y[i]) * 0.5 * (0.75 + 0.5 * Math.sin(i * 1.7 + L.seed)); ctx.lineTo(X(i), Y[i] + depth); }
+        ctx.closePath();
+        const g = ctx.createLinearGradient(0, -hh, 0, line); g.addColorStop(0, "rgba(250,252,255,.95)"); g.addColorStop(1, "rgba(220,232,250,.75)");
+        ctx.fillStyle = g; ctx.fill(); ctx.restore();
+      }
     } else if (L.shape === "hills") {
       ctx.moveTo(-hw, hh); const n = 5, ph = r() * 6;
       for (let i = 0; i <= 80; i++) { const x = -hw + i / 80 * hw * 2; const y = -hh * 0.2 + Math.sin(i / 80 * Math.PI * n * 0.5 + ph) * hh * 0.45 + Math.sin(i / 80 * Math.PI * 3.3 + ph * 2) * hh * 0.25; ctx.lineTo(x, y); }
@@ -412,11 +456,19 @@
   }
   function cloudSprite(color) {
     const k = "cloud" + color; let c = spriteCache.get(k); if (c) return c;
-    c = document.createElement("canvas"); c.width = 320; c.height = 140; const x = c.getContext("2d");
-    if (canFilter) x.filter = "blur(10px)";
+    // Extra room around the puffs so the soft edge is never cut off square.
+    c = document.createElement("canvas"); c.width = 380; c.height = 200; const x = c.getContext("2d");
+    if (canFilter) x.filter = "blur(12px)";
     x.fillStyle = rgba(color, 0.85);
-    [[90, 85, 50], [150, 65, 62], [215, 80, 48], [120, 100, 40], [190, 100, 44], [250, 95, 32]].forEach(([cx, cy, r]) => { x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.fill(); });
+    [[120, 115, 50], [180, 95, 62], [245, 110, 48], [150, 130, 40], [220, 130, 44], [280, 125, 32]].forEach(([cx, cy, r]) => { x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.fill(); });
     spriteCache.set(k, c); return c;
+  }
+  function glyphStrip(glyphs, c1, c2) {
+    const k = "glyph" + c1 + c2; let e = spriteCache.get(k); if (e) return e;
+    const cell = 36, c = document.createElement("canvas"); c.width = cell * glyphs.length; c.height = cell * 2;
+    const x = c.getContext("2d"); x.font = "700 30px 'Courier New', monospace"; x.textAlign = "center"; x.textBaseline = "middle";
+    [...glyphs].forEach((g, i) => { x.fillStyle = c1; x.fillText(g, i * cell + cell / 2, cell / 2); x.fillStyle = c2; x.fillText(g, i * cell + cell / 2, cell * 1.5); });
+    e = { canvas: c, cell }; spriteCache.set(k, e); return e;
   }
   function drawEffect(ctx, L, t, view) {
     const vx = view.x, vy = view.y, vw = view.w, vh = view.h, sp = L.speed, sz = L.size, d = L.density;
@@ -448,8 +500,9 @@
       case "confetti": { const P = parts(L, N(120), 6), cols = [L.color, L.color2, "#ffe14d", "#7a5cff", "#4ddc6a", "#ffffff"]; P.forEach(p => { const y = vy + mod(p[1] * vh + t * (60 + p[2] * 90) * sp, vh + 40) - 20, x = vx + mod(p[0] * vw + Math.sin(t * sp + p[3] * 9) * 40, vw), a = t * sp * (2 + p[4] * 4) + p[5] * 9, w = 10 * sz, h = 5 * sz; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1, Math.cos(a * 1.3)); ctx.fillStyle = cols[Math.floor(p[5] * cols.length)]; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.restore(); }); break; }
       case "matrix": {
         const fs = 18 * sz, cols = Math.max(4, Math.round(vw / fs * 0.55 * d)), P = parts(L, cols, 4), glyphs = "アイウエオカキクケコサシスセソタチツテト0123456789ABCDEF@#$%&";
-        ctx.font = "700 " + fs + "px 'Courier New', monospace"; ctx.textAlign = "center";
-        P.forEach((p, ci) => { const x = vx + p[0] * vw, trail = 10 + Math.floor(p[3] * 16), head = mod(p[1] * vh + t * (90 + p[2] * 160) * sp, vh + trail * fs); for (let k = 0; k < trail; k++) { const y = vy + head - k * fs; if (y < vy - fs || y > vy + vh + fs) continue; const g = glyphs[Math.abs(Math.floor(t * 8 * sp + k * 7 + ci * 13)) % glyphs.length]; ctx.globalAlpha = (k === 0 ? 1 : (1 - k / trail) * 0.8) * L.opacity; ctx.fillStyle = k === 0 ? L.color2 : L.color; ctx.fillText(g, x, y); } });
+        // Letters are drawn once into a strip and copied, which is much faster than drawing text.
+        const strip = glyphStrip(glyphs, L.color, L.color2), gw = strip.cell, scale = fs / gw;
+        P.forEach((p, ci) => { const x = vx + p[0] * vw, trail = 10 + Math.floor(p[3] * 16), head = mod(p[1] * vh + t * (90 + p[2] * 160) * sp, vh + trail * fs); for (let k = 0; k < trail; k++) { const y = vy + head - k * fs; if (y < vy - fs || y > vy + vh + fs) continue; const gi = Math.abs(Math.floor(t * 8 * sp + k * 7 + ci * 13)) % glyphs.length; ctx.globalAlpha = (k === 0 ? 1 : (1 - k / trail) * 0.8) * L.opacity; ctx.drawImage(strip.canvas, gi * gw, k === 0 ? gw : 0, gw, gw, x - fs / 2, y - fs * 0.8, gw * scale, gw * scale); } });
         break;
       }
       case "shooting": { const P = parts(L, Math.max(1, Math.round(5 * d)), 5); P.forEach(p => { const per = 3 + p[2] * 6, ph = mod(t * sp + p[3] * per, per), dur = 0.9; if (ph > dur) return; const k = ph / dur, sx = vx + p[0] * vw, sy = vy + p[1] * vh * 0.5, len = 260 * sz, x = sx + k * 520, y = sy + k * 260; const g = ctx.createLinearGradient(x, y, x - len, y - len * 0.5); g.addColorStop(0, L.color); g.addColorStop(1, rgba(L.color2, 0)); ctx.globalAlpha = Math.sin(k * Math.PI) * L.opacity; ctx.strokeStyle = g; ctx.lineWidth = 2.5 * sz; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len, y - len * 0.5); ctx.stroke(); }); break; }
@@ -472,21 +525,23 @@
           for (let i = 0; i <= 60; i++) { const x = vx + i / 60 * vw, y = base + Math.sin(i * 0.18 + t * sp * 0.5 + k * 2) * amp + Math.sin(i * 0.07 - t * sp * 0.3 + k) * amp * 0.8; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
           for (let i = 60; i >= 0; i--) { const x = vx + i / 60 * vw, y = base + 220 * sz + Math.sin(i * 0.15 + t * sp * 0.45 + k) * amp; ctx.lineTo(x, y); }
           ctx.closePath();
-          const g = ctx.createLinearGradient(0, base - amp, 0, base + 220 * sz + amp); g.addColorStop(0, rgba(c, 0)); g.addColorStop(0.35, rgba(c, 0.32 * d)); g.addColorStop(1, rgba(c, 0));
+          const g = ctx.createLinearGradient(0, base - amp, 0, base + 220 * sz + amp); g.addColorStop(0, rgba(c, 0)); g.addColorStop(0.35, rgba(c, Math.min(0.45, 0.2 * d))); g.addColorStop(1, rgba(c, 0));
           ctx.fillStyle = g; ctx.fill();
         }
         ctx.globalCompositeOperation = prev; break;
       }
       case "grid": {
         const hy = vy + vh * 0.58, cx = vx + vw / 2, bottom = vy + vh;
-        ctx.strokeStyle = L.color; ctx.lineWidth = 1.6 * sz; ctx.shadowColor = L.color; ctx.shadowBlur = 10;
+        ctx.strokeStyle = L.color; ctx.lineWidth = 1.6 * sz;
         const g = ctx.createLinearGradient(0, hy, 0, bottom); g.addColorStop(0, rgba(L.color2, 0)); g.addColorStop(1, rgba(L.color2, 0.18)); ctx.fillStyle = g; ctx.fillRect(vx, hy, vw, bottom - hy);
         ctx.beginPath();
         const lines = Math.round(14 * d) + 6;
         for (let i = -lines; i <= lines; i++) { const bx = cx + i * (vw / lines) * 1.6; ctx.moveTo(cx + i * 6, hy); ctx.lineTo(bx, bottom); }
         const off = mod(t * sp * 0.6, 1);
         for (let k = 0; k < 14; k++) { const z = (k + off) / 14, y = hy + (bottom - hy) * z * z; ctx.moveTo(vx, y); ctx.lineTo(vx + vw, y); }
-        ctx.stroke(); ctx.shadowBlur = 0;
+        // A wide faint pass under the thin lines gives a glow without slow canvas shadows.
+        ctx.save(); ctx.globalAlpha *= 0.25; ctx.lineWidth = 6 * sz; ctx.stroke(); ctx.restore();
+        ctx.stroke();
         ctx.fillStyle = rgba(L.color2, 0.5); ctx.fillRect(vx, hy - 1, vw, 2);
         break;
       }
@@ -515,8 +570,19 @@
       }
       case "clouds": case "fog": {
         const fog = L.effect === "fog", P = parts(L, Math.max(1, Math.round((fog ? 9 : 7) * d)), 4);
-        P.forEach(p => { const w = (fog ? 700 : 340 + p[2] * 260) * sz, h = w * (fog ? 0.3 : 0.44), x = vx + mod(p[0] * (vw + w) + t * sp * (8 + p[3] * 18), vw + w) - w, y = fog ? vy + vh * (0.55 + p[1] * 0.4) : vy + p[1] * vh * 0.55; ctx.globalAlpha = (fog ? 0.35 : 0.85) * L.opacity; ctx.drawImage(cloudSprite(p[3] > 0.5 ? L.color : L.color2), x, y, w, h); });
+        P.forEach(p => { const w = (fog ? 800 : 400 + p[2] * 300) * sz, h = w * (fog ? 0.34 : 0.53), x = vx + mod(p[0] * (vw + w) + t * sp * (8 + p[3] * 18), vw + w) - w, y = fog ? vy + vh * (0.55 + p[1] * 0.4) : vy + p[1] * vh * 0.55; ctx.globalAlpha = (fog ? 0.35 : 0.85) * L.opacity; ctx.drawImage(cloudSprite(p[3] > 0.5 ? L.color : L.color2), x, y, w, h); });
         break;
+      }
+      case "rays": {
+        const P = parts(L, Math.max(2, Math.round(7 * d)), 5), prev = ctx.globalCompositeOperation; ctx.globalCompositeOperation = "lighter";
+        P.forEach(p => {
+          const x0 = vx + p[0] * vw, y0 = vy - 60, ang = (p[1] - 0.5) * 0.6 + Math.sin(t * sp * 0.25 + p[2] * 6) * 0.07, len = vh * 1.25;
+          const w0 = (20 + p[3] * 60) * sz, w1 = w0 * 4, dx = Math.sin(ang), dy = Math.cos(ang);
+          const a = (0.45 + 0.55 * Math.sin(t * sp * 0.6 + p[4] * 6)) * 0.28 * L.opacity;
+          const g = ctx.createLinearGradient(x0, y0, x0 + dx * len, y0 + dy * len); g.addColorStop(0, rgba(p[4] > 0.5 ? L.color : L.color2, a)); g.addColorStop(1, rgba(L.color, 0));
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0 - w0 / 2 * dy, y0 + w0 / 2 * dx); ctx.lineTo(x0 + w0 / 2 * dy, y0 - w0 / 2 * dx); ctx.lineTo(x0 + dx * len + w1 / 2 * dy, y0 + dy * len - w1 / 2 * dx); ctx.lineTo(x0 + dx * len - w1 / 2 * dy, y0 + dy * len + w1 / 2 * dx); ctx.closePath(); ctx.fill();
+        });
+        ctx.globalCompositeOperation = prev; break;
       }
       case "ripples": {
         const P = parts(L, Math.max(1, Math.round(8 * d)), 4); ctx.lineWidth = 2 * sz;
@@ -542,26 +608,16 @@
       const h = lines.length * L.size * 1.15;
       return { x: -w / 2 - 6, y: -h / 2, w: w + 12, h };
     }
-    if (L.type === "drawing") { const b = strokeBounds(L.strokes); return b || { x: -20, y: -20, w: 40, h: 40 }; }
+    if (L.type === "drawing") { const b = drawingCanvas(L).b; return b || { x: -20, y: -20, w: 40, h: 40 }; }
     return { x: -SW / 2, y: -SH / 2, w: SW, h: SH };
   }
-  function drawLayer(ctx, L, t, view, o) {
-    if (L.hidden) return;
-    if (L.type === "effect") {
-      ctx.save(); ctx.globalAlpha = L.opacity; ctx.globalCompositeOperation = L.blend || "source-over";
-      try { drawEffect(ctx, L, t, view); } catch (_) {}
-      ctx.restore(); return;
-    }
-    const a = animState(L, t);
-    ctx.save();
-    ctx.globalAlpha = clamp(L.opacity * a.alpha, 0, 1);
-    ctx.globalCompositeOperation = L.blend || "source-over";
-    if (a.hue && canFilter) ctx.filter = "hue-rotate(" + a.hue.toFixed(1) + "deg)";
-    ctx.translate((a.x != null ? a.x : L.x) + a.dx, L.y + a.dy);
-    ctx.rotate(rad(L.rotation + a.rot));
-    const sx = L.scale * a.sx * (L.flipX ? -1 : 1), sy = L.scale * a.sy;
-    ctx.scale(sx, sy);
-    if (L.glow > 0) { ctx.shadowColor = mainColor(L); ctx.shadowBlur = L.glow * o.px * Math.abs(L.scale); }
+  // Layers that look the same every frame (text, stickers, pictures, most shapes) are drawn
+  // once into a small picture, glow included, and that picture is reused. Glow (canvas
+  // shadow) is slow, so this keeps animated themes smooth.
+  const TIME_SHAPES = new Set(["sun", "city", "waves", "island", "retrosun"]);
+  const sprites = new Map();
+  function spriteKey(L) { return [L.type, L.shape, L.w, L.h, L.fill, L.fill2, L.fillMode, L.stroke, L.strokeWidth, L.radius, L.points, L.seed, L.caps, L.text, L.font, L.size, L.weight, L.color, L.color2, L.italic, L.letter, L.emoji, L.asset, L.crop, L.glow, L.glowColor].join("|"); }
+  function drawContent(ctx, L, t, o) {
     if (L.type === "shape") drawShape(ctx, L, t);
     else if (L.type === "text") {
       const lines = textLines(L), lh = L.size * 1.15;
@@ -580,12 +636,58 @@
     } else if (L.type === "image") {
       const img = o.images && o.images.get(L.asset);
       if (img && img.complete && img.naturalWidth) {
-        if (L.crop !== "none") { ctx.beginPath(); if (L.crop === "circle") ctx.ellipse(0, 0, L.w / 2, L.h / 2, 0, 0, TAU); else if (ctx.roundRect) ctx.roundRect(-L.w / 2, -L.h / 2, L.w, L.h, L.radius); else ctx.rect(-L.w / 2, -L.h / 2, L.w, L.h); ctx.save(); ctx.shadowBlur = 0; ctx.restore(); ctx.clip(); }
+        if (L.crop !== "none") { ctx.beginPath(); if (L.crop === "circle") ctx.ellipse(0, 0, L.w / 2, L.h / 2, 0, 0, TAU); else if (ctx.roundRect) ctx.roundRect(-L.w / 2, -L.h / 2, L.w, L.h, L.radius); else ctx.rect(-L.w / 2, -L.h / 2, L.w, L.h); ctx.clip(); }
         ctx.drawImage(img, -L.w / 2, -L.h / 2, L.w, L.h);
       }
     } else if (L.type === "drawing") {
       const c = drawingCanvas(L);
       if (c.canvas) ctx.drawImage(c.canvas, c.b.x, c.b.y, c.b.w, c.b.h);
+    }
+  }
+  function spriteFor(L, k, o) {
+    if (L.type === "drawing" || (L.type === "shape" && TIME_SHAPES.has(L.shape))) return null;
+    if (L.type === "image") { const img = o.images && o.images.get(L.asset); if (!img || !img.complete || !img.naturalWidth) return null; }
+    // Resolution in steps, so small size changes reuse the same picture.
+    let q = Math.pow(2, Math.ceil(Math.log2(Math.max(0.05, k)) * 3) / 3);
+    const scratch = spriteCanvasCtx();
+    const box = layerBox(L, scratch), pad = (L.glow || 0) * 1.6 + (L.strokeWidth || 0) + 6;
+    const W = box.w + pad * 2, H = box.h + pad * 2;
+    q = Math.min(q, 2400 / W, 2400 / H);
+    const key = spriteKey(L) + "|" + q.toFixed(4);
+    const hit = sprites.get(L.id);
+    if (hit && hit.key === key) { hit.used = performance.now(); return hit; }
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(W * q)); c.height = Math.max(1, Math.ceil(H * q));
+    const x = c.getContext("2d"); x.scale(q, q); x.translate(pad - box.x, pad - box.y);
+    if (L.glow > 0) { x.shadowColor = mainColor(L); x.shadowBlur = L.glow * q; }
+    drawContent(x, L, 0, o);
+    const e = { key, canvas: c, x: box.x - pad, y: box.y - pad, w: W, h: H, used: performance.now() };
+    sprites.set(L.id, e);
+    if (sprites.size > 400) { const old = [...sprites.entries()].sort((a, b) => a[1].used - b[1].used).slice(0, 150); old.forEach(([id]) => sprites.delete(id)); }
+    return e;
+  }
+  let scratchCtx = null;
+  function spriteCanvasCtx() { if (!scratchCtx) scratchCtx = document.createElement("canvas").getContext("2d"); return scratchCtx; }
+  function drawLayer(ctx, L, t, view, o) {
+    if (L.hidden) return;
+    if (L.type === "effect") {
+      ctx.save(); ctx.globalAlpha = L.opacity; ctx.globalCompositeOperation = L.blend || "source-over";
+      try { drawEffect(ctx, L, t, view); } catch (_) {}
+      ctx.restore(); return;
+    }
+    const a = animState(L, t);
+    ctx.save();
+    ctx.globalAlpha = clamp(L.opacity * a.alpha, 0, 1);
+    ctx.globalCompositeOperation = L.blend || "source-over";
+    if (a.hue && canFilter) ctx.filter = "hue-rotate(" + a.hue.toFixed(1) + "deg)";
+    ctx.translate((a.x != null ? a.x : L.x) + a.dx, L.y + a.dy);
+    ctx.rotate(rad(L.rotation + a.rot));
+    const sx = L.scale * a.sx * (L.flipX ? -1 : 1), sy = L.scale * a.sy;
+    ctx.scale(sx, sy);
+    const sprite = spriteFor(L, o.px * Math.abs(L.scale), o);
+    if (sprite) ctx.drawImage(sprite.canvas, sprite.x, sprite.y, sprite.w, sprite.h);
+    else {
+      if (L.glow > 0) { ctx.shadowColor = mainColor(L); ctx.shadowBlur = L.glow * o.px * Math.abs(L.scale); }
+      drawContent(ctx, L, t, o);
     }
     ctx.restore();
   }
@@ -698,21 +800,100 @@
   // ---------- Starter templates ----------
   function tpl(name, bg, panel, layers) { const d = blankDoc(); d.name = name; d.bg = Object.assign(d.bg, bg); d.panel = panel; d.layers = layers; return d; }
   const anim = (type, speed, amount) => ({ type, speed: speed || 1, amount: amount || 1 });
+  // Each starter is built back to front: sky, far light, far scenery, near scenery, weather.
   const TEMPLATES = [
-    ["blank", "Blank canvas", () => tpl("", { type: "linear", colors: ["#0d1330", "#1b1f3a", "#0a1622"], angle: 160 }, "#10172a", [])],
-    ["neon", "Neon night", () => tpl("Neon night", { type: "linear", colors: ["#0b0320", "#2a0845", "#5b0f5a"], angle: 180 }, "#160a2a", [makeEffect("stars", { density: 0.7 }), makeShape("sun", { y: 470, w: 420, h: 420, fill: "#ffd23f", fill2: "#ff3ec8" }), makeEffect("grid", { color: "#ff3ec8", color2: "#3ee8ff" }), makeText("PLAY", { y: 200, size: 150, font: FONTS[1][0], color: "#3ee8ff", glow: 30, glowColor: "#3ee8ff", anim: anim("blink", 0.6), opacity: 0.9 })])],
-    ["snow", "Snow day", () => tpl("Snow day", { type: "linear", colors: ["#1b3a6b", "#5a86c2", "#cfe3f5"], angle: 180 }, "#142a4a", [makeShape("moon", { x: 1300, y: 170, w: 150, h: 150, fill: "#fff6d8" }), makeShape("mountains", { fill: "#e8f0fa", fill2: "#7c96b8" }), makeShape("pines", { fill: "#1d4a35", fill2: "#0d2a1d" }), makeEffect("snow", { density: 1.2 })])],
-    ["space", "Deep space", () => tpl("Deep space", { type: "radial", colors: ["#1a1446", "#0a0a24", "#02020a"], animate: "breathe", speed: 0.5 }, "#0c0c22", [makeEffect("stars", { density: 1.3 }), makeEffect("bokeh", { color: "#5a3cff", color2: "#ff3ec8", density: 0.4, opacity: 0.5 }), makeShape("planet", { anim: anim("float", 0.4) }), makeShape("planet", { x: 300, y: 650, w: 140, h: 140, fill: "#3ee8ff", fill2: "#1a3cff", anim: anim("float", 0.3) }), makeEffect("shooting", { density: 1.4 }), makeSticker("🚀", { x: 520, y: 260, size: 110, rotation: 45, anim: anim("orbit", 0.4) })])],
-    ["sea", "Under the sea", () => tpl("Under the sea", { type: "linear", colors: ["#0a5a7a", "#063a5e", "#021a33"], angle: 180, animate: "hue", speed: 0.15 }, "#05223a", [makeEffect("aurora", { color: "#6ae0ff", color2: "#3ef0a8", opacity: 0.45 }), makeEffect("bubbles", { density: 1.2 }), makeSticker("🐠", { x: 300, y: 380, size: 120, anim: anim("drift", 1.2) }), makeSticker("🐟", { x: 1000, y: 560, size: 90, flipX: true, anim: anim("drift", 0.8) }), makeSticker("🐙", { x: 1300, y: 780, size: 150, anim: anim("float", 0.8) }), makeShape("hills", { y: 840, h: 200, fill: "#e0c58a", fill2: "#a3824a" })])],
-    ["beach", "Sunset beach", () => tpl("Sunset beach", { type: "linear", colors: ["#2a1458", "#e0457b", "#ffb347"], angle: 180 }, "#2a1440", [makeShape("sun", { y: 560, w: 380, h: 380, fill: "#ffe17a", fill2: "#ff6a3c" }), makeShape("waves", { y: 800, h: 220, fill: "#5a3c9a", fill2: "#1e1650" }), makeShape("island", { x: 1250, y: 700, w: 420, h: 200 }), makeEffect("clouds", { color: "#ffc2d6", color2: "#ffd9b0", density: 0.6, opacity: 0.6 })])],
-    ["matrix", "Hacker", () => tpl("Hacker", { type: "solid", colors: ["#000a03", "#001a08", "#000000"] }, "#01140a", [makeEffect("matrix", { density: 1.2 }), makeText("ACCESS GRANTED", { y: 450, size: 80, font: FONTS[3][0], color: "#38ff7a", glow: 24, glowColor: "#38ff7a", anim: anim("blink", 0.8), opacity: 0.85 })])],
-    ["candy", "Candy land", () => tpl("Candy land", { type: "linear", colors: ["#ffb3d9", "#d7b3ff", "#a8e6ff"], angle: 135, animate: "slide", speed: 0.6 }, "#4a2a5a", [makeEffect("confetti", { density: 0.7 }), makeEffect("hearts", { density: 0.6 }), makeSticker("🍭", { x: 260, y: 300, size: 170, anim: anim("sway", 1) }), makeSticker("🍬", { x: 1350, y: 250, size: 140, anim: anim("spin", 0.5) }), makeSticker("🧁", { x: 1250, y: 700, size: 160, anim: anim("bounce", 0.8) }), makeShape("rainbow", { y: 640, opacity: 0.7 })])],
-    ["spooky", "Spooky night", () => tpl("Spooky night", { type: "linear", colors: ["#120a24", "#2a1440", "#3a1a2a"], angle: 180 }, "#160c22", [makeShape("moon", { x: 1250, y: 230, w: 260, h: 260, fill: "#fff2c8", glow: 50, glowColor: "#fff2c8" }), makeEffect("fog", { opacity: 0.8 }), makeShape("hills", { y: 820, fill: "#0a0612", fill2: "#000000" }), makeShape("castle", { x: 420, y: 640, fill: "#0a0612", fill2: "#ffb347" }), makeSticker("🦇", { x: 800, y: 200, size: 90, anim: anim("drift", 1.5) }), makeSticker("🎃", { x: 1100, y: 760, size: 110, glow: 30, glowColor: "#ff8a1a", anim: anim("pulse", 1) }), makeEffect("lightning", { density: 0.5 })])],
-    ["sakura", "Cherry blossom", () => tpl("Cherry blossom", { type: "linear", colors: ["#2a1840", "#6b3a6e", "#f3b49a"], angle: 180 }, "#2a1430", [makeShape("moon", { x: 1200, y: 220, w: 200, h: 200, fill: "#ffe8f0" }), makeShape("mountains", { fill: "#4a2a4f", fill2: "#2c1730", seed: 21 }), makeEffect("petals", { density: 1.3 }), makeEffect("fireflies", { color: "#ffd1e6", color2: "#ffe9a8", density: 0.5 })])],
-    ["campfire", "Campfire", () => tpl("Campfire", { type: "linear", colors: ["#05070f", "#141a33", "#2a1a12"], angle: 180 }, "#120e14", [makeEffect("stars", { density: 1 }), makeShape("pines", { y: 760, fill: "#071009", fill2: "#000000", seed: 9 }), makeEffect("flames", { density: 0.8 }), makeEffect("embers", { density: 1 })])],
-    ["gamer", "Gamer zone", () => tpl("Gamer zone", { type: "conic", colors: ["#120a2a", "#0a1a3a", "#1a0a2a"], angle: 0, animate: "rotate", speed: 0.3 }, "#0e0e22", [makeEffect("bokeh", { color: "#3ee8ff", color2: "#ff3ec8", density: 0.7, opacity: 0.6 }), makeSticker("🎮", { x: 330, y: 300, size: 180, anim: anim("float", 0.8) }), makeSticker("👾", { x: 1300, y: 330, size: 160, anim: anim("wobble", 1) }), makeSticker("🏆", { x: 1220, y: 720, size: 130, anim: anim("bounce", 0.7) }), makeText("GG", { y: 470, size: 260, font: FONTS[1][0], color: "#ffffff", color2: "#3ee8ff", glow: 40, glowColor: "#3ee8ff", anim: anim("pulse", 0.8) }), makeEffect("ripples", { density: 0.6, opacity: 0.6 })])],
-    ["rainy", "Rainy city", () => tpl("Rainy city", { type: "linear", colors: ["#0c1424", "#1c2a44", "#2a3a52"], angle: 180 }, "#0e1626", [makeShape("city", { y: 700, h: 440, seed: 4, fill: "#0a0f1c", fill2: "#ffd56a" }), makeEffect("rain", { density: 1.3 }), makeEffect("fog", { opacity: 0.4 }), makeEffect("lightning", { density: 0.3 })])],
-    ["autumn", "Autumn park", () => tpl("Autumn park", { type: "linear", colors: ["#f0a35a", "#e06a3c", "#7a2a3a"], angle: 180 }, "#3a1a1a", [makeShape("sun", { y: 300, w: 260, h: 260, fill: "#fff0c0", fill2: "#ffb347" }), makeShape("hills", { fill: "#a3541c", fill2: "#5a2a10", seed: 8 }), makeEffect("leaves", { density: 1.2 })])]
+    ["blank", "Blank canvas", () => tpl("", { type: "linear", colors: ["#121a2e", "#1a2238", "#0e1422"], angle: 180 }, "#10172a", [])],
+    ["synthwave", "Retro drive", () => tpl("Retro drive", { type: "linear", colors: ["#0a0420", "#2b0b4f", "#7a1a6a"], angle: 180 }, "#150a2a", [
+      makeEffect("stars", { density: 0.55, opacity: 0.8 }),
+      makeShape("glow", { name: "Horizon glow", y: 520, w: 2000, h: 420, fill: "#ff3d81", opacity: 0.55 }),
+      makeShape("retrosun", { name: "Sun", y: 330, w: 420, h: 420 }),
+      makeShape("mountains", { name: "Far hills", y: 440, h: 170, fill: "#3a1060", fill2: "#1c0838", caps: false, seed: 31, strokeWidth: 2, stroke: "#ff5fae" }),
+      makeEffect("grid", { color: "#ff4fd8", color2: "#3ee8ff", density: 1 })])],
+    ["frozen", "Frozen peaks", () => tpl("Frozen peaks", { type: "linear", colors: ["#081530", "#24447e", "#9dbfe6"], angle: 180 }, "#0e1d3a", [
+      makeEffect("stars", { density: 0.6, opacity: 0.7 }),
+      makeEffect("aurora", { color: "#5ef2c2", color2: "#7a8cff", opacity: 0.5, density: 0.8 }),
+      makeShape("glow", { name: "Moon glow", x: 1230, y: 190, w: 520, h: 520, fill: "#cfe3ff", opacity: 0.45 }),
+      makeShape("fullmoon", { x: 1230, y: 190, w: 150, h: 150, glow: 0 }),
+      makeShape("mountains", { name: "Far mountains", y: 590, h: 440, fill: "#7d97c6", fill2: "#43598a", seed: 4, caps: true, opacity: 0.8 }),
+      makeShape("mountains", { name: "Near mountains", y: 700, h: 360, fill: "#a9bfe0", fill2: "#4d6795", seed: 12, caps: true }),
+      makeShape("pines", { name: "Forest", y: 835, h: 190, fill: "#14323d", fill2: "#08171d", seed: 6 }),
+      makeEffect("snow", { density: 0.8, size: 0.9, opacity: 0.9 })])],
+    ["space", "Deep space", () => tpl("Deep space", { type: "radial", colors: ["#16123c", "#090920", "#020208"], animate: "breathe", speed: 0.3 }, "#0c0c22", [
+      makeEffect("stars", { density: 1.4 }),
+      makeEffect("lava", { name: "Nebula", color: "#6a2cff", color2: "#ff3e9d", density: 0.7, size: 1.5, speed: 0.35, opacity: 0.32, blend: "lighter" }),
+      makeShape("glow", { name: "Planet glow", x: 1150, y: 300, w: 760, h: 760, fill: "#ff9a5a", opacity: 0.25 }),
+      makeShape("planet", { x: 1150, y: 300, w: 330, h: 330, fill: "#f9c784", fill2: "#a34a28", anim: anim("float", 0.25, 0.6) }),
+      makeShape("planet", { name: "Small planet", x: 330, y: 650, w: 120, h: 120, fill: "#8de8ff", fill2: "#2a3cff", anim: anim("float", 0.3, 0.5) }),
+      makeEffect("shooting", { density: 1 })])],
+    ["ocean", "Ocean depths", () => tpl("Ocean depths", { type: "linear", colors: ["#0d7a93", "#0a3f66", "#041631"], angle: 180 }, "#06243c", [
+      makeEffect("rays", { color: "#d8fbff", color2: "#9ff0ff", density: 0.9, opacity: 0.9 }),
+      makeEffect("fireflies", { name: "Plankton", color: "#9ff6ff", color2: "#ffffff", density: 0.6, size: 0.6, opacity: 0.8 }),
+      makeShape("hills", { name: "Far sand", y: 820, h: 240, fill: "#1f5a6e", fill2: "#0d3346", seed: 9, opacity: 0.85 }),
+      makeShape("hills", { name: "Sand", y: 870, h: 170, fill: "#c7a76a", fill2: "#6e5330", seed: 4 }),
+      makeSticker("🐠", { x: 380, y: 420, size: 64, anim: anim("drift", 0.9), opacity: 0.95 }),
+      makeSticker("🐟", { x: 1100, y: 560, size: 52, flipX: true, anim: anim("drift", 0.6), opacity: 0.9 }),
+      makeEffect("bubbles", { density: 0.7 })])],
+    ["sunset", "Golden hour", () => tpl("Golden hour", { type: "linear", colors: ["#1b1a4a", "#a8327a", "#ffb067"], angle: 180 }, "#2a1440", [
+      makeEffect("clouds", { color: "#ffc2d6", color2: "#ffd9b0", density: 0.5, opacity: 0.45, speed: 0.6 }),
+      makeShape("glow", { name: "Sun glow", y: 560, w: 1900, h: 520, fill: "#ffcf6b", opacity: 0.65 }),
+      makeShape("orb", { name: "Sun", y: 560, w: 270, h: 270, fill: "#ffe7a0", fill2: "#ff7a3c", glow: 50, glowColor: "#ffb347" }),
+      makeShape("waves", { name: "Sea", y: 790, h: 340, fill: "#4a2d7a", fill2: "#140a32" }),
+      makeShape("island", { name: "Island", x: 1260, y: 640, w: 420, h: 220, fill: "#1a0f2e", fill2: "#1a0f2e" })])],
+    ["hacker", "Hacker", () => tpl("Hacker", { type: "radial", colors: ["#05301a", "#011208", "#000000"] }, "#01140a", [
+      makeShape("glow", { name: "Screen glow", w: 1600, h: 900, fill: "#18ff6a", opacity: 0.12 }),
+      makeEffect("matrix", { density: 1.1 })])],
+    ["pastel", "Pastel dream", () => tpl("Pastel dream", { type: "linear", colors: ["#ffc3e1", "#cdb4ff", "#a0e7ff"], angle: 135, animate: "slide", speed: 0.35 }, "#4a2a5a", [
+      makeEffect("bokeh", { color: "#ffffff", color2: "#ffd6ec", density: 0.6, opacity: 0.55 }),
+      makeShape("hills", { name: "Far hills", y: 760, h: 300, fill: "#f6a9d2", fill2: "#e58fc0", seed: 2, opacity: 0.9 }),
+      makeShape("hills", { name: "Near hills", y: 840, h: 210, fill: "#b9a0ff", fill2: "#8f74ea", seed: 6 }),
+      makeEffect("sparkles", { color: "#ffffff", color2: "#fff3b0", density: 0.8 }),
+      makeEffect("hearts", { color: "#ff7eb6", color2: "#ffffff", density: 0.35, opacity: 0.85 })])],
+    ["haunted", "Haunted night", () => tpl("Haunted night", { type: "linear", colors: ["#0c0a1d", "#251540", "#3d1d36"], angle: 180 }, "#160c22", [
+      makeEffect("stars", { density: 0.5, opacity: 0.7 }),
+      makeShape("glow", { name: "Moon glow", x: 1200, y: 230, w: 700, h: 700, fill: "#ffe6a8", opacity: 0.35 }),
+      makeShape("fullmoon", { x: 1200, y: 230, w: 230, h: 230 }),
+      makeShape("hills", { name: "Far hills", y: 790, h: 300, fill: "#1e1433", fill2: "#120a20", seed: 13 }),
+      makeShape("castle", { x: 420, y: 630, w: 520, h: 420, fill: "#0b0714", fill2: "#ffb347" }),
+      makeEffect("fog", { opacity: 0.7, speed: 0.6 }),
+      makeShape("hills", { name: "Near hills", y: 865, h: 150, fill: "#07040d", fill2: "#000000", seed: 5 }),
+      makeSticker("🦇", { x: 820, y: 220, size: 54, anim: anim("drift", 1.2) }),
+      makeSticker("🦇", { x: 1450, y: 380, size: 40, anim: anim("drift", 0.9) }),
+      makeEffect("lightning", { density: 0.35 })])],
+    ["sakura", "Sakura dusk", () => tpl("Sakura dusk", { type: "linear", colors: ["#2a1840", "#7a3e72", "#f5b39a"], angle: 180 }, "#2a1430", [
+      makeShape("glow", { name: "Moon glow", x: 1180, y: 210, w: 600, h: 600, fill: "#ffd9e6", opacity: 0.35 }),
+      makeShape("moon", { x: 1180, y: 210, w: 170, h: 170, fill: "#ffeef4", glow: 30, glowColor: "#ffd9e6" }),
+      makeShape("mountains", { name: "Far mountains", y: 640, h: 420, fill: "#8a4f86", fill2: "#5a3060", seed: 21, opacity: 0.8 }),
+      makeShape("mountains", { name: "Near mountains", y: 760, h: 300, fill: "#4a2650", fill2: "#24112a", seed: 5 }),
+      makeEffect("petals", { density: 1.1 }),
+      makeEffect("fireflies", { color: "#ffd1e6", color2: "#ffe9a8", density: 0.4, size: 0.8 })])],
+    ["forest", "Firefly forest", () => tpl("Firefly forest", { type: "linear", colors: ["#0b1d2c", "#11393b", "#0a2a1f"], angle: 180 }, "#0b1f1f", [
+      makeEffect("stars", { density: 0.45, opacity: 0.6 }),
+      makeShape("glow", { name: "Moon glow", x: 1250, y: 170, w: 520, h: 520, fill: "#e8ffd8", opacity: 0.3 }),
+      makeShape("fullmoon", { x: 1250, y: 170, w: 130, h: 130, fill: "#f8ffe8", fill2: "#cfe0b8" }),
+      makeShape("pines", { name: "Far trees", y: 700, h: 320, fill: "#2a5a52", fill2: "#1a3a35", seed: 3, opacity: 0.75 }),
+      makeEffect("fog", { color: "#b8d8d0", color2: "#8ab0a8", opacity: 0.35, speed: 0.5 }),
+      makeShape("pines", { name: "Near trees", y: 815, h: 300, fill: "#071711", fill2: "#020806", seed: 11 }),
+      makeEffect("fireflies", { color: "#d8ff6a", color2: "#fff3a0", density: 1.2 })])],
+    ["neoncity", "Neon city", () => tpl("Neon city", { type: "linear", colors: ["#090e24", "#28164e", "#6a1a5a"], angle: 180 }, "#120e2a", [
+      makeShape("glow", { name: "City glow", y: 720, w: 2000, h: 560, fill: "#ff3ea5", opacity: 0.45 }),
+      makeShape("city", { name: "Far city", y: 680, h: 480, seed: 4, fill: "#23205a", fill2: "#ff8ae0", opacity: 0.8 }),
+      makeShape("city", { name: "Near city", y: 770, h: 400, seed: 9, fill: "#07081a", fill2: "#ffd56a" }),
+      makeEffect("fog", { color: "#c7a0ff", color2: "#8a7ad8", opacity: 0.25 }),
+      makeEffect("rain", { color: "#b5ccff", density: 1, opacity: 0.55 })])],
+    ["aurora", "Northern lights", () => tpl("Northern lights", { type: "linear", colors: ["#020818", "#06203a", "#0b3a4a"], angle: 180 }, "#06142a", [
+      makeEffect("stars", { density: 1.1 }),
+      makeEffect("aurora", { color: "#3ef0a8", color2: "#8a5cff", density: 1.1, size: 1.1 }),
+      makeShape("mountains", { y: 740, h: 360, fill: "#123049", fill2: "#06121c", seed: 13, caps: true }),
+      makeShape("pines", { name: "Forest", y: 845, h: 160, fill: "#03101a", fill2: "#01060b", seed: 2 })])],
+    ["autumn", "Autumn evening", () => tpl("Autumn evening", { type: "linear", colors: ["#ffbd6e", "#ef7a4c", "#8a2f4a"], angle: 180 }, "#3a1a1a", [
+      makeShape("glow", { name: "Sun glow", y: 470, w: 1100, h: 900, fill: "#fff0c0", opacity: 0.5 }),
+      makeShape("orb", { name: "Sun", y: 470, w: 210, h: 210, fill: "#fff3c8", fill2: "#ffc46b", glow: 40, glowColor: "#ffe0a0" }),
+      makeShape("hills", { name: "Far hills", y: 750, h: 320, fill: "#c65e2e", fill2: "#8a3a1c", seed: 8, opacity: 0.92 }),
+      makeShape("hills", { name: "Near hills", y: 845, h: 200, fill: "#6a2a14", fill2: "#3a160a", seed: 3 }),
+      makeEffect("leaves", { density: 1 })])],
+    ["lava", "Lava lamp", () => tpl("Lava lamp", { type: "linear", colors: ["#1a0526", "#3a0a3a", "#14030f"], angle: 180 }, "#1e0626", [
+      makeEffect("lava", { color: "#ff6a3c", color2: "#ff3ec8", density: 1.1, size: 1.1, speed: 0.7 }),
+      makeEffect("bokeh", { color: "#ffb347", color2: "#ff6ab4", density: 0.4, opacity: 0.3 })])]
   ];
 
   window.InaboxThemeEngine = {
