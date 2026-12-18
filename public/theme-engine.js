@@ -76,7 +76,7 @@
     return { format: "inabox-theme", v: 1, name: "", bg: { type: "linear", colors: ["#0d1330", "#2a1550", "#0a2a3a"], angle: 160, animate: "none", speed: 1 }, panel: "#10172a", layers: [], assets: {} };
   }
   function baseLayer(type, extra) {
-    return Object.assign({ id: newId(), type, name: "", x: SW / 2, y: SH / 2, scale: 1, rotation: 0, opacity: 1, blend: "source-over", glow: 0, glowColor: "", flipX: false, hidden: false, locked: false, anim: { type: "none", speed: 1, amount: 1 } }, extra || {});
+    return Object.assign({ id: newId(), type, name: "", x: SW / 2, y: SH / 2, scale: 1, rotation: 0, opacity: 1, blend: "source-over", glow: 0, glowColor: "", flipX: false, hidden: false, locked: false, depth: 0, anim: { type: "none", speed: 1, amount: 1 } }, extra || {});
   }
   function makeShape(shape, extra) {
     const scenery = SCENERY.some(s => s[0] === shape);
@@ -107,7 +107,7 @@
     return baseLayer("effect", Object.assign({ name: e[1], effect: e[0], color: e[2], color2: e[3], density: 1, speed: 1, size: 1, seed: Math.floor(Math.random() * 1e6) }, extra || {}));
   }
   function makeDrawing() { return baseLayer("drawing", { name: "Drawing", strokes: [] }); }
-  function makeImage(assetId, w, h, extra) { return baseLayer("image", Object.assign({ name: "Picture", asset: assetId, w, h, crop: "none", radius: 30 }, extra || {})); }
+  function makeImage(assetId, w, h, extra) { return baseLayer("image", Object.assign({ name: "Picture", asset: assetId, w, h, crop: "none", radius: 30, bright: 100, sat: 100, blurAmt: 0, hueShift: 0 }, extra || {})); }
 
   // Cleans a theme read from a file or storage, so only known, safe values are kept.
   function sanitizeDoc(raw) {
@@ -129,7 +129,7 @@
         id: /^[a-z0-9]{1,40}$/i.test(L.id || "") ? L.id : newId(), name: String(L.name || "").slice(0, 40),
         x: num(L.x, SW / 2, -5000, 7000), y: num(L.y, SH / 2, -5000, 7000), scale: num(L.scale, 1, 0.02, 40), rotation: num(L.rotation, 0, -3600, 3600),
         opacity: num(L.opacity, 1, 0, 1), blend: blendKinds.has(L.blend) ? L.blend : "source-over", glow: num(L.glow, 0, 0, 120), glowColor: isColor(L.glowColor) ? L.glowColor : "",
-        flipX: L.flipX === true, hidden: L.hidden === true, locked: L.locked === true,
+        flipX: L.flipX === true, hidden: L.hidden === true, locked: L.locked === true, depth: num(L.depth, 0, 0, 1),
         anim: { type: animKinds.has(L.anim && L.anim.type) ? L.anim.type : "none", speed: num(L.anim && L.anim.speed, 1, 0, 6), amount: num(L.anim && L.anim.amount, 1, 0, 6) }
       };
       let layer = null;
@@ -137,7 +137,7 @@
       else if (L.type === "text") layer = makeText(String(L.text || "").slice(0, 400), { font: FONTS.some(f => f[0] === L.font) ? L.font : FONTS[0][0], size: num(L.size, 100, 4, 2000), weight: [400, 600, 800, 900].includes(L.weight) ? L.weight : 800, color: col(L.color, "#ffffff"), color2: isColor(L.color2) ? L.color2 : "", stroke: col(L.stroke, "#000000"), strokeWidth: num(L.strokeWidth, 0, 0, 100), italic: L.italic === true, letter: num(L.letter, 0, -20, 100) });
       else if (L.type === "sticker") layer = makeSticker(String(L.emoji || "⭐").slice(0, 16), { size: num(L.size, 150, 4, 3000) });
       else if (L.type === "effect" && effectKinds.has(L.effect)) layer = makeEffect(L.effect, { color: col(L.color, "#ffffff"), color2: col(L.color2, "#ffffff"), density: num(L.density, 1, 0.05, 4), speed: num(L.speed, 1, 0, 5), size: num(L.size, 1, 0.1, 5), seed: Math.round(num(L.seed, 1, 0, 1e7)) });
-      else if (L.type === "image" && d.assets[L.asset]) layer = makeImage(L.asset, num(L.w, 400, 1, 10000), num(L.h, 300, 1, 10000), { crop: ["none", "round", "circle"].includes(L.crop) ? L.crop : "none", radius: num(L.radius, 30, 0, 2000) });
+      else if (L.type === "image" && d.assets[L.asset]) layer = makeImage(L.asset, num(L.w, 400, 1, 10000), num(L.h, 300, 1, 10000), { crop: ["none", "round", "circle"].includes(L.crop) ? L.crop : "none", radius: num(L.radius, 30, 0, 2000), bright: num(L.bright, 100, 0, 300), sat: num(L.sat, 100, 0, 300), blurAmt: num(L.blurAmt, 0, 0, 40), hueShift: num(L.hueShift, 0, -180, 180) });
       else if (L.type === "drawing") {
         layer = makeDrawing();
         layer.strokes = (Array.isArray(L.strokes) ? L.strokes : []).slice(0, 5000).map(s => {
@@ -505,7 +505,7 @@
         P.forEach((p, ci) => { const x = vx + p[0] * vw, trail = 10 + Math.floor(p[3] * 16), head = mod(p[1] * vh + t * (90 + p[2] * 160) * sp, vh + trail * fs); for (let k = 0; k < trail; k++) { const y = vy + head - k * fs; if (y < vy - fs || y > vy + vh + fs) continue; const n = Math.floor(t * 8 * sp) + k * 7 + ci * 13, gi = Math.floor(Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1 * glyphs.length); ctx.globalAlpha = (k === 0 ? 1 : (1 - k / trail) * 0.8) * L.opacity; ctx.drawImage(strip.canvas, gi * gw, k === 0 ? gw : 0, gw, gw, x - fs / 2, y - fs * 0.8, gw * scale, gw * scale); } });
         break;
       }
-      case "shooting": { const P = parts(L, Math.max(1, Math.round(5 * d)), 5); P.forEach(p => { const per = 3 + p[2] * 6, ph = mod(t * sp + p[3] * per, per), dur = 0.9; if (ph > dur) return; const k = ph / dur, sx = vx + p[0] * vw, sy = vy + p[1] * vh * 0.5, len = 260 * sz, x = sx + k * 520, y = sy + k * 260; const g = ctx.createLinearGradient(x, y, x - len, y - len * 0.5); g.addColorStop(0, L.color); g.addColorStop(1, rgba(L.color2, 0)); ctx.globalAlpha = Math.sin(k * Math.PI) * L.opacity; ctx.strokeStyle = g; ctx.lineWidth = 2.5 * sz; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len, y - len * 0.5); ctx.stroke(); }); break; }
+      case "shooting": { const P = parts(L, Math.max(2, Math.round(8 * d)), 5); ctx.lineCap = "round"; P.forEach(p => { const per = 2 + p[2] * 4, ph = mod(t * sp + p[3] * per, per), dur = 1.1; if (ph > dur) return; const k = ph / dur, sx = vx + p[0] * vw * 0.8, sy = vy + p[1] * vh * 0.45, len = 300 * sz, x = sx + k * 600, y = sy + k * 300; const g = ctx.createLinearGradient(x, y, x - len, y - len * 0.5); g.addColorStop(0, L.color); g.addColorStop(1, rgba(L.color2, 0)); const a = Math.sin(k * Math.PI) * L.opacity; ctx.globalAlpha = a * 0.35; ctx.strokeStyle = g; ctx.lineWidth = 9 * sz; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len * 0.6, y - len * 0.3); ctx.stroke(); ctx.globalAlpha = a; ctx.lineWidth = 3 * sz; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len, y - len * 0.5); ctx.stroke(); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x, y, 3.2 * sz, 0, TAU); ctx.fill(); }); break; }
       case "hearts": case "notes": {
         const P = parts(L, N(30), 5), chars = L.effect === "hearts" ? ["♥", "❤", "♥"] : ["♪", "♫", "♬", "♩"];
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -551,14 +551,24 @@
         ctx.globalCompositeOperation = prev; break;
       }
       case "lightning": {
-        const per = Math.max(1.2, 5 / Math.max(0.1, sp * d)), cyc = Math.floor(t / per), ph = t - cyc * per;
-        if (ph < 0.6) {
-          const flash = ph < 0.08 ? 1 : ph < 0.16 ? 0.3 : ph < 0.24 ? 0.8 : Math.max(0, 1 - (ph - 0.24) / 0.36);
-          ctx.globalAlpha = flash * 0.35 * L.opacity; ctx.fillStyle = L.color2; ctx.fillRect(vx, vy, vw, vh);
-          const r = rng(cyc * 7919 + L.seed); let x = vx + vw * (0.15 + r() * 0.7), y = vy;
-          ctx.globalAlpha = flash * L.opacity; ctx.strokeStyle = L.color; ctx.lineWidth = 3 * sz; ctx.shadowColor = L.color; ctx.shadowBlur = 20; ctx.beginPath(); ctx.moveTo(x, y);
-          while (y < vy + vh * (0.55 + r() * 0.3)) { x += (r() - 0.5) * 90; y += 30 + r() * 50; ctx.lineTo(x, y); }
-          ctx.stroke(); ctx.shadowBlur = 0;
+        // Dark storm clouds stay on screen; bright strikes flash every couple of seconds.
+        const per = Math.max(0.9, 3 / Math.max(0.1, sp * d)), cyc = Math.floor(t / per), ph = t - cyc * per;
+        const cl = ctx.createLinearGradient(0, vy, 0, vy + vh * 0.45);
+        cl.addColorStop(0, rgba("#05070d", 0.55 * L.opacity)); cl.addColorStop(1, rgba("#05070d", 0));
+        ctx.globalAlpha = 1; ctx.fillStyle = cl; ctx.fillRect(vx, vy, vw, vh * 0.45);
+        const puff = cloudSprite("#3a4256");
+        for (let i = 0; i < 7; i++) { const w = 520 * sz, x = vx + mod(i * vw / 6 + t * 12 * sp, vw + w) - w * 0.6, y = vy - 40 + (i % 3) * 34; ctx.globalAlpha = 0.75 * L.opacity; ctx.drawImage(puff, x, y, w, w * 0.53); }
+        if (ph < 0.7) {
+          const flash = ph < 0.08 ? 1 : ph < 0.16 ? 0.3 : ph < 0.26 ? 0.85 : Math.max(0, 1 - (ph - 0.26) / 0.44);
+          ctx.globalAlpha = flash * 0.32 * L.opacity; ctx.fillStyle = L.color2; ctx.fillRect(vx, vy, vw, vh);
+          const r = rng(cyc * 7919 + L.seed); let x = vx + vw * (0.12 + r() * 0.76), y = vy + 40;
+          const pts = [[x, y]];
+          while (y < vy + vh * (0.6 + r() * 0.3)) { x += (r() - 0.5) * 110; y += 30 + r() * 50; pts.push([x, y]); }
+          const bolt = (list, w, a) => { ctx.globalAlpha = flash * a * L.opacity; ctx.lineWidth = w; ctx.beginPath(); list.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); };
+          ctx.strokeStyle = L.color; ctx.lineCap = "round"; ctx.lineJoin = "round";
+          bolt(pts, 16 * sz, 0.18); bolt(pts, 7 * sz, 0.35); bolt(pts, 3 * sz, 1);
+          // A couple of side branches.
+          for (let k = 0; k < 2; k++) { const i0 = 1 + Math.floor(r() * (pts.length - 2)); let [bx, by] = pts[i0]; const br = [[bx, by]], dir = r() < 0.5 ? -1 : 1; for (let j = 0; j < 3; j++) { bx += dir * (20 + r() * 50); by += 25 + r() * 35; br.push([bx, by]); } bolt(br, 2 * sz, 0.7); }
         }
         break;
       }
@@ -669,17 +679,27 @@
   function spriteCanvasCtx() { if (!scratchCtx) scratchCtx = document.createElement("canvas").getContext("2d"); return scratchCtx; }
   function drawLayer(ctx, L, t, view, o) {
     if (L.hidden) return;
+    // Mouse depth: items with more depth slide further when the mouse moves.
+    const m = o.mouse, ddx = m && L.depth ? -m.x * L.depth * 70 : 0, ddy = m && L.depth ? -m.y * L.depth * 45 : 0;
     if (L.type === "effect") {
       ctx.save(); ctx.globalAlpha = L.opacity; ctx.globalCompositeOperation = L.blend || "source-over";
-      try { drawEffect(ctx, L, t, view); } catch (_) {}
+      if (ddx || ddy) ctx.translate(ddx, ddy);
+      // Shift the area too, so a moved effect still fills the screen edge to edge.
+      try { drawEffect(ctx, L, t, ddx || ddy ? { x: view.x - ddx, y: view.y - ddy, w: view.w, h: view.h } : view); } catch (_) {}
       ctx.restore(); return;
     }
     const a = animState(L, t);
     ctx.save();
     ctx.globalAlpha = clamp(L.opacity * a.alpha, 0, 1);
     ctx.globalCompositeOperation = L.blend || "source-over";
-    if (a.hue && canFilter) ctx.filter = "hue-rotate(" + a.hue.toFixed(1) + "deg)";
-    ctx.translate((a.x != null ? a.x : L.x) + a.dx, L.y + a.dy);
+    if (canFilter) {
+      let f = "";
+      if (L.type === "image") { if (L.bright != null && L.bright !== 100) f += "brightness(" + L.bright + "%) "; if (L.sat != null && L.sat !== 100) f += "saturate(" + L.sat + "%) "; if (L.blurAmt) f += "blur(" + (L.blurAmt * o.px * Math.abs(L.scale)).toFixed(1) + "px) "; }
+      const hue = (a.hue || 0) + (L.type === "image" ? (L.hueShift || 0) : 0);
+      if (hue) f += "hue-rotate(" + hue.toFixed(1) + "deg)";
+      if (f) ctx.filter = f.trim();
+    }
+    ctx.translate((a.x != null ? a.x : L.x) + a.dx + ddx, L.y + a.dy + ddy);
     ctx.rotate(rad(L.rotation + a.rot));
     const sx = L.scale * a.sx * (L.flipX ? -1 : 1), sy = L.scale * a.sy;
     ctx.scale(sx, sy);
@@ -694,6 +714,8 @@
 
   // Draws the whole theme at time t (seconds) into ctx (o.width x o.height pixels).
   // o.fit "cover" fills the screen (page background); "contain" shows the whole stage (editor).
+  const warned = new Set();
+  function warnOnce(key, e) { if (!warned.has(key)) { warned.add(key); console.warn("Theme item couldn't be drawn:", key, e); } }
   function renderFrame(ctx, doc, t, o) {
     const W = o.width, H = o.height;
     const s = o.fit === "contain" ? Math.min(W / SW, H / SH) : Math.max(W / SW, H / SH);
@@ -703,9 +725,17 @@
     ctx.clearRect(0, 0, W, H);
     ctx.setTransform(s, 0, 0, s, ox, oy);
     const view = { x: -ox / s, y: -oy / s, w: W / s, h: H / s };
-    bgFill(ctx, doc.bg, t, view);
-    const opts = { images: o.images, px: s };
-    for (const L of doc.layers) drawLayer(ctx, L, t, view, opts);
+    // One broken item must never blank the whole theme, so each part is drawn on its own.
+    ctx.save();
+    try { bgFill(ctx, doc.bg, t, view); } catch (e) { warnOnce("bg", e); ctx.fillStyle = (doc.bg && doc.bg.colors && doc.bg.colors[0]) || "#101828"; ctx.fillRect(view.x, view.y, view.w, view.h); }
+    ctx.restore();
+    const opts = { images: o.images, px: s, mouse: o.mouse || null };
+    for (const L of doc.layers) {
+      ctx.save();
+      try { drawLayer(ctx, L, t, view, opts); } catch (e) { warnOnce(L.type + ":" + (L.shape || L.effect || ""), e); }
+      ctx.restore();
+      ctx.shadowBlur = 0; ctx.filter = "none"; ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     return { s, ox, oy };
   }
@@ -745,6 +775,10 @@
     const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = performance.now();
     loadAssets(doc).then(m => { images = m; });
+    // The mouse position (-1..1) eases toward where the pointer is, for layers with depth.
+    const mouse = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
+    const onMove = e => { aim.x = e.clientX / window.innerWidth * 2 - 1; aim.y = e.clientY / window.innerHeight * 2 - 1; };
+    window.addEventListener("pointermove", onMove, { passive: true });
     function size() {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -752,19 +786,20 @@
     }
     function frame(now) {
       if (stopped) return;
-      if (!canvas.isConnected) { stopped = true; return; }
+      if (!canvas.isConnected) { stopped = true; window.removeEventListener("pointermove", onMove); return; }
       raf = requestAnimationFrame(frame);
       // Skip work while a game is open or the tab is hidden; cap at 30 frames a second.
       if (document.hidden || document.body.classList.contains("game-active")) return;
       if (now - last < 33) return;
       last = now;
       size();
-      renderFrame(ctx, current, still ? 2.2 : (now - start) / 1000, { width: canvas.width, height: canvas.height, fit: "cover", images });
+      if (!still) { mouse.x += (aim.x - mouse.x) * 0.12; mouse.y += (aim.y - mouse.y) * 0.12; }
+      renderFrame(ctx, current, still ? 2.2 : (now - start) / 1000, { width: canvas.width, height: canvas.height, fit: "cover", images, mouse });
     }
     raf = requestAnimationFrame(frame);
     return {
       canvas,
-      stop() { stopped = true; cancelAnimationFrame(raf); canvas.remove(); },
+      stop() { stopped = true; cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove); canvas.remove(); },
       update(d) { current = d; loadAssets(d).then(m => { images = m; }); }
     };
   }
@@ -798,7 +833,12 @@
   };
 
   // ---------- Starter templates ----------
-  function tpl(name, bg, panel, layers) { const d = blankDoc(); d.name = name; d.bg = Object.assign(d.bg, bg); d.panel = panel; d.layers = layers; return d; }
+  function tpl(name, bg, panel, layers) {
+    const d = blankDoc(); d.name = name; d.bg = Object.assign(d.bg, bg); d.panel = panel; d.layers = layers;
+    // Things further back move less with the mouse, which gives the starters a sense of depth.
+    layers.forEach((L, i) => { if (!L.depth) L.depth = +(0.06 + (i / Math.max(1, layers.length - 1)) * 0.3).toFixed(2); });
+    return d;
+  }
   const anim = (type, speed, amount) => ({ type, speed: speed || 1, amount: amount || 1 });
   // Each starter is built back to front: sky, far light, far scenery, near scenery, weather.
   const TEMPLATES = [
