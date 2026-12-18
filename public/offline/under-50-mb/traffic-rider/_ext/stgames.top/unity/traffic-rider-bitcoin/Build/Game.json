@@ -1,0 +1,16 @@
+{
+"companyName": "Moana Games",
+"productName": "Traffic Rider",
+"productVersion": "1.0",
+"dataUrl": "TrafficRider_Native.data.unityweb",
+"wasmCodeUrl": "TrafficRider_Native.wasm.code.unityweb",
+"wasmFrameworkUrl": "TrafficRider_Native.wasm.framework.unityweb",
+"graphicsAPI": ["WebGL 2.0","WebGL 1.0"],
+"webglContextAttributes": {"preserveDrawingBuffer": false},
+"splashScreenStyle": "Dark",
+"backgroundColor": "#231F20",
+"cacheControl": {"default": "must-revalidate"},
+"developmentBuild": false,
+"multithreading": false,
+"unityVersion": "2019.4.21f1"
+}
