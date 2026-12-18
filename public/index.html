@@ -1279,6 +1279,10 @@
     .offline-pick-bar button { padding:7px 12px; border-radius:7px; border:1px solid var(--ui-line-strong,rgba(255,255,255,.2)); background:var(--ui-raise,#151c28); color:inherit; font:600 12.5px/1.2 inherit; cursor:pointer; }
     .offline-pick-bar button.primary { background:#14b8a6; border-color:#14b8a6; color:#04110f; }
     @keyframes offlinePickPop { from { transform:translateY(8px); opacity:0 } to { transform:none; opacity:1 } }
+    html.using-pad :focus { outline:3px solid #2dd4bf !important; outline-offset:3px !important; box-shadow:0 0 0 6px rgba(45,212,191,.25) !important; }
+    html.using-pad #games .card:focus { transform:translateY(-3px) scale(1.02); }
+    .pad-hint { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:2147483000; padding:9px 14px; border-radius:10px; background:rgba(6,10,16,.92); border:1px solid rgba(45,212,191,.6); color:#e6ebf2; font:600 13px/1.35 system-ui,sans-serif; pointer-events:none; opacity:0; transition:opacity .2s; max-width:92vw; text-align:center; }
+    .pad-hint.visible { opacity:1; }
     .offline-empty { padding:14px; border:1px dashed var(--ui-line,rgba(255,255,255,.16)); border-radius:10px; color:var(--ui-muted,#9aa6b8); font-size:13px; text-align:center; }
     #install-help { position:fixed; inset:0; z-index:100650; display:none; place-items:center; padding:18px; background:rgba(3,6,12,.72); }
     #install-help.open { display:grid; }
@@ -2195,6 +2199,189 @@
     }
 
     document.getElementById("game-player-close").addEventListener("click", closeGame);
+
+    // ---- Controller support ----
+    // A gamepad can move around the site: D-pad or left stick moves between games
+    // and buttons, A picks, B goes back, Y adds/removes a favorite, X jumps to search,
+    // LB/RB change category, Start opens a random game and the right stick scrolls.
+    // While a game is open the controller belongs to the game; hold Select + Start
+    // together to leave it.
+    (function controllerSupport() {
+      if (!("getGamepads" in navigator)) return;
+      const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, SELECT: 8, START: 9, HOME: 16, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+      const hint = document.createElement("div"); hint.className = "pad-hint"; hint.setAttribute("aria-live", "polite");
+      document.body.appendChild(hint);
+      let hintTimer = null;
+      function showHint(text, ms) {
+        hint.textContent = text; hint.classList.add("visible");
+        clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.remove("visible"), ms || 3500);
+      }
+      const was = {}; // button index -> pressed last frame
+      const repeatAt = {}; // direction -> time of next repeat
+      let running = false, exitHeldSince = 0;
+      function gameOpen() { return gamePlayerModal.classList.contains("open"); }
+      function visible(el) {
+        if (!el || el.disabled || el.closest("[hidden]") || el.closest("[inert]")) return false;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return false;
+        const cs = getComputedStyle(el);
+        return cs.visibility !== "hidden" && cs.display !== "none";
+      }
+      // The open dialog on top, if any; otherwise the page.
+      function scope() {
+        const dialogs = [...document.querySelectorAll('[aria-modal="true"]')].filter(d => d !== gamePlayerModal && visible(d));
+        return dialogs.length ? dialogs[dialogs.length - 1] : document.body;
+      }
+      const FOCUSABLE = 'button, a[href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
+      function targets(root) {
+        return [...root.querySelectorAll(FOCUSABLE)].filter(el => {
+          if (!visible(el)) return false;
+          // On game cards only the card itself is a stop; Y toggles its favorite.
+          const card = el.closest("#games .card");
+          if (card && card !== el) return false;
+          return !el.closest(".pad-hint");
+        });
+      }
+      function focusEl(el) {
+        if (!el) return;
+        document.documentElement.classList.add("using-pad");
+        el.focus({ preventScroll: true });
+        el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+      }
+      function move(dir) {
+        const root = scope();
+        const list = targets(root);
+        if (!list.length) return;
+        const current = document.activeElement;
+        if (!current || current === document.body || !root.contains(current) || !list.includes(current)) {
+          // Start from the first game card on screen, or the first thing in the dialog.
+          const first = (root === document.body && list.find(el => el.matches("#games .card") && el.getBoundingClientRect().bottom > 0)) || list[0];
+          focusEl(first); return;
+        }
+        const a = current.getBoundingClientRect();
+        const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+        let best = null, bestScore = Infinity;
+        for (const el of list) {
+          if (el === current) continue;
+          const b = el.getBoundingClientRect();
+          const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+          let main, side;
+          if (dir === "right") { if (b.left < a.right - 4 && bx <= ax + 4) continue; main = bx - ax; side = by - ay; }
+          else if (dir === "left") { if (b.right > a.left + 4 && bx >= ax - 4) continue; main = ax - bx; side = by - ay; }
+          else if (dir === "down") { if (b.top < a.bottom - 4 && by <= ay + 4) continue; main = by - ay; side = bx - ax; }
+          else { if (b.bottom > a.top + 4 && by >= ay - 4) continue; main = ay - by; side = bx - ax; }
+          if (main <= 0) continue;
+          const score = main + Math.abs(side) * 2.5;
+          if (score < bestScore) { bestScore = score; best = el; }
+        }
+        if (best) focusEl(best);
+      }
+      function back() {
+        const root = scope();
+        const active = document.activeElement;
+        if (root === document.body) {
+          if (active === searchInput && searchInput.value) { searchInput.value = ""; renderGames(); return; }
+          if (active && active !== document.body) active.blur();
+          return;
+        }
+        const before = scope();
+        const esc = { key: "Escape", code: "Escape", keyCode: 27, bubbles: true, cancelable: true };
+        (active && root.contains(active) ? active : root).dispatchEvent(new KeyboardEvent("keydown", esc));
+        if (scope() !== before) return;
+        const close = [...root.querySelectorAll("button")].find(b => visible(b) && /^(close|cancel|done|no|×|✕)$/i.test((b.getAttribute("aria-label") || b.textContent || "").trim()))
+          || [...root.querySelectorAll("button")].find(b => visible(b) && /close|cancel/i.test(b.getAttribute("aria-label") || b.id || b.className));
+        if (close) close.click();
+      }
+      function press() {
+        const el = document.activeElement;
+        if (!el || el === document.body) { move("down"); return; }
+        if (el.matches('input[type="text"], input[type="search"], input:not([type]), textarea')) { el.focus(); return; }
+        el.click();
+      }
+      function favorite() {
+        const card = document.activeElement && document.activeElement.closest && document.activeElement.closest("#games .card");
+        const toggle = card && card.querySelector(".favorite-toggle");
+        if (!toggle) return;
+        const title = card.querySelector(".cover") && card.querySelector(".cover").dataset.gameTitle;
+        const url = card.querySelector(".cover") && card.querySelector(".cover").dataset.gameUrl;
+        toggle.click();
+        showHint((favoriteGameUrls.has(url) ? "\u2665 Added to favorites: " : "Removed from favorites: ") + (title || "game"), 1800);
+        // The list was redrawn; put focus back on the same game.
+        requestAnimationFrame(() => {
+          const again = [...document.querySelectorAll("#games .card")].find(c => { const cv = c.querySelector(".cover"); return cv && cv.dataset.gameUrl === url; });
+          if (again) focusEl(again);
+        });
+      }
+      function category(step) {
+        const chips = [...document.querySelectorAll(".category-chip")].filter(visible);
+        if (!chips.length) return;
+        const at = chips.findIndex(c => c.classList.contains("active"));
+        const next = chips[(Math.max(at, 0) + step + chips.length) % chips.length];
+        next.click();
+        showHint(next.textContent, 1200);
+        requestAnimationFrame(() => focusEl([...document.querySelectorAll(".category-chip")].find(c => c.classList.contains("active"))));
+      }
+      function direction(pad) {
+        const ax = pad.axes[0] || 0, ay = pad.axes[1] || 0, b = i => !!(pad.buttons[i] && pad.buttons[i].pressed);
+        if (b(PAD.UP) || ay < -0.55) return "up";
+        if (b(PAD.DOWN) || ay > 0.55) return "down";
+        if (b(PAD.LEFT) || ax < -0.55) return "left";
+        if (b(PAD.RIGHT) || ax > 0.55) return "right";
+        return "";
+      }
+      let lastDir = "";
+      function frame(now) {
+        const pads = [...navigator.getGamepads()].filter(Boolean);
+        if (!pads.length) { running = false; return; }
+        const pressed = i => pads.some(p => p.buttons[i] && p.buttons[i].pressed);
+        const tapped = i => { const on = pressed(i); const t = on && !was[i]; return t; };
+        const taps = {};
+        for (const i of Object.values(PAD)) taps[i] = tapped(i);
+        if (gameOpen()) {
+          // The game gets the controller. Select + Start (or the Home button) held for half a second leaves it.
+          if ((pressed(PAD.SELECT) && pressed(PAD.START)) || pressed(PAD.HOME)) {
+            if (!exitHeldSince) { exitHeldSince = now; showHint("Keep holding to leave the game...", 900); }
+            else if (now - exitHeldSince > 500) { exitHeldSince = 0; closeGame(); showHint("Left the game", 1200); }
+          } else exitHeldSince = 0;
+          lastDir = "";
+        } else {
+          exitHeldSince = 0;
+          const dir = pads.map(direction).find(Boolean) || "";
+          if (dir && (dir !== lastDir || now >= (repeatAt[dir] || 0))) {
+            move(dir);
+            repeatAt[dir] = now + (dir !== lastDir ? 380 : 110);
+          }
+          lastDir = dir;
+          if (taps[PAD.A]) press();
+          if (taps[PAD.B]) back();
+          if (scope() === document.body) {
+            if (taps[PAD.Y]) favorite();
+            if (taps[PAD.X]) { focusEl(searchInput); searchInput.select(); }
+            if (taps[PAD.LB]) category(-1);
+            if (taps[PAD.RB]) category(1);
+            if (taps[PAD.START]) { const random = document.getElementById("random-game-card"); if (random) random.click(); }
+          }
+          // Right stick scrolls the page or the open dialog's list.
+          const sy = pads.map(p => p.axes[3] || 0).find(v => Math.abs(v) > 0.25) || 0;
+          if (sy) {
+            const root = scope();
+            const box = root === document.body ? null : [...root.querySelectorAll("*")].find(el => el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY) && visible(el));
+            (box || document.scrollingElement).scrollBy(0, sy * 22);
+          }
+        }
+        for (const i of Object.values(PAD)) was[i] = pressed(i);
+        requestAnimationFrame(frame);
+      }
+      function start() { if (running) return; running = true; requestAnimationFrame(frame); }
+      addEventListener("gamepadconnected", event => {
+        start();
+        showHint("\uD83C\uDFAE Controller connected \u00b7 D-pad: move \u00b7 A: play \u00b7 B: back \u00b7 Y: favorite \u00b7 LB/RB: category \u00b7 Start: random \u00b7 Select+Start: leave a game", 6000);
+      });
+      addEventListener("gamepaddisconnected", () => showHint("Controller disconnected", 1800));
+      // Mouse or touch use hides the controller focus ring again.
+      addEventListener("pointerdown", () => document.documentElement.classList.remove("using-pad"), true);
+      if ([...navigator.getGamepads()].some(Boolean)) start();
+    })();
     const copyLinkButton = document.getElementById("game-player-copy-link");
     copyLinkButton.addEventListener("click", async () => {
       const link = activeGame && allGames.includes(activeGame) ? gameLinkFor(activeGame) : "";
@@ -2904,6 +3091,12 @@
     function singleGamePack(game) {
       return { id: "game-" + game.id, name: game.title, description: "A single game you picked.", version: game.version, files: game.files, games: [{ id: game.id, title: game.title, entry: game.entry, flash: game.flash }] };
     }
+    // Total size of several games, counting shared files (the Flash player) once.
+    function uniqueFileBytes(games) {
+      const seen = new Set(); let bytes = 0;
+      games.forEach(g => g.files.forEach(f => { if (!seen.has(f.path)) { seen.add(f.path); bytes += Number(f.bytes) || 0; } }));
+      return bytes;
+    }
     function gameDownloadedAnywhere(game, state) {
       return Object.values(state).some(saved => saved && saved.pack && Array.isArray(saved.pack.games) && saved.pack.games.some(g => g && g.entry === game.entry));
     }
@@ -2929,6 +3122,20 @@
       size.textContent = games.length + " games" + (doneCount ? " · " + doneCount + " downloaded" : "");
       head.append(name, size); offlinePickBox.appendChild(head);
       const p = document.createElement("p"); p.textContent = "Tick the box next to each game you want, then press Download."; offlinePickBox.appendChild(p);
+      // One button that downloads every favorite (♡) game that has an offline copy.
+      const favKeys = new Set(allGames.filter(g => favoriteGameUrls.has(String(g.url || ""))).map(g => offlineTitleKey(g.title)));
+      const favGames = games.filter(g => favKeys.has(offlineTitleKey(g.title)));
+      const favMissing = favGames.filter(g => !gameDownloadedAnywhere(g, state));
+      const favRow = document.createElement("div"); favRow.className = "offline-pack-actions";
+      const favButton = document.createElement("button"); favButton.type = "button"; favButton.className = "primary offline-fav-download";
+      if (!favoriteGameUrls.size) favButton.textContent = "\u2661 Download my favorites (no favorites yet)";
+      else if (!favGames.length) favButton.textContent = "\u2661 None of your favorites can be downloaded";
+      else if (!favMissing.length) favButton.textContent = "\u2713 All " + favGames.length + (favGames.length === 1 ? " favorite is" : " favorites are") + " downloaded";
+      else favButton.textContent = "\u2661 Download my favorites (" + favMissing.length + (favMissing.length === 1 ? " game \u00b7 " : " games \u00b7 ") + formatBytes(uniqueFileBytes(favMissing)) + ")";
+      favButton.disabled = busy || !favMissing.length || !navigator.onLine;
+      if (!favoriteGameUrls.size) favButton.title = "Tap the \u2661 on a game to add it to your favorites.";
+      favButton.addEventListener("click", () => downloadPickedGames(favMissing));
+      favRow.appendChild(favButton); offlinePickBox.appendChild(favRow);
       const search = document.createElement("input"); search.type = "search"; search.className = "offline-pick-search"; search.placeholder = "Search games..."; search.value = query; search.setAttribute("aria-label", "Search games to download");
       offlinePickBox.appendChild(search);
       const list = document.createElement("div"); list.className = "offline-pick-list";
@@ -2965,9 +3172,7 @@
       function updateBar() {
         const picked = games.filter(g => offlinePicked.has(g.id) && !gameDownloadedAnywhere(g, state));
         bar.hidden = !picked.length && !busy;
-        // Shared files (the Flash player) are only counted once.
-        const seen = new Set(); let bytes = 0;
-        picked.forEach(g => g.files.forEach(f => { if (!seen.has(f.path)) { seen.add(f.path); bytes += Number(f.bytes) || 0; } }));
+        const bytes = uniqueFileBytes(picked);
         count.textContent = busy ? "Downloading your games..." : picked.length + (picked.length === 1 ? " game picked · " : " games picked · ") + formatBytes(bytes);
         go.textContent = busy ? "Downloading..." : "Download " + picked.length + (picked.length === 1 ? " game" : " games");
         go.disabled = busy || !picked.length || !navigator.onLine;
@@ -4263,6 +4468,7 @@
           event.preventDefault(); event.stopPropagation();
           if (favoriteGameUrls.has(gameKey)) favoriteGameUrls.delete(gameKey); else favoriteGameUrls.add(gameKey);
           saveFavorites(); renderGames();
+          if (typeof renderOfflinePicker === "function" && offlinePacks) renderOfflinePicker();
         });
         cover.appendChild(favoriteButton);
 
