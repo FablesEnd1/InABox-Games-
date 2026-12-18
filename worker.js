@@ -904,6 +904,48 @@ async function handleCheck(request, env) {
   return jsonResponse({ ok:true, results });
 }
 
+// Offline game files are downloaded by the app and saved on the device. Some names make
+// the asset server answer with a redirect: a folder with "@" in its name (browsers then
+// loop on it, so 60+ games could not be downloaded), and .../index.html -> .../ (the
+// browser then saves a "redirected" copy that it refuses to open offline). Follow those
+// redirects here and answer the address that was asked for, so there is no redirect at all.
+function canonicalAssetPath(pathname) {
+  return pathname.split("/").map(seg => {
+    try { return encodeURIComponent(decodeURIComponent(seg)); } catch (_) { return seg; }
+  }).join("/");
+}
+async function serveOfflineFile(request, env, url) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  const tried = new Set();
+  let target = new URL(url.toString());
+  target.pathname = canonicalAssetPath(url.pathname);
+  let res = null;
+  for (let hop = 0; hop < 5; hop++) {
+    tried.add(target.pathname);
+    res = await env.ASSETS.fetch(new Request(target.toString(), { method: request.method, headers: request.headers }));
+    if (res.status < 300 || res.status >= 400) break;
+    const location = res.headers.get("Location");
+    if (!location) break;
+    const next = new URL(location, target);
+    next.pathname = canonicalAssetPath(next.pathname);
+    if (tried.has(next.pathname)) {
+      // The asset server sends this name back to itself. Try the other spelling of "@".
+      const alt = target.pathname.includes("%40") ? target.pathname.replace(/%40/g, "@") : target.pathname.replace(/@/g, "%40");
+      if (tried.has(alt)) break;
+      target = new URL(target.toString());
+      target.pathname = alt;
+      continue;
+    }
+    target = next;
+  }
+  if (!res || (res.status >= 300 && res.status < 400)) return notFound();
+  const headers = new Headers(res.headers);
+  headers.delete("Location");
+  return new Response(request.method === "HEAD" ? null : res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -926,6 +968,8 @@ export default {
       const livePage = await serveAppsScriptPage(env);
       if (livePage) return withLibraryIsolation(livePage, request);
     }
+
+    if (url.pathname.startsWith("/offline/")) return serveOfflineFile(request, env, url);
 
     const asset = await env.ASSETS.fetch(request);
     const headers = new Headers(asset.headers);

@@ -4,11 +4,16 @@
 // - When the device is offline, opening the app shows the saved copy of the site,
 //   its styles, pictures, game list and covers, and answers game-list requests
 //   from the saved list, so the home page and downloaded games work with no internet.
-// Nothing else is intercepted, so games, saves and the site's isolation headers
-// behave exactly as in a normal tab while online.
+// While online, pages and files come straight from the internet as in a normal tab;
+// saved copies are used only when the internet doesn't answer.
 const SHELL_CACHE = "inabox-offline-shell";
 const PACK_PREFIX = "inabox-offline-pack-";
 const OFFLINE_CATALOG_KEY = new URL("/__inabox-offline-catalog", self.location.origin).href;
+// id -> downloaded copy, written by the page: { "/g/2048": "/offline/under-50-mb/2048/" }
+const OFFLINE_MAP_KEY = new URL("/__inabox-offline-map", self.location.origin).href;
+// A "no internet" that still says online (Wi-Fi with no internet) makes requests hang.
+// Give up on the network after this long when a saved copy is ready.
+const NAV_TIMEOUT_MS = 8000;
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
@@ -17,13 +22,44 @@ function isOffline() {
   return !!(self.navigator && self.navigator.onLine === false);
 }
 
+// Some saved copies were stored from a redirected download (for example
+// .../index.html -> .../). Browsers refuse to open such a copy as a page, which showed
+// Chrome's "No internet" screen for downloaded games. Serve a clean copy instead.
+async function clean(response) {
+  if (!response || !response.redirected) return response;
+  const body = await response.blob();
+  return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+}
+
 async function fromPacks(request) {
   const names = (await caches.keys()).filter(name => name.startsWith(PACK_PREFIX));
   for (const name of names) {
     const hit = await (await caches.open(name)).match(request, { ignoreSearch: true });
-    if (hit) return hit;
+    if (hit) return clean(hit);
   }
   return null;
+}
+
+async function fetchWithTimeout(request, ms) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try { return await fetch(request, { signal: controller.signal }); }
+  finally { clearTimeout(timer); }
+}
+
+async function downloadedCopyFor(pathname) {
+  try {
+    const hit = await (await caches.open(SHELL_CACHE)).match(OFFLINE_MAP_KEY);
+    if (!hit) return "";
+    const map = await hit.json();
+    const entry = map && map[pathname.replace(/\/+$/, "")];
+    return typeof entry === "string" && entry.startsWith("/offline/") ? entry : "";
+  } catch (_) { return ""; }
+}
+
+function gameOfflinePage() {
+  return new Response("<!doctype html><meta charset=utf-8><title>No internet</title><body style='font:16px system-ui;background:#0a0f17;color:#e6ebf2;display:grid;place-items:center;height:100vh;margin:0;text-align:center;padding:20px;box-sizing:border-box'><div><p style='font-size:20px;margin:0 0 8px'>This game needs the internet</p><p style='opacity:.75;margin:0'>It isn't downloaded on this device. Connect to the internet, or pick a downloaded game.</p></div>",
+    { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
 // Files above the 25 MiB upload limit are stored as .part000, .part001, ...
@@ -53,7 +89,7 @@ async function fromParts(pathname) {
 
 async function fromShell(request) {
   const cache = await caches.open(SHELL_CACHE);
-  return cache.match(request, { ignoreSearch: true });
+  return clean(await cache.match(request, { ignoreSearch: true }));
 }
 
 function offlinePage() {
@@ -128,6 +164,7 @@ self.addEventListener("fetch", event => {
           }
         }
       }
+      if (hit) hit = await clean(hit);
       if (!hit) hit = await fromParts(url.pathname);
       if (hit) return hit;
       try { return await fetch(request); }
@@ -136,21 +173,60 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Opening the app while offline shows the saved copy of the site.
+  // Pages: the internet first. With no internet (or a connection that hangs), the home
+  // page opens the saved copy of the site, a game opens its downloaded copy, and a game
+  // that isn't downloaded shows a short message instead of the whole site inside it.
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(async () => (await caches.open(SHELL_CACHE)).match("/", { ignoreSearch: true }) || offlinePage())
-    );
+    event.respondWith((async () => {
+      const isGame = url.pathname.startsWith("/g/");
+      const inFrame = request.destination === "iframe" || request.destination === "frame";
+      const shell = await caches.open(SHELL_CACHE);
+      const copy = isGame ? await downloadedCopyFor(url.pathname) : "";
+      const saved = !isGame && !inFrame ? await shell.match("/", { ignoreSearch: true }) : null;
+      const fallback = async () => {
+        if (copy) return Response.redirect(new URL(copy, self.location.origin).href, 302);
+        if (isGame || inFrame) return gameOfflinePage();
+        return (await clean(saved)) || offlinePage();
+      };
+      const hasFallback = !!(copy || saved);
+      if (isOffline() && hasFallback) return fallback();
+      try {
+        const response = await (hasFallback ? fetchWithTimeout(request, NAV_TIMEOUT_MS) : fetch(request));
+        if (response.status >= 500 && hasFallback) return fallback();
+        // Keep the saved home page fresh after every online visit.
+        if (!isGame && !inFrame && (url.pathname === "/" || url.pathname === "/index.html") && response.ok && response.type === "basic") {
+          const copyToSave = response.clone();
+          event.waitUntil((async () => {
+            try { await shell.put("/", new Response(await copyToSave.blob(), { status: 200, headers: copyToSave.headers })); } catch (_) {}
+          })());
+        }
+        return response;
+      } catch (_) {
+        return fallback();
+      }
+    })());
     return;
   }
 
-  // Offline: serve the saved site files (styles, themes, icons, pack list) from the shell cache.
-  if (isOffline()) {
-    event.respondWith((async () => {
+  // Saved site files (styles, themes, icons, pack list): the internet first, the saved
+  // copy when there is no internet, even if the device still says it is online.
+  // Online game files and save requests are left alone.
+  if (url.pathname.startsWith("/g/") || url.pathname.startsWith("/__") || request.headers.has("range")) {
+    if (!isOffline()) return;
+  }
+  event.respondWith((async () => {
+    if (isOffline()) {
       const hit = await fromShell(request);
       if (hit) return hit;
-      try { return await fetch(request); }
-      catch (_) { return new Response("", { status: 504 }); }
-    })());
-  }
+    }
+    const saved = await fromShell(request);
+    try {
+      const response = await (saved ? fetchWithTimeout(request, NAV_TIMEOUT_MS) : fetch(request));
+      if (saved && response.status >= 500) return saved;
+      return response;
+    } catch (error) {
+      if (saved) return saved;
+      throw error;
+    }
+  })());
 });
