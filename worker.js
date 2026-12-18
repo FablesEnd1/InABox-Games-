@@ -721,7 +721,11 @@ function gameFrame(ID, FOLDER, PREFIX) {
     } catch (_) {}
   }
 }
-const GAME_FRAME_SOURCE = gameFrame.toString();
+// When the worker is deployed, the bundler adds __name(...) calls inside functions to keep
+// their names. gameFrame's source is copied into game pages, where __name doesn't exist,
+// so it crashed there (saves weren't kept per game and file addresses weren't fixed).
+// Give the copied source its own harmless __name.
+const GAME_FRAME_SOURCE = "(function (__name) { return " + gameFrame.toString() + "; })(function (f) { return f; })";
 
 function gameFrameTag(id, folder, prefix) {
   return "<script>(" + GAME_FRAME_SOURCE + ")(" + JSON.stringify(id) + "," + JSON.stringify(folder || "") + "," +
@@ -914,36 +918,38 @@ function canonicalAssetPath(pathname) {
     try { return encodeURIComponent(decodeURIComponent(seg)); } catch (_) { return seg; }
   }).join("/");
 }
+function strictAssetPath(pathname) {
+  return canonicalAssetPath(pathname).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+}
 async function serveOfflineFile(request, env, url) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
-  const tried = new Set();
-  let target = new URL(url.toString());
-  target.pathname = canonicalAssetPath(url.pathname);
-  let res = null;
-  for (let hop = 0; hop < 5; hop++) {
-    tried.add(target.pathname);
-    res = await env.ASSETS.fetch(new Request(target.toString(), { method: request.method, headers: request.headers }));
-    if (res.status < 300 || res.status >= 400) break;
-    const location = res.headers.get("Location");
-    if (!location) break;
-    const next = new URL(location, target);
-    next.pathname = canonicalAssetPath(next.pathname);
-    if (tried.has(next.pathname)) {
-      // The asset server sends this name back to itself. Try the other spelling of "@".
-      const alt = target.pathname.includes("%40") ? target.pathname.replace(/%40/g, "@") : target.pathname.replace(/@/g, "%40");
-      if (tried.has(alt)) break;
-      target = new URL(target.toString());
-      target.pathname = alt;
-      continue;
+  const spellings = [...new Set([
+    canonicalAssetPath(url.pathname),
+    url.pathname,
+    strictAssetPath(url.pathname),
+    canonicalAssetPath(url.pathname).replace(/%40/g, "@")
+  ])];
+  let last = null;
+  for (const start of spellings) {
+    const seen = new Set();
+    let target = new URL(url.toString());
+    target.pathname = start;
+    for (let hop = 0; hop < 4 && !seen.has(target.pathname); hop++) {
+      seen.add(target.pathname);
+      const res = await env.ASSETS.fetch(new Request(target.toString(), { method: request.method, headers: request.headers }));
+      const location = res.status >= 300 && res.status < 400 ? res.headers.get("Location") : null;
+      if (!location) {
+        if (res.status === 404) { last = res; break; }
+        const headers = new Headers(res.headers);
+        headers.delete("Location");
+        return new Response(request.method === "HEAD" ? null : res.body, { status: res.status, statusText: res.statusText, headers });
+      }
+      target = new URL(location, target);
     }
-    target = next;
   }
-  if (!res || (res.status >= 300 && res.status < 400)) return notFound();
-  const headers = new Headers(res.headers);
-  headers.delete("Location");
-  return new Response(request.method === "HEAD" ? null : res.body, { status: res.status, statusText: res.statusText, headers });
+  return last && last.status === 404 ? last : notFound();
 }
 
 export default {
