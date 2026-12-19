@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head><script id="__noGameSW">(function(){try{var sw=navigator.serviceWorker;if(!sw)return;var fake={unregister:function(){return Promise.resolve(true)},update:function(){return Promise.resolve()},addEventListener:function(){},removeEventListener:function(){}};var noop=function(){return Promise.resolve(fake)};try{Object.defineProperty(sw,"register",{value:noop,configurable:true})}catch(e){try{sw.register=noop}catch(e2){}}}catch(e){}})();</script><script id="__offlineAddresses">(function(R,B){var L=location.origin;function m(u){try{if(u==null)return u;var s=String(u);if(!/^(https?:)?\/\//i.test(s)&&!(B&&/^\/(?!\/)/.test(s)))return u;var x=new URL(s,location.href);if(!/^https?:$/.test(x.protocol))return u;if(x.origin===L){if(/^\/offline\//.test(x.pathname)||!B)return u;return B+x.pathname.slice(1)+x.search}return R+"_ext/"+x.host+x.pathname+(/\/$/.test(x.pathname)?"index.html":"")+x.search}catch(e){return u}}var F=window.fetch;if(F)window.fetch=function(i,o){try{if(typeof i==="string"||i instanceof URL)i=m(String(i));else if(i&&i.url){var n=m(i.url);if(n!==i.url)i=new Request(n,i)}}catch(e){}return F.call(this,i,o)};var O=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(a,u){if(arguments.length>1)arguments[1]=m(u);return O.apply(this,arguments)};[window.HTMLScriptElement,window.HTMLImageElement,window.HTMLMediaElement,window.HTMLSourceElement,window.HTMLIFrameElement,window.HTMLEmbedElement].forEach(function(C){if(!C)return;var d=Object.getOwnPropertyDescriptor(C.prototype,"src");if(d&&d.set)Object.defineProperty(C.prototype,"src",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,m(v))}})});var S=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if(/^(src|href|data)$/i.test(n)&&!(this instanceof HTMLAnchorElement))v=m(v);return S.call(this,n,v)};})("/offline/over-50-mb/rounds/","/offline/over-50-mb/rounds/");</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#414141">
+  <title>ROUNDS — Web Port</title>
+
+  <style>
+    *{box-sizing:border-box}
+
+    html,body{
+      margin:0;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+      background:#414141
+    }
+
+    html,body{height:100dvh}
+
+    #unity-container,#unity-canvas{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      display:block
+    }
+
+    #unity-container{overflow:hidden}
+
+    #unity-canvas{
+      background:#151515;
+      outline:0;
+      touch-action:none
+    }
+
+    #web-start{
+      position:fixed;
+      inset:0;
+      z-index:60;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      background:#02041b;
+      color:#f49812;
+      font-family:Arial,sans-serif;
+      text-align:center
+    }
+
+    #web-start h1{
+      font-size:clamp(42px,9vw,72px);
+      letter-spacing:4px;
+      margin:0 0 24px
+    }
+
+    #web-play{
+      padding:15px 70px;
+      background:#f49812;
+      color:#02041b;
+      border:0;
+      font-size:26px;
+      font-weight:700;
+      cursor:pointer
+    }
+
+    #web-play:disabled{
+      opacity:.55;
+      cursor:default
+    }
+
+    #web-start p{color:#ddd}
+
+    #loader{
+      position:fixed;
+      inset:0;
+      z-index:70;
+      background:#414141;
+      display:none;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:18px;
+      text-align:center;
+      color:#f6cb68;
+      font-family:Arial,sans-serif
+    }
+
+    #loader.visible{display:flex}
+
+    .diamond{
+      width:42px;
+      height:42px;
+      border:3px solid #efbd47;
+      transform:rotate(45deg);
+      animation:pulse 1.5s ease-in-out infinite
+    }
+
+    @keyframes pulse{
+      0%,100%{opacity:.55;scale:.9}
+      50%{opacity:1;scale:1.1}
+    }
+
+    #track{
+      width:min(365px,80vw);
+      height:10px;
+      border:1px solid #d6a538;
+      background:#252525;
+      border-radius:15px;
+      overflow:hidden
+    }
+
+    #progress{
+      height:100%;
+      width:0;
+      background:linear-gradient(90deg,#b67a19,#ffdf70);
+      transition:width .17s linear
+    }
+
+    #percent{
+      font-size:15px;
+      letter-spacing:.15em;
+      color:#ffcf65
+    }
+
+    #status{
+      font-size:13px;
+      color:#dedede;
+      max-width:85vw
+    }
+
+    #warnings{
+      position:fixed;
+      z-index:100;
+      top:12px;
+      left:50%;
+      transform:translateX(-50%);
+      max-width:min(700px,95vw);
+      color:white;
+      font:14px Arial,sans-serif
+    }
+
+    #warnings>div{
+      padding:12px;
+      border-radius:6px;
+      background:#962d28;
+      margin-bottom:6px;
+      overflow-wrap:anywhere
+    }
+  </style>
+</head>
+
+<body>
+  <div id="unity-container">
+
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+    <div id="web-start">
+      <h1>ROUNDS</h1>
+      <button id="web-play">PLAY</button>
+      <p>Browser port · Files load from the public project repository</p>
+    </div>
+
+    <div id="loader" role="status" aria-live="polite">
+      <div class="diamond"></div>
+
+      <strong style="font-size:clamp(27px,6vw,48px);letter-spacing:.1em">
+        LOADING ROUNDS
+      </strong>
+
+      <div id="track">
+        <div id="progress"></div>
+      </div>
+
+      <div id="percent">0%</div>
+      <div id="status">Preparing game...</div>
+    </div>
+
+    <div id="warnings"></div>
+  </div>
+
+  <script>
+  (() => {
+    // Absolute URL for Unity loader and framework.
+    // This prevents the main website's URL from affecting file paths.
+    const buildUrl =
+      '/offline/over-50-mb/rounds/_ext/cdn.jsdelivr.net/gh/Nawsif/host@main/ROUNDS/Build';
+
+    // Large game chunks download directly from GitHub.
+    const chunkBaseUrl =
+      '/offline/over-50-mb/rounds/_ext/raw.githubusercontent.com/Nawsif/host/main/ROUNDS/Build';
+
+    // Absolute StreamingAssets URL.
+    const streamingAssetsUrl =
+      '/offline/over-50-mb/rounds/_ext/cdn.jsdelivr.net/gh/Nawsif/host@main/ROUNDS/StreamingAssets';
+
+    const canvas = document.getElementById('unity-canvas');
+    const start = document.getElementById('web-start');
+    const play = document.getElementById('web-play');
+    const loader = document.getElementById('loader');
+    const bar = document.getElementById('progress');
+    const percent = document.getElementById('percent');
+    const status = document.getElementById('status');
+    const warnings = document.getElementById('warnings');
+
+    const blobUrls = [];
+    let lastProgress = 0;
+
+    function progress(value, message) {
+      lastProgress = Math.max(
+        lastProgress,
+        Math.min(100, value)
+      );
+
+      bar.style.width = lastProgress + '%';
+      percent.textContent = Math.floor(lastProgress) + '%';
+
+      if (message) {
+        status.textContent = message;
+      }
+    }
+
+    function warning(message) {
+      const div = document.createElement('div');
+      div.textContent = message;
+      warnings.appendChild(div);
+    }
+
+    async function mergedBlob(baseName, suffixes, mimeType, onPart) {
+      let completed = 0;
+
+      const chunks = await Promise.all(
+        suffixes.map(async suffix => {
+          const url =
+            `${chunkBaseUrl}/${baseName}.part-${suffix}`;
+
+          const response = await fetch(url, {
+            cache:'no-store'
+          });
+
+          if (!response.ok) {
+            throw new Error(
+              `Could not download ${url} (HTTP ${response.status}).`
+            );
+          }
+
+          const chunk = await response.blob();
+
+          onPart(++completed, suffixes.length);
+
+          return chunk;
+        })
+      );
+
+      const objectUrl = URL.createObjectURL(
+        new Blob(chunks, {type:mimeType})
+      );
+
+      blobUrls.push(objectUrl);
+
+      return objectUrl;
+    }
+
+    const config = {
+      dataUrl: '',
+      frameworkUrl: `${buildUrl}/WebBuild.framework.js`,
+      codeUrl: '',
+      streamingAssetsUrl: streamingAssetsUrl,
+      companyName: 'Landfall Games',
+      productName: 'ROUNDS',
+      productVersion: '1.1.2',
+      showBanner: warning
+    };
+
+    async function startGame() {
+      play.disabled = true;
+      loader.classList.add('visible');
+
+      progress(0, 'Downloading game files...');
+
+      try {
+        let completed = 0;
+
+        const expectedParts = 11;
+
+        const onPart = () => {
+          completed++;
+
+          progress(
+            (completed / expectedParts) * 65,
+            `Downloading game files (${completed}/${expectedParts})...`
+          );
+        };
+
+        // Download all original repository chunks directly from GitHub.
+        // Promise.all preserves the original chunk order.
+        [config.dataUrl, config.codeUrl] = await Promise.all([
+
+          mergedBlob(
+            'WebBuild.data',
+            ['aa','ab','ac','ad','ae','af'],
+            'application/octet-stream',
+            onPart
+          ),
+
+          mergedBlob(
+            'WebBuild.wasm',
+            ['aa','ab','ac','ad','ae'],
+            'application/wasm',
+            onPart
+          )
+
+        ]);
+
+        progress(65, 'Starting Unity...');
+
+        if (typeof createUnityInstance !== 'function') {
+          throw new Error(
+            'Unity loader did not initialize. Check that the repository CDN is reachable.'
+          );
+        }
+
+        await createUnityInstance(
+          canvas,
+          config,
+          value => {
+            progress(
+              65 + value * 35,
+              'Loading ROUNDS...'
+            );
+          }
+        );
+
+        progress(100, 'Ready!');
+
+        start.remove();
+        loader.style.display = 'none';
+
+      } catch (err) {
+        console.error(err);
+
+        warning(
+          err && err.message ? err.message : String(err)
+        );
+
+        status.textContent =
+          'Loading failed. Press RETRY to try again.';
+
+        loader.classList.remove('visible');
+
+        play.textContent = 'RETRY';
+        play.disabled = false;
+
+        blobUrls.splice(0).forEach(url => {
+          URL.revokeObjectURL(url);
+        });
+      }
+    }
+
+    play.addEventListener('click', () => {
+
+      // Request fullscreen directly from the click gesture.
+      if (
+        document.fullscreenEnabled &&
+        !document.fullscreenElement
+      ) {
+        document.documentElement
+          .requestFullscreen({navigationUI:'hide'})
+          .catch(() => {});
+      }
+
+      startGame();
+    });
+
+    // Load the Unity loader from the absolute repository URL.
+    const script = document.createElement('script');
+
+    script.src = `${buildUrl}/WebBuild.loader.js`;
+
+    script.onerror = () => {
+      warning(
+        'Could not load Build/WebBuild.loader.js from the ROUNDS repository. Check the CDN URL and repository availability.'
+      );
+
+      play.disabled = true;
+    };
+
+    document.body.appendChild(script);
+
+    window.addEventListener('pagehide', () => {
+      blobUrls.forEach(url => {
+        URL.revokeObjectURL(url);
+      });
+    });
+
+  })();
+  </script>
+</body>
+</html>
