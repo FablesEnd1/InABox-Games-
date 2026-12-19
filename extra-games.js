@@ -225,6 +225,7 @@ export default {
  "x-summer-cycle": {
   "title": "Summer Cycle",
   "url": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/index.html",
+  "local": "/offline/under-50-mb/summer-cycle/index.html",
   "root": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/",
   "mode": "site",
   "categories": [

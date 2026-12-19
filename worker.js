@@ -769,6 +769,11 @@ async function handleGame(request, env, url) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
+  // Games replaced by a copy kept on this site ("local" is a path here): open that
+  // copy. "url" stays the address the game list knows the game by.
+  if (game.local) {
+    return new Response(null, { status: 302, headers: { Location: game.local + (url.search || ""), "Cache-Control": "no-store" } });
+  }
   const { folder, page, search } = gameFolder(game);
   if (m[2] === undefined) {
     // /g/<id>: go to the game's page inside its folder (so the page's own
@@ -979,6 +984,35 @@ async function isolatedEntries(env, url) {
   isolatedEntriesCache = { at: now, set };
   return set;
 }
+// Files over 25 MiB are stored as <name>.part000, .part001, ... (see tools/offline-manifest.js).
+// Downloaded games are joined by the app's service worker; for games played online
+// from here, join the pieces into one response.
+async function joinedFromR2(request, env, key) {
+  const sizes = [];
+  for (let i = 0; i < 40; i++) {
+    let head;
+    try { head = await fetch(await r2SignedRequest(env, "HEAD", key + ".part" + String(i).padStart(3, "0"), "")); } catch (_) { return null; }
+    if (head.status !== 200) break;
+    sizes.push(Number(head.headers.get("Content-Length")) || 0);
+  }
+  if (!sizes.length) return null;
+  const ext = (key.split(".").pop() || "").toLowerCase();
+  const headers = new Headers({ "Content-Type": R2_TYPES[ext] || "application/octet-stream", "Cache-Control": "public, max-age=86400" });
+  if (sizes.every(n => n > 0)) headers.set("Content-Length", String(sizes.reduce((a, b) => a + b, 0)));
+  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
+  const { readable, writable } = new TransformStream();
+  (async () => {
+    try {
+      for (let i = 0; i < sizes.length; i++) {
+        const part = await fetch(await r2SignedRequest(env, "GET", key + ".part" + String(i).padStart(3, "0"), ""));
+        if (part.status !== 200 || !part.body) throw new Error("missing part");
+        await part.body.pipeTo(writable, { preventClose: true });
+      }
+      await writable.close();
+    } catch (e) { try { await writable.abort(e); } catch (_) {} }
+  })();
+  return new Response(readable, { status: 200, headers });
+}
 async function serveFromR2(request, env, url) {
   let key = url.pathname.slice(1);
   try { key = key.split("/").map(decodeURIComponent).join("/"); } catch (_) { return null; }
@@ -987,6 +1021,10 @@ async function serveFromR2(request, env, url) {
   let res;
   try { res = await fetch(await r2SignedRequest(env, request.method === "HEAD" ? "HEAD" : "GET", key, range)); }
   catch (_) { return null; }
+  if (res.status === 404 && !/\.part\d{3}$/.test(key)) {
+    const joined = await joinedFromR2(request, env, key);
+    if (joined) return joined;
+  }
   if (res.status !== 200 && res.status !== 206) return null;
   const ext = (key.split(".").pop() || "").toLowerCase();
   const headers = new Headers();
