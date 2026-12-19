@@ -3058,7 +3058,7 @@
           if (Array.isArray(data && data.files)) data.files.forEach(p => { if (typeof p === "string" && p.startsWith("/") && !paths.includes(p)) paths.push(p); });
         }
       } catch (_) {}
-      await offlinePool(paths, 6, async path => {
+      await offlinePool(paths, 12, async path => {
         const response = await fetch(path, { cache: "no-store" });
         if (response.ok) await cache.put(path, await savable(response));
       });
@@ -3078,7 +3078,7 @@
             // Cards load the smaller copy of some covers, so save the address they use.
             if (picture) for (const url of [smallerCoverUrl(picture), picture]) if (!covers.includes(url)) covers.push(url);
           }
-          await offlinePool(covers, 6, async url => {
+          await offlinePool(covers, 12, async url => {
             if (await cache.match(url)) return;
             const picture = await fetch(url, { mode: "no-cors" });
             if (picture && (picture.ok || picture.type === "opaque")) await cache.put(url, picture);
@@ -3126,7 +3126,9 @@
             show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...");
           }
         };
-        await Promise.all([worker(), worker(), worker(), worker()]);
+        // Most files are small, so one download at a time waits on the network
+        // for each file. 24 downloads at once hides that wait and is much faster.
+        await Promise.all(Array.from({ length: 24 }, worker));
         // Swap the finished download in, so a failed update never breaks a working pack.
         const finished = await caches.open(temp);
         const target = await caches.open(cacheName);
