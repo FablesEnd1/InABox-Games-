@@ -1,5 +1,0 @@
-// localStorage can be unavailable (private mode, sandboxed frames) - never let it break the game
-export const store = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
-};

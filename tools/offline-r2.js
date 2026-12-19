@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-// Moves offline games that are too big for the site's own files into the R2 bucket.
+// Moves offline games into the R2 bucket (all offline games are stored there).
 //
 //   R2_KEY_FILE=keys.json node tools/offline-r2.js <game id> [<game id> ...]
+//   R2_KEY_FILE=keys.json node tools/offline-r2.js --all
+//
+// --all moves every folder under public/offline/ (every game and _shared/).
 //
 // Run it after tools/offline-manifest.js has added the games (so big files are
 // already split into pieces). For each game it uploads every file under
@@ -81,25 +84,36 @@ function walk(dir, base, out) {
 }
 
 (async () => {
-  const ids = process.argv.slice(2);
-  if (!ids.length) { console.error("usage: R2_KEY_FILE=keys.json node tools/offline-r2.js <game id> ..."); process.exit(1); }
-  for (const id of ids) {
-    const pack = ["over-50-mb", "under-50-mb"].find(p => fs.existsSync(path.join(OFFLINE_DIR, p, id)));
-    if (!pack) { console.log(id + ": no saved folder"); continue; }
-    const dir = path.join(OFFLINE_DIR, pack, id);
+  const args = process.argv.slice(2);
+  if (!args.length) { console.error("usage: R2_KEY_FILE=keys.json node tools/offline-r2.js <game id> ... | --all"); process.exit(1); }
+  // Folders to move, relative to public/offline/.
+  const dirs = [];
+  const sub = d => fs.existsSync(path.join(OFFLINE_DIR, d)) ? fs.readdirSync(path.join(OFFLINE_DIR, d)).filter(n => fs.statSync(path.join(OFFLINE_DIR, d, n)).isDirectory()).map(n => d + "/" + n) : [];
+  if (args.includes("--all")) {
+    for (const d of fs.readdirSync(OFFLINE_DIR)) if (fs.statSync(path.join(OFFLINE_DIR, d)).isDirectory()) dirs.push(...sub(d));
+  } else {
+    for (const id of args) {
+      const pack = ["over-50-mb", "under-50-mb"].find(p => fs.existsSync(path.join(OFFLINE_DIR, p, id)));
+      if (pack) dirs.push(pack + "/" + id); else console.log(id + ": no saved folder");
+    }
+  }
+  let total = 0;
+  for (const d of dirs) {
+    const dir = path.join(OFFLINE_DIR, d);
     const files = walk(dir, "", []);
     let done = 0, bytes = 0;
     const queue = files.slice();
-    await Promise.all(Array.from({ length: 6 }, async () => {
+    await Promise.all(Array.from({ length: 8 }, async () => {
       while (queue.length) {
         const rel = queue.shift();
         const full = path.join(dir, rel);
-        await put("offline/" + pack + "/" + id + "/" + rel, full);
+        await put("offline/" + d + "/" + rel, full);
         bytes += fs.statSync(full).size;
-        if (++done % 100 === 0) console.log("  " + id + ": " + done + "/" + files.length);
+        if (++done % 500 === 0) console.log("  " + d + ": " + done + "/" + files.length);
       }
     }));
     fs.rmSync(dir, { recursive: true, force: true });
-    console.log(id + ": " + files.length + " files, " + Math.round(bytes / 1048576) + " MB in R2");
+    total += bytes;
+    console.log(d + ": " + files.length + " files, " + Math.round(bytes / 1048576) + " MB in R2 (" + Math.round(total / 1073741824 * 10) / 10 + " GB so far)");
   }
 })().catch(e => { console.error(e.message); process.exit(1); });

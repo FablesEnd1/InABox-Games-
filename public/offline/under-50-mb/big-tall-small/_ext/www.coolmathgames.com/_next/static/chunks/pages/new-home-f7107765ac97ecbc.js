@@ -1,1 +1,0 @@
-(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[7038],{3608:(_,e,n)=>{(window.__NEXT_P=window.__NEXT_P||[]).push(["/new-home",function(){return n(92046)}])},92046:(_,e,n)=>{"use strict";n.r(e),n.d(e,{__N_SSG:()=>s,default:()=>w});var u=n(1906),s=!0;let w=u.U}},_=>{_.O(0,[6805,4820,8230,2927,261,9047,4331,4328,1906,636,6593,8792],()=>_(_.s=3608)),_N_E=_.O()}]);
