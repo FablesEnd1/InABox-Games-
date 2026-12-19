@@ -3104,9 +3104,19 @@
         await caches.delete(temp);
         const cache = await caches.open(temp);
         const queue = pack.files.slice();
+        // Updating a pack: files already saved on this device are reused, so only
+        // new and changed games are downloaded.
+        const previous = await caches.open(cacheName);
         const worker = async () => {
           while (queue.length) {
             const file = queue.shift();
+            const old = await previous.match(file.path);
+            if (old && Number(old.headers.get("Content-Length") || file.bytes) === Number(file.bytes)) {
+              await cache.put(file.path, await savable(old));
+              done += Number(file.bytes) || 1;
+              show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...");
+              continue;
+            }
             const response = await fetchOfflineFile(file.path, controller.signal);
             if (response && !response.ok) throw new Error("Couldn't download " + file.path + " (" + response.status + ").");
             if (response) await cache.put(file.path, response);

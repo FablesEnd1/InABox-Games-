@@ -7,8 +7,8 @@ internet.
 
 ## Packs
 
-- `under-50-mb` — games under 50 MB each (162 games).
-- `over-50-mb` — larger games (27 games).
+- `under-50-mb` — games under 50 MB each (221 games).
+- `over-50-mb` — larger games (40 games).
 - `all-games` — every game from both packs. It uses the same file paths as the two
   packs, so a browser that already saved one pack does not store those files again.
 
@@ -54,3 +54,18 @@ Only paths under `/offline/` are served offline.
 
 Only add games you have the right to redistribute (open-source licenses, your own
 games, or written permission).
+
+## Adding more games
+
+`tools/offline-capture.js` makes offline copies of games that don't have one yet:
+
+    node tools/offline-capture.js <games.json>     # the site's getGames result
+    node tools/offline-manifest.js                 # adds the kept games to the packs
+
+It opens each game in Chromium, records every file the game loads, saves them under
+`/offline/<pack>/<id>/` (files from other websites under `_ext/<host>/`), and then
+opens the saved copy with the internet blocked. A copy is kept only if the game
+still shows up and none of its own files are missing; check the kept games by eye
+too (`CAPTURE_SHOTS=<folder>` saves a screenshot of each). Results, with the reason
+for each game that wasn't kept, are in `tools/offline-capture-results.json`.
+Updating a pack reuses the files already saved on the device.
