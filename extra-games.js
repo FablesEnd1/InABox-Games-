@@ -13,18 +13,6 @@ export default {
   "license": "GPL-3.0",
   "source": "https://github.com/Hextris/hextris"
  },
- "x-a-dark-room": {
-  "title": "A Dark Room",
-  "url": "https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@gh-pages/index.html",
-  "root": "https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@gh-pages/",
-  "mode": "site",
-  "categories": [
-   "Adventure",
-   "Idle & Clicker"
-  ],
-  "license": "MPL-2.0",
-  "source": "https://github.com/doublespeakgames/adarkroom"
- },
  "x-hexgl": {
   "title": "HexGL",
   "url": "https://cdn.jsdelivr.net/gh/BKcore/HexGL@master/index.html",
@@ -47,18 +35,6 @@ export default {
   ],
   "license": "CC-BY-NC-SA-3.0",
   "source": "https://github.com/AlexNisnevich/untrusted"
- },
- "x-elevator-saga": {
-  "title": "Elevator Saga",
-  "url": "https://cdn.jsdelivr.net/gh/magwo/elevatorsaga@gh-pages/index.html",
-  "root": "https://cdn.jsdelivr.net/gh/magwo/elevatorsaga@gh-pages/",
-  "mode": "site",
-  "categories": [
-   "Puzzle",
-   "Strategy"
-  ],
-  "license": "MIT",
-  "source": "https://github.com/magwo/elevatorsaga"
  },
  "x-trimps": {
   "title": "Trimps",
@@ -95,18 +71,6 @@ export default {
   "license": "MIT",
   "source": "https://github.com/jackrugile/radius-raid-js13k"
  },
- "x-space-huggers": {
-  "title": "Space Huggers",
-  "url": "https://cdn.jsdelivr.net/gh/KilledByAPixel/SpaceHuggers@master/index.html",
-  "root": "https://cdn.jsdelivr.net/gh/KilledByAPixel/SpaceHuggers@master/",
-  "mode": "site",
-  "categories": [
-   "Platformer",
-   "Shooter"
-  ],
-  "license": "GPL-3.0",
-  "source": "https://github.com/KilledByAPixel/SpaceHuggers"
- },
  "x-astray": {
   "title": "Astray",
   "url": "https://cdn.jsdelivr.net/gh/wwwtyro/Astray@gh-pages/index.html",
@@ -129,17 +93,6 @@ export default {
   ],
   "license": "MIT",
   "source": "https://github.com/pshenok/server-survival"
- },
- "x-civis": {
-  "title": "Civis",
-  "url": "https://cdn.jsdelivr.net/gh/Venerons/civis@master/index.html",
-  "root": "https://cdn.jsdelivr.net/gh/Venerons/civis@master/",
-  "mode": "site",
-  "categories": [
-   "Strategy"
-  ],
-  "license": "GPL-3.0",
-  "source": "https://github.com/Venerons/civis"
  },
  "x-mahjong-solitaire": {
   "title": "Mahjong Solitaire",
