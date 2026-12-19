@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+<head><script id="__noGameSW">(function(){try{var sw=navigator.serviceWorker;if(!sw)return;var fake={unregister:function(){return Promise.resolve(true)},update:function(){return Promise.resolve()},addEventListener:function(){},removeEventListener:function(){}};var noop=function(){return Promise.resolve(fake)};try{Object.defineProperty(sw,"register",{value:noop,configurable:true})}catch(e){try{sw.register=noop}catch(e2){}}}catch(e){}})();</script><script id="__offlineAddresses">(function(R,B){var L=location.origin;function m(u){try{if(u==null)return u;var s=String(u);if(!/^(https?:)?\/\//i.test(s)&&!(B&&/^\/(?!\/)/.test(s)))return u;var x=new URL(s,location.href);if(!/^https?:$/.test(x.protocol))return u;if(x.origin===L){if(/^\/offline\//.test(x.pathname)||!B)return u;return B+x.pathname.slice(1)+x.search}return R+"_ext/"+x.host+x.pathname+(/\/$/.test(x.pathname)?"index.html":"")+x.search}catch(e){return u}}var F=window.fetch;if(F)window.fetch=function(i,o){try{if(typeof i==="string"||i instanceof URL)i=m(String(i));else if(i&&i.url){var n=m(i.url);if(n!==i.url)i=new Request(n,i)}}catch(e){}return F.call(this,i,o)};var O=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(a,u){if(arguments.length>1)arguments[1]=m(u);return O.apply(this,arguments)};[window.HTMLScriptElement,window.HTMLImageElement,window.HTMLMediaElement,window.HTMLSourceElement,window.HTMLIFrameElement,window.HTMLEmbedElement].forEach(function(C){if(!C)return;var d=Object.getOwnPropertyDescriptor(C.prototype,"src");if(d&&d.set)Object.defineProperty(C.prototype,"src",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,m(v))}})});var S=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if(/^(src|href|data)$/i.test(n)&&!(this instanceof HTMLAnchorElement))v=m(v);return S.call(this,n,v)};})("/offline/over-50-mb/celeste/","/offline/over-50-mb/celeste/");</script>
+    <base href="/offline/over-50-mb/celeste/_ext/cdn.jsdelivr.net/gh/web-ports/celeste@4f043a5ce121b74dc54ce56d74f213a2eeea6b4e/">
+
+    <title>CelesteWasm</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" type="image/x-icon" href="assets/app.ico">
+    <link rel="prefetch" id="mountainsrc" href="assets/mountain.png">
+    <link rel="stylesheet" href="styles.css">
+
+    <link
+        href="/offline/over-50-mb/celeste/_ext/fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=Inter:wght@100..900&family=Material+Symbols+Rounded&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        #loading-textt {
+            color: white !important;
+            font-size: 24px !important;
+            font-family: Arial, sans-serif !important;
+            text-align: center;
+            margin-top: 25px !important;
+        }
+
+        #celeste-error {
+            display: none;
+            position: fixed;
+            z-index: 999999;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            max-height: 40vh;
+            overflow: auto;
+            padding: 14px;
+            color: #ffbaba;
+            background: #260909;
+            border: 1px solid #ff4444;
+            border-radius: 8px;
+            font: 13px monospace;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        #celeste-error button {
+            margin-top: 10px;
+            padding: 7px 12px;
+        }
+    </style>
+
+    <script>
+        window.addEventListener("error", function (e) {
+            var box = document.getElementById("celeste-error");
+            var output = document.getElementById("celeste-error-text");
+            if (!box || !output) return;
+
+            box.style.display = "block";
+
+            if (e.target && e.target !== window) {
+                output.textContent +=
+                    "RESOURCE ERROR: " +
+                    (e.target.src || e.target.href || "Unknown resource") +
+                    "\n\n";
+            } else {
+                output.textContent +=
+                    "JAVASCRIPT ERROR: " + e.message +
+                    "\nFile: " + (e.filename || "Unknown") +
+                    "\nLine: " + (e.lineno || "Unknown") +
+                    "\n\n";
+            }
+        }, true);
+
+        window.addEventListener("unhandledrejection", function (e) {
+            var box = document.getElementById("celeste-error");
+            var output = document.getElementById("celeste-error-text");
+            if (!box || !output) return;
+
+            box.style.display = "block";
+            output.textContent +=
+                "PROMISE ERROR: " +
+                String(e.reason?.stack || e.reason) +
+                "\n\n";
+        });
+    </script>
+
+    <script src="cfg.js"></script>
+    <script src="data.js"></script>
+    <script type="module" src="bundle.js"></script>
+</head>
+
+<body>
+    <!-- Required by bundle.js: it removes this after loading the .NET WASM runtime -->
+    <div id="loading-textt">LOADING DOT.NET...</div>
+
+    <div id="celeste-error">
+        <strong>Celeste Loading Error</strong>
+        <div id="celeste-error-text"></div>
+        <button onclick="document.getElementById('celeste-error').style.display='none'">
+            Close
+        </button>
+    </div>
+</body>
+</html>
