@@ -22,7 +22,6 @@ const { chromium } = require("playwright");
 
 const SITE = "https://inabox-games.fables-end.workers.dev";
 const EMBED_ORIGIN = "https://embed.inabox-capture.invalid";
-const VERIFY_ORIGIN = "https://offline.inabox-capture.invalid";
 const ROOT_DIR = path.resolve(__dirname, "..");
 const OFFLINE_DIR = path.join(ROOT_DIR, "public", "offline");
 const RESULTS = path.join(__dirname, "offline-capture-results.json");
@@ -34,7 +33,6 @@ const BLOCK = /(^|\.)(google-analytics\.com|googletagmanager\.com|doubleclick\.n
 
 const RUFFLE_RE = /(?:https?:)?\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/@ruffle-rs\/ruffle(?:@[^\/"'\s]*)?(?:\/ruffle\.js)?/gi;
 const isRuffleFile = u => /^(unpkg\.com|cdn\.jsdelivr\.net)$/.test(u.host) && /\/@ruffle-rs\/ruffle/.test(u.pathname);
-const ISOLATED = { "cross-origin-opener-policy": "same-origin", "cross-origin-embedder-policy": "credentialless" };
 const TEXT_EXT = /\.(html?|js|mjs|cjs|css|json|txt|xml|svg|webmanifest|map)$/i;
 const TEXT_TYPE = /(text\/|javascript|json|xml|svg)/i;
 
@@ -187,21 +185,22 @@ async function capture(browser, game, existingIds) {
     }
     await context.route(EMBED_ORIGIN + "/**", route => {
       const u = new URL(route.request().url());
-      if (u.pathname === "/" ) return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: embedHtml, headers: ISOLATED });
+      if (u.pathname === "/" ) return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: embedHtml });
       if (u.pathname === "/game.swf" && swfBuf) return route.fulfill({ status: 200, contentType: "application/x-shockwave-flash", body: swfBuf });
       return route.continue();
     });
     await context.route("**/*", route => {
       let host = ""; try { host = new URL(route.request().url()).hostname; } catch (_) {}
       if (BLOCK.test(host)) return route.abort("blockedbyclient");
-      // Game pages are cross-origin isolated offline (like on the site), so record them
-      // isolated too: some games load different files when they are.
+      // Offline game pages are not cross-origin isolated, and some games load different
+      // files when they are, so record them the same way (no isolation).
       const req = route.request();
       if (req.resourceType() === "document" && !route.request().url().startsWith(EMBED_ORIGIN)) {
         return (async () => {
           try {
             const resp = await route.fetch({ maxRedirects: 0, timeout: 60000 });
-            const headers = { ...resp.headers(), ...ISOLATED };
+            const headers = { ...resp.headers() };
+            for (const name of ["cross-origin-opener-policy", "cross-origin-embedder-policy", "document-isolation-policy"]) delete headers[name];
             delete headers["content-security-policy"]; delete headers["x-frame-options"];
             return route.fulfill({ response: resp, headers });
           } catch (_) { return route.fallback().catch(() => {}); }
@@ -343,33 +342,39 @@ async function capture(browser, game, existingIds) {
   return result;
 }
 
-// Opens the saved copy with the internet blocked.
-async function verify(browser, result) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: "block" });
-  const missing = [], errors = [];
-  await context.route("**/*", async route => {
-    const u = new URL(route.request().url());
-    if (u.origin !== VERIFY_ORIGIN || !u.pathname.startsWith("/offline/")) return route.abort("internetdisconnected");
+// Serves public/offline/ like the site does, streaming files (some are huge).
+const TYPES = { ".html": "text/html; charset=utf-8", ".htm": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".mp4": "video/mp4", ".webm": "video/webm" };
+const serverMissing = [];
+let verifyBase = "";
+function startVerifyServer() {
+  const http = require("http");
+  const server = http.createServer((req, res) => {
+    const u = new URL(req.url, "http://x");
+    if (!u.pathname.startsWith("/offline/")) { res.writeHead(404); return res.end(); }
     let rel = u.pathname.slice("/offline/".length);
     if (rel.endsWith("/")) rel += "index.html";
     const file = path.join(OFFLINE_DIR, diskRel(rel));
-    if (fs.existsSync(file) && fs.statSync(file).isFile()) {
-      const ext = path.extname(file).toLowerCase();
-      const types = { ".html": "text/html; charset=utf-8", ".htm": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".mp4": "video/mp4", ".webm": "video/webm" };
-      const headers = { "Content-Type": types[ext] || "application/octet-stream", "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" };
-      // Like the site: game pages are cross-origin isolated.
-      if (/html/.test(headers["Content-Type"])) { headers["Cross-Origin-Opener-Policy"] = "same-origin"; headers["Cross-Origin-Embedder-Policy"] = "credentialless"; }
-      return route.fulfill({ status: 200, body: fs.readFileSync(file), headers });
-    }
-    const dest = route.request().resourceType();
-    if (!/image|media|font/.test(dest)) missing.push(u.pathname.slice(result.entry.length));
-    return route.fulfill({ status: 404, body: "" });
+    let st = null; try { st = fs.statSync(file); } catch (_) {}
+    if (!st || !st.isFile()) { serverMissing.push(u.pathname); res.writeHead(404); return res.end(); }
+    const type = TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
+    const headers = { "Content-Type": type, "Content-Length": st.size, "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" };
+    res.writeHead(200, headers);
+    fs.createReadStream(file).pipe(res);
   });
+  return new Promise(resolve => server.listen(0, "127.0.0.1", () => { verifyBase = "http://127.0.0.1:" + server.address().port; resolve(server); }));
+}
+
+// Opens the saved copy with the internet blocked.
+async function verify(_browser, result) {
+  const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio"] });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: "block" });
+  const errors = [];
+  await context.route("**/*", route => route.request().url().startsWith(verifyBase + "/") ? route.continue() : route.abort("internetdisconnected"));
   const page = await context.newPage();
   page.on("pageerror", e => errors.push(e.message.slice(0, 120)));
   let shows = "";
   try {
-    await page.goto(VERIFY_ORIGIN + result.entry, { waitUntil: "load", timeout: 60000 });
+    await page.goto(verifyBase + result.entry, { waitUntil: "load", timeout: 60000 });
     const wait = Number(process.env.VERIFY_WAIT || 14) * 1000;
     await sleep(wait * 0.55);
     await poke(page);
@@ -396,6 +401,8 @@ async function verify(browser, result) {
     if (process.env.CAPTURE_SHOTS) await page.screenshot({ path: path.join(process.env.CAPTURE_SHOTS, result.id + ".png") }).catch(() => {});
   } catch (e) { errors.push("open: " + e.message.split("\n")[0]); }
   await context.close().catch(() => {});
+  await browser.close().catch(() => {});
+  const missing = serverMissing.filter(p => p.startsWith(result.entry)).map(p => p.slice(result.entry.length)).filter(p => !/\.(png|jpe?g|gif|webp|svg|ico|mp3|ogg|wav|m4a|mp4|webm|woff2?|ttf|otf|eot)$/i.test(p));
   result.verify = { shows, missing: [...new Set(missing)], errors: errors.slice(0, 3) };
   const failedOnline = result._failedOnline || new Set();
   delete result._failedOnline;
@@ -404,7 +411,7 @@ async function verify(browser, result) {
     if (/(^|\/)(undefined|null)$/.test(p)) return false;
     const host = /^_ext\/([^/]+)/.exec(p);
     if (host && BLOCK.test(host[1])) return false;
-    return !host || /\.(js|wasm|data|unityweb|json|pck|br|gz)$/i.test(p);
+    return !host || /\.(js|wasm|data|unityweb|json|pck|pak|br|gz|bin)$|\.part\d+$/i.test(p);
   });
   result.verify.missing = result.verify.missing.slice(0, 8);
   result.ok = !!shows && badMissing.length === 0;
@@ -414,6 +421,7 @@ async function verify(browser, result) {
 
 (async () => {
   const args = process.argv.slice(2);
+  const verifyServer = await startVerifyServer();
   const listFile = args[0];
   if (!listFile) { console.error("usage: node tools/offline-capture.js <games.json> [--only \"A,B\"] [--jobs 2]"); process.exit(1); }
   const opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : ""; };
@@ -437,6 +445,7 @@ async function verify(browser, result) {
       console.log((r.ok ? "OK   " : "BAD  ") + r.title + " " + JSON.stringify(r.verify).slice(0, 200));
     }
     await browser.close();
+    verifyServer.close();
     return;
   }
   console.log(todo.length + " games to capture");
@@ -468,5 +477,6 @@ async function verify(browser, result) {
       console.log((r.ok ? "OK   " : "SKIP ") + game.title + (r.ok ? "  (" + r.fileCount + " files, " + (r.bytes / 1048576).toFixed(1) + " MB)" : "  - " + r.why));
     }
   }));
-  await browser.close();
+  await browser.close().catch(() => {});
+  verifyServer.close();
 })();

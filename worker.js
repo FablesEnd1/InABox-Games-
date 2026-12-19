@@ -944,9 +944,7 @@ async function serveOfflineFile(request, env, url) {
         if (res.status === 404) { last = res; break; }
         const headers = new Headers(res.headers);
         headers.delete("Location");
-        const out = new Response(request.method === "HEAD" ? null : res.body, { status: res.status, statusText: res.statusText, headers });
-        // Game pages get the same isolation as online games (some need SharedArrayBuffer).
-        return /text\/html/i.test(headers.get("Content-Type") || "") ? withLibraryIsolation(out, request) : out;
+        return new Response(request.method === "HEAD" ? null : res.body, { status: res.status, statusText: res.statusText, headers });
       }
       target = new URL(location, target);
     }
