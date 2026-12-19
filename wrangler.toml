@@ -11,3 +11,7 @@ run_worker_first = true
 
 [vars]
 APPS_SCRIPT_EXEC_URL = "https://script.google.com/macros/s/AKfycbysXIUlPVSOhdPomCTjJe8fcY9Dyd5HzV-ox9OEJj8jwHYxDOY_pQCsX_KQuWBzbrXT/exec"
+# Big offline games are stored in R2 on a separate Cloudflare account.
+# The read-only key is set as the secrets R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY.
+R2_ACCOUNT_ID = "7134fd7d85cd9875a60ca3c5188c95ba"
+R2_BUCKET = "inabox-offline"
