@@ -29,7 +29,9 @@ repository: they are stored in R2 (see "Where the files are" below).
 - `/offline-packs.json`: the list shown in Settings. Each pack has `id`, `name`,
   `description`, `version`, `files` (`path` and `bytes` for every file) and `games`
   (`id`, `title`, `entry`). `entry` ends with `/` and loads that folder's
-  `index.html`.
+  `index.html`. A game can also have `flash: true` (needs the shared Ruffle player)
+  or `isolate: true` (its pages are sent with `Document-Isolation-Policy:
+  isolate-and-credentialless`, for games that need SharedArrayBuffer threads).
 - `/offline-shell.json`: files of the site shell (page, script, styles, images,
   fonts) that the service worker saves so the site itself opens offline.
 
@@ -89,4 +91,9 @@ site's read-only key is in the Worker secrets `R2_ACCESS_KEY_ID` and
 each file, then deletes the local folder so it is never committed (`--all` moves
 every folder under `public/offline/`). Other capture options:
 `CAPTURE_OPEN_TIMEOUT` (seconds to wait for a game to open), `CAPTURE_KEEP=1` (keep
-the folders of games that failed, to fix them by hand).
+the folders of games that failed, to fix them by hand), `CAPTURE_WAIT_UNTIL`
+(when the page counts as opened: `load`, `domcontentloaded` or `commit`),
+`CAPTURE_SPA="Title,..."` (for single-page apps: keeps the original address with
+`history.replaceState` and adds a `<base>`), and `CAPTURE_ISOLATE="Title,..."`
+(marks those games `isolate`). In the games list, `"embedFixed": true` keeps a hand-edited
+`embedCode` instead of downloading it again.

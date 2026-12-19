@@ -28,11 +28,13 @@ const RESULTS = path.join(__dirname, "offline-capture-results.json");
 // CAPTURE_MAX_MB raises the cap for games that go to R2 (tools/offline-r2.js).
 const MAX_BYTES = (Number(process.env.CAPTURE_MAX_MB) || 1200) * 1024 * 1024;
 const SMALL_PACK_LIMIT = 50 * 1024 * 1024;
+const isolateGames = new Set((process.env.CAPTURE_ISOLATE || "").split(",").filter(Boolean).map(t => titleKey(t)));
+const spaGames = new Set((process.env.CAPTURE_SPA || "").split(",").filter(Boolean).map(t => titleKey(t)));
 
 // Pure tracking and ads: blocked while recording, never saved.
 const BLOCK = /(^|\.)(google-analytics\.com|googletagmanager\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|adservice\.google\.[a-z.]+|adnxs\.com|amazon-adsystem\.com|scorecardresearch\.com|quantserve\.com|hotjar\.com|clarity\.ms|facebook\.net|connect\.facebook\.net|cloudflareinsights\.com|criteo\.(com|net)|pubmatic\.com|rubiconproject\.com|taboola\.com|outbrain\.com|moatads\.com|mc\.yandex\.ru|adsafeprotected\.com|rlcdn\.com|hadronid\.net|playwire\.com|trackjs\.com|sascdn\.com|richaudience\.com|eyeota\.net|turn\.com|getclicky\.com|intergient\.com|vntsm\.io|imasdk\.googleapis\.com|fundingchoicesmessages\.google\.com|pagead2\.googlesyndication\.com|securepubads\.g\.doubleclick\.net|static\.cloudflareinsights\.com|mochiads\.com|mochibot\.com|cpmstar\.com)$/i;
 
-const RUFFLE_RE = /(?:https?:)?\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/@ruffle-rs\/ruffle(?:@[^\/"'\s]*)?(?:\/ruffle\.js)?/gi;
+const RUFFLE_RE = /(?:https?:)?\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/@ruffle-rs\/ruffle(?:@[^\/"'\s]*)?(?:\/ruffle(?:\.min)?\.js)?/gi;
 const isRuffleFile = u => /^(unpkg\.com|cdn\.jsdelivr\.net)$/.test(u.host) && /\/@ruffle-rs\/ruffle/.test(u.pathname);
 const TEXT_EXT = /\.(html?|js|mjs|cjs|css|json|txt|xml|svg|webmanifest|map)$/i;
 const TEXT_TYPE = /(text\/|javascript|json|xml|svg)/i;
@@ -178,7 +180,7 @@ async function capture(browser, game, existingIds) {
   try {
     if (kind === "embed") {
       let code = String(game.embedCode || "");
-      try { const r = await api("getGameEmbed", [game.url]); const c = r && r.result && r.result.embedCode; if (c && c.length >= code.length) code = c; } catch (_) {}
+      if (!game.embedFixed) try { const r = await api("getGameEmbed", [game.url]); const c = r && r.result && r.result.embedCode; if (c && c.length >= code.length) code = c; } catch (_) {}
       if (!code.trim()) { result.why = "no embed code"; return result; }
       embedHtml = /^\s*<iframe\b/i.test(code) && !/<html/i.test(code) ? "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;height:100%;overflow:hidden}iframe{width:100%!important;height:100%!important;border:0}</style></head><body>" + code + "</body></html>" : code;
     }
@@ -247,7 +249,7 @@ async function capture(browser, game, existingIds) {
 
     const page = await context.newPage();
     const start = kind === "g" ? SITE + game.playUrl : kind === "ext" ? game.playUrl : EMBED_ORIGIN + "/";
-    const resp = await page.goto(start, { waitUntil: "load", timeout: (Number(process.env.CAPTURE_OPEN_TIMEOUT) || 90) * 1000 }).catch(e => { result.why = "did not open: " + e.message.split("\n")[0]; return null; });
+    const resp = await page.goto(start, { waitUntil: process.env.CAPTURE_WAIT_UNTIL || "load", timeout: (Number(process.env.CAPTURE_OPEN_TIMEOUT) || 90) * 1000 }).catch(e => { result.why = "did not open: " + e.message.split("\n")[0]; return null; });
     if (!resp) return result;
     mainUrl = page.url();
     await waitQuiet(state, 5000, 60000);
@@ -316,13 +318,25 @@ async function capture(browser, game, existingIds) {
     const isText = TEXT_EXT.test(e.u.pathname) || TEXT_TYPE.test(e.f.type) || e.rel.endsWith("index.html");
     if (isText && buf.length < 40 * 1024 * 1024 && !buf.includes(0)) {
       let text = buf.toString("utf8");
+      // A page with <base href="https://other.site/..."> means "/" addresses are on that site.
+      const baseTag = /<base\s[^>]*href=["']?https?:\/\/([^\/"'\s>]+)/i.exec(text);
       text = rewriteText(text, root, gid, hosts);
       // Addresses starting with "/" meant the game's own website: point them at its saved copy.
       const extHost = /^_ext\/([^/]+)\//.exec(e.rel);
-      const base = extHost ? root + "_ext/" + extHost[1] + "/" : e.u.origin === EMBED_ORIGIN ? root : "";
+      const base = baseTag && new URL(SITE).host !== baseTag[1] ? root + "_ext/" + baseTag[1] + "/" : extHost ? root + "_ext/" + extHost[1] + "/" : e.u.origin === EMBED_ORIGIN ? root : "";
       const isHtml = e.f.isDoc || /\.html?$/i.test(e.rel) || /html/i.test(e.f.type);
       if (isHtml || /\.css$/i.test(e.rel) || /css/i.test(e.f.type)) text = rewriteRootRelative(text, base, isHtml);
-      if (e.f.isDoc || e.rel === mainRel) text = insertAtHeadStart(stripSiteHelpers(text), shimScript(root, base));
+      if (e.f.isDoc || e.rel === mainRel) {
+        let tags = shimScript(root, base);
+        // CAPTURE_SPA lists games whose page picks what to show from its own address
+        // (single-page apps): show the game page the address it had on its website.
+        if (e.rel === mainRel && spaGames.has(titleKey(game.title))) {
+          const dir = root + mainRel.replace(/[^/]*$/, "");
+          if (!/<base\s/i.test(text)) tags += '<base href="' + dir + '">';
+          tags += '<script>try{history.replaceState(history.state,"",' + JSON.stringify(e.u.pathname) + '+location.search+location.hash)}catch(e){}</script>';
+        }
+        text = insertAtHeadStart(stripSiteHelpers(text), tags);
+      }
       buf = Buffer.from(text, "utf8");
     }
     fs.mkdirSync(path.dirname(disk), { recursive: true });
@@ -339,6 +353,8 @@ async function capture(browser, game, existingIds) {
   }
   result.pack = pack;
   result.entry = root;
+  // CAPTURE_ISOLATE lists games that need SharedArrayBuffer (cross-origin isolation).
+  if (isolateGames.has(titleKey(game.title))) { result.isolate = true; isolatedEntries.add(root); }
   result.flash = kind === "swf" || [...files.keys()].some(k => /\/ruffle\.js$/i.test(k));
   result.files = [...written.values()].map(rel => "/offline/" + pack + "/" + id + "/" + rel);
   result.fileCount = result.files.length;
@@ -350,6 +366,8 @@ async function capture(browser, game, existingIds) {
 // Serves public/offline/ like the site does, streaming files (some are huge).
 const TYPES = { ".html": "text/html; charset=utf-8", ".htm": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".mp4": "video/mp4", ".webm": "video/webm" };
 const serverMissing = [];
+// Entries (/offline/<pack>/<id>/) of games marked isolate (CAPTURE_ISOLATE).
+const isolatedEntries = new Set();
 let verifyBase = "";
 function startVerifyServer() {
   const http = require("http");
@@ -363,6 +381,8 @@ function startVerifyServer() {
     if (!st || !st.isFile()) { serverMissing.push(u.pathname); res.writeHead(404); return res.end(); }
     const type = TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
     const headers = { "Content-Type": type, "Content-Length": st.size, "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" };
+    // Games that need SharedArrayBuffer get the same header the site gives them.
+    if (/html/.test(type) && [...isolatedEntries].some(e => u.pathname.startsWith(e))) headers["Document-Isolation-Policy"] = "isolate-and-credentialless";
     res.writeHead(200, headers);
     fs.createReadStream(file).pipe(res);
   });
@@ -444,6 +464,8 @@ async function verify(_browser, result) {
     for (const t of opt("--verify").split(",")) {
       const r = results[titleKey(t)];
       if (!r || !r.entry) { console.log("?    " + t); continue; }
+      if (isolateGames.has(titleKey(t))) r.isolate = true;
+      if (r.isolate) isolatedEntries.add(r.entry);
       await verify(browser, r);
       if (r.ok) delete r.why;
       fs.writeFileSync(RESULTS, JSON.stringify(results, null, 1));
