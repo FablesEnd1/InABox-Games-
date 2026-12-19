@@ -1,0 +1,3 @@
+performance.mark("js-parse-end:chunk-lazy-element-cookie-consent-link-7094b00612beabcc.js");
+export const __rspack_esm_ids=[73374];export const __webpack_modules__={198055(e,s,t){let n,o,c,_;var a=t(592603),i=t(997549),l=t(319978);n=i.p("cookie-consent-link"),c=HTMLElement;class p extends c{static{({c:[_,o]}=a._(this,[n],[],0,void 0,c))}showConsentManagement(){l.G()}static{o()}}}};
+//# sourceMappingURL=chunk-lazy-element-cookie-consent-link-7094b00612beabcc.js.map

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+            <html lang="en-us">
+            <head><script id="__noGameSW">(function(){try{var sw=navigator.serviceWorker;if(!sw)return;var fake={unregister:function(){return Promise.resolve(true)},update:function(){return Promise.resolve()},addEventListener:function(){},removeEventListener:function(){}};var noop=function(){return Promise.resolve(fake)};try{Object.defineProperty(sw,"register",{value:noop,configurable:true})}catch(e){try{sw.register=noop}catch(e2){}}}catch(e){}})();</script><script id="__offlineAddresses">(function(R,B){var L=location.origin;function m(u){try{if(u==null)return u;var s=String(u);if(!/^(https?:)?\/\//i.test(s)&&!(B&&/^\/(?!\/)/.test(s)))return u;var x=new URL(s,location.href);if(!/^https?:$/.test(x.protocol))return u;if(x.origin===L){if(/^\/offline\//.test(x.pathname)||!B)return u;return B+x.pathname.slice(1)+x.search}return R+"_ext/"+x.host+x.pathname+(/\/$/.test(x.pathname)?"index.html":"")+x.search}catch(e){return u}}var F=window.fetch;if(F)window.fetch=function(i,o){try{if(typeof i==="string"||i instanceof URL)i=m(String(i));else if(i&&i.url){var n=m(i.url);if(n!==i.url)i=new Request(n,i)}}catch(e){}return F.call(this,i,o)};var O=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(a,u){if(arguments.length>1)arguments[1]=m(u);return O.apply(this,arguments)};[window.HTMLScriptElement,window.HTMLImageElement,window.HTMLMediaElement,window.HTMLSourceElement,window.HTMLIFrameElement,window.HTMLEmbedElement].forEach(function(C){if(!C)return;var d=Object.getOwnPropertyDescriptor(C.prototype,"src");if(d&&d.set)Object.defineProperty(C.prototype,"src",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,m(v))}})});var S=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if(/^(src|href|data)$/i.test(n)&&!(this instanceof HTMLAnchorElement))v=m(v);return S.call(this,n,v)};})("/offline/over-50-mb/rain-world/","/offline/over-50-mb/rain-world/_ext/rainworld.weight-joseph1.workers.dev/");</script>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <title>Rain World</title>
+            <style>
+            body { padding:0; margin:0; background:#111; }
+            #unity-container { position:absolute; }
+            #unity-container.unity-desktop {
+              left:50%; top:50%; transform:translate(-50%,-50%);
+              }
+              #unity-container.unity-mobile {
+                position:fixed; width:100%; height:100%;
+                }
+                .unity-mobile #unity-fullscreen-container {
+                  width:100%; height:100%;
+                  }
+                  #unity-fullscreen-container { position:relative; }
+                  #unity-canvas {
+                    position:absolute; width:100%; height:100%;
+                      background:#231F20;
+                      }
+                      #unity-loading-container {
+                        position:absolute; width:100%; height:100%;
+                          background:#111; display:block;
+                          }
+                          #unity-loading-bar {
+                            position:absolute; left:50%; top:50%;
+                              transform:translate(-50%,-50%);
+                                width:220px; color:white; text-align:center;
+                                  font-family:Arial,sans-serif;
+                                  }
+                                  #unity-progress-bar-empty {
+                                    width:100%; height:12px; background:#444;
+                                      margin-top:12px; border-radius:8px; overflow:hidden;
+                                      }
+                                      #unity-progress-bar-full {
+                                        width:0%; height:100%; background:#8bc34a;
+                                        }
+                                        #unity-footer { position:relative; color:white; }
+                                        .unity-mobile #unity-footer { display:none; }
+                                        #unity-build-title {
+                                          float:right; margin-right:10px;
+                                            line-height:38px; font-family:Arial;
+                                            }
+                                            #unity-fullscreen-button {
+                                              cursor:pointer; float:right; padding:10px;
+                                                color:white; background:#333;
+                                                }
+                                                #unity-warning {
+                                                  position:absolute; left:50%; top:5%;
+                                                    transform:translate(-50%);
+                                                      background:white; padding:10px; display:none;
+                                                        z-index:10;
+                                                        }
+                                                        #diagnostic {
+                                                          position:absolute; z-index:20; top:8px; left:8px;
+                                                            right:8px; color:white; font:12px Arial;
+                                                              white-space:pre-wrap; pointer-events:none;
+                                                              }
+                                                              </style>
+                                                              </head>
+                                                              <body>
+
+                                                              <div id="unity-container" class="unity-desktop">
+                                                                <div id="unity-fullscreen-container">
+                                                                    <canvas id="unity-canvas" width="1360" height="768" tabindex="-1"></canvas>
+                                                                        <div id="unity-loading-container">
+                                                                              <div id="unity-loading-bar">
+                                                                                      <div>Rain World</div>
+                                                                                              <div id="unity-progress-bar-empty">
+                                                                                                        <div id="unity-progress-bar-full"></div>
+                                                                                                                </div>
+                                                                                                                        <div id="loading-status">Starting...</div>
+                                                                                                                              </div>
+                                                                                                                                  </div>
+                                                                                                                                    </div>
+                                                                                                                                      <div id="unity-warning"></div>
+                                                                                                                                        <div id="unity-footer">
+                                                                                                                                            <div id="unity-fullscreen-button">Fullscreen</div>
+                                                                                                                                                <div id="unity-build-title">Rain World</div>
+                                                                                                                                                  </div>
+                                                                                                                                                  </div>
+
+                                                                                                                                                  <div id="diagnostic"></div>
+
+                                                                                                                                                  <script>
+                                                                                                                                                  const canvas = document.querySelector("#unity-canvas");
+                                                                                                                                                  const container = document.querySelector("#unity-container");
+                                                                                                                                                  const fullscreenContainer =
+                                                                                                                                                    document.querySelector("#unity-fullscreen-container");
+                                                                                                                                                    const loadingContainer =
+                                                                                                                                                      document.querySelector("#unity-loading-container");
+                                                                                                                                                      const progressBar =
+                                                                                                                                                        document.querySelector("#unity-progress-bar-full");
+                                                                                                                                                        const loadingStatus =
+                                                                                                                                                          document.querySelector("#loading-status");
+                                                                                                                                                          const diagnostic = document.querySelector("#diagnostic");
+
+                                                                                                                                                          function log(message) {
+                                                                                                                                                            diagnostic.textContent += message + "\n";
+                                                                                                                                                              console.log(message);
+                                                                                                                                                              }
+
+                                                                                                                                                              function unityShowBanner(message, type) {
+                                                                                                                                                                const warning = document.querySelector("#unity-warning");
+                                                                                                                                                                  warning.style.display = "block";
+                                                                                                                                                                    warning.textContent = message;
+                                                                                                                                                                      if (type === "error") {
+                                                                                                                                                                          warning.style.background = "red";
+                                                                                                                                                                              warning.style.color = "white";
+                                                                                                                                                                                }
+                                                                                                                                                                                }
+
+                                                                                                                                                                                window.onerror = function(message) {
+                                                                                                                                                                                  loadingStatus.textContent = "JavaScript error: " + message;
+                                                                                                                                                                                    log("JavaScript error: " + message);
+                                                                                                                                                                                    };
+
+                                                                                                                                                                                    window.addEventListener("unhandledrejection", function(event) {
+                                                                                                                                                                                      const reason = event.reason;
+                                                                                                                                                                                        const message = reason && reason.message
+                                                                                                                                                                                            ? reason.message : String(reason);
+                                                                                                                                                                                              loadingStatus.textContent = "Startup error: " + message;
+                                                                                                                                                                                                log("Startup error: " + message);
+                                                                                                                                                                                                });
+
+                                                                                                                                                                                                if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+                                                                                                                                                                                                  const meta = document.createElement("meta");
+                                                                                                                                                                                                    meta.name = "viewport";
+                                                                                                                                                                                                      meta.content =
+                                                                                                                                                                                                          "width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes";
+                                                                                                                                                                                                            document.head.appendChild(meta);
+
+                                                                                                                                                                                                              container.className = "unity-mobile";
+                                                                                                                                                                                                                canvas.className = "unity-mobile";
+                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                  fullscreenContainer.style.width = "1360px";
+                                                                                                                                                                                                                    fullscreenContainer.style.height = "768px";
+                                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                                    log("Mobile layout: " + container.className);
+
+                                                                                                                                                                                                                    const config = {
+                                                                                                                                                                                                                      arguments: [],
+                                                                                                                                                                                                                        dataUrl: "Build/WebGLUnity6Build.data",
+                                                                                                                                                                                                                          frameworkUrl: "Build/WebGLUnity6Build.framework.js",
+                                                                                                                                                                                                                            codeUrl: "Build/WebGLUnity6Build.wasm",
+                                                                                                                                                                                                                              streamingAssetsUrl: "StreamingAssets",
+                                                                                                                                                                                                                                fullscreenElementID: "unity-fullscreen-container",
+                                                                                                                                                                                                                                  companyName: "Videocult",
+                                                                                                                                                                                                                                    productName: "Rain World",
+                                                                                                                                                                                                                                      productVersion: "1.11.8",
+                                                                                                                                                                                                                                        showBanner: unityShowBanner
+                                                                                                                                                                                                                                        };
+
+                                                                                                                                                                                                                                        const script = document.createElement("script");
+                                                                                                                                                                                                                                        script.src = "Build/WebGLUnity6Build.loader.js";
+
+                                                                                                                                                                                                                                        script.onload = function() {
+                                                                                                                                                                                                                                          log("Unity loader loaded.");
+                                                                                                                                                                                                                                            loadingStatus.textContent = "Starting game engine...";
+
+                                                                                                                                                                                                                                              let completed = false;
+
+                                                                                                                                                                                                                                                const timer = setTimeout(function() {
+                                                                                                                                                                                                                                                    if (!completed) {
+                                                                                                                                                                                                                                                          loadingStatus.textContent =
+                                                                                                                                                                                                                                                                  "Unity startup is still pending.";
+                                                                                                                                                                                                                                                                        log("Startup has not completed after 45 seconds.");
+                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                              }, 45000);
+
+                                                                                                                                                                                                                                                                                createUnityInstance(canvas, config, function(progress) {
+                                                                                                                                                                                                                                                                                    progressBar.style.width = (100 * progress) + "%";
+                                                                                                                                                                                                                                                                                        loadingStatus.textContent =
+                                                                                                                                                                                                                                                                                              "Downloading game: " + Math.round(progress * 100) + "%";
+                                                                                                                                                                                                                                                                                                }).then(function(instance) {
+                                                                                                                                                                                                                                                                                                    completed = true;
+                                                                                                                                                                                                                                                                                                        clearTimeout(timer);
+                                                                                                                                                                                                                                                                                                            window.unityInstance = instance;
+                                                                                                                                                                                                                                                                                                                loadingContainer.style.display = "none";
+                                                                                                                                                                                                                                                                                                                    diagnostic.textContent = "";
+                                                                                                                                                                                                                                                                                                                        document.querySelector("#unity-fullscreen-button").onclick =
+                                                                                                                                                                                                                                                                                                                              function() { instance.SetFullscreen(1); };
+                                                                                                                                                                                                                                                                                                                                
+                                                                                                                                                                                                                                                                                                                                    }).catch(function(error) {
+                                                                                                                                                                                                                                                                                                                                        completed = true;
+                                                                                                                                                                                                                                                                                                                                            clearTimeout(timer);
+                                                                                                                                                                                                                                                                                                                                                loadingStatus.textContent =
+                                                                                                                                                                                                                                                                                                                                                      "Unity error: " + (error.message || String(error));
+                                                                                                                                                                                                                                                                                                                                                          log("Unity error: " + (error.stack || error));
+                                                                                                                                                                                                                                                                                                                                                            });
+                                                                                                                                                                                                                                                                                                                                                            };
+
+                                                                                                                                                                                                                                                                                                                                                            script.onerror = function() {
+                                                                                                                                                                                                                                                                                                                                                              loadingStatus.textContent = "Could not load Unity loader.";
+                                                                                                                                                                                                                                                                                                                                                                log("Loader request failed.");
+                                                                                                                                                                                                                                                                                                                                                                };
+
+                                                                                                                                                                                                                                                                                                                                                                document.body.appendChild(script);
+                                                                                                                                                                                                                                                                                                                                                                </script>
+                                                                                                                                                                                                                                                                                                                                                                </body>
+                                                                                                                                                                                                                                                                                                                                                                </html>

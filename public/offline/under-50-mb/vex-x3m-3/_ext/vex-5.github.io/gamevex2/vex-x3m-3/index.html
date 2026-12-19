@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><script id="__noGameSW">(function(){try{var sw=navigator.serviceWorker;if(!sw)return;var fake={unregister:function(){return Promise.resolve(true)},update:function(){return Promise.resolve()},addEventListener:function(){},removeEventListener:function(){}};var noop=function(){return Promise.resolve(fake)};try{Object.defineProperty(sw,"register",{value:noop,configurable:true})}catch(e){try{sw.register=noop}catch(e2){}}}catch(e){}})();</script><script id="__offlineAddresses">(function(R,B){var L=location.origin;function m(u){try{if(u==null)return u;var s=String(u);if(!/^(https?:)?\/\//i.test(s)&&!(B&&/^\/(?!\/)/.test(s)))return u;var x=new URL(s,location.href);if(!/^https?:$/.test(x.protocol))return u;if(x.origin===L){if(/^\/offline\//.test(x.pathname)||!B)return u;return B+x.pathname.slice(1)+x.search}return R+"_ext/"+x.host+x.pathname+(/\/$/.test(x.pathname)?"index.html":"")+x.search}catch(e){return u}}var F=window.fetch;if(F)window.fetch=function(i,o){try{if(typeof i==="string"||i instanceof URL)i=m(String(i));else if(i&&i.url){var n=m(i.url);if(n!==i.url)i=new Request(n,i)}}catch(e){}return F.call(this,i,o)};var O=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(a,u){if(arguments.length>1)arguments[1]=m(u);return O.apply(this,arguments)};[window.HTMLScriptElement,window.HTMLImageElement,window.HTMLMediaElement,window.HTMLSourceElement,window.HTMLIFrameElement,window.HTMLEmbedElement].forEach(function(C){if(!C)return;var d=Object.getOwnPropertyDescriptor(C.prototype,"src");if(d&&d.set)Object.defineProperty(C.prototype,"src",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,m(v))}})});var S=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if(/^(src|href|data)$/i.test(n)&&!(this instanceof HTMLAnchorElement))v=m(v);return S.call(this,n,v)};})("/offline/under-50-mb/vex-x3m-3/","/offline/under-50-mb/vex-x3m-3/_ext/vex-5.github.io/");</script>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,minimal-ui,shrink-to-fit=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <title>Vex X3M 3</title>
+
+    <link rel="icon" type="image/jpeg" href="assets/icon.png">
+    <link rel="apple-touch-icon" type="image/jpeg" href="assets/icon.png">
+    <link rel="stylesheet" href="assets/css/app.css?v=2">
+    <link rel="stylesheet" href="assets/css/aeria_ymenu.css">
+<!-- <script src="https://assets.msn.com/staticsb/statics/latest/msstart-games-sdk/msstart-v1.0.0-rc.20.min.js"></script> -->
+<!-- <link rel="manifest" href="https://html5.gamedistribution.com/rvvASMiM/ce1b2e5eabe44debb11bf77cd04c0f85/manifest.json"> -->
+<script src="h5-azerion-branding.umd.min.js" defer="defer"></script>
+<script src="azerion-integration-sdk.js?v=3" defer="defer"></script>
+<script src="azerion-libs.js?v=3" defer="defer"></script>
+    
+   <script src="libs/phaser.min.js?v=3" defer="defer"></script>
+   <script src="libs/box2d-p3.min.js?v=3" defer="defer"></script>
+
+</head>
+<body>
+    
+        <!-- <header role="banner" id="menu-header">
+            <div class="drawer-header">
+                <button type="button" id="menu-button" class="drawer-toggle drawer-hamburger">
+                </button>
+            </div>
+            <div id="menu-content" class="drawer-main" style="left: -300px">
+                <div class="side-menu" id="side-menu" style="transition-timing-function: cubic-bezier(0.1, 0.57, 0.1, 1); transition-duration: 0ms; transform: translate(0px, 0px) translateZ(0px);">
+                    <iframe id="menu_yg" src="https://frame.games.yahoo.co.jp/AE/menu/pc/undefined" scrolling="yes" frameborder="0" seamless=""></iframe>
+                </div>
+            </div>
+        </header> -->
+    <div id="content"> </div>
+    <div id="loader">
+        <div id="loaderR"></div>
+    </div>
+    <div id="orientation"> </div>
+    <!-- <script type="text/javascript">
+        let h5branding = {};
+        h5branding.Hosts = { isBloodFree(){return true}, isSpecificPartner(){ return false},_0x3f46bd(){}};
+    </script> -->
+    <script src="vex-x3m-3.js" defer="defer"></script>
+</body>
+</html>

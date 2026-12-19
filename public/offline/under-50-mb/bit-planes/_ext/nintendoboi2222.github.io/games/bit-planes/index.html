@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><script id="__noGameSW">(function(){try{var sw=navigator.serviceWorker;if(!sw)return;var fake={unregister:function(){return Promise.resolve(true)},update:function(){return Promise.resolve()},addEventListener:function(){},removeEventListener:function(){}};var noop=function(){return Promise.resolve(fake)};try{Object.defineProperty(sw,"register",{value:noop,configurable:true})}catch(e){try{sw.register=noop}catch(e2){}}}catch(e){}})();</script><script id="__offlineAddresses">(function(R,B){var L=location.origin;function m(u){try{if(u==null)return u;var s=String(u);if(!/^(https?:)?\/\//i.test(s)&&!(B&&/^\/(?!\/)/.test(s)))return u;var x=new URL(s,location.href);if(!/^https?:$/.test(x.protocol))return u;if(x.origin===L){if(/^\/offline\//.test(x.pathname)||!B)return u;return B+x.pathname.slice(1)+x.search}return R+"_ext/"+x.host+x.pathname+(/\/$/.test(x.pathname)?"index.html":"")+x.search}catch(e){return u}}var F=window.fetch;if(F)window.fetch=function(i,o){try{if(typeof i==="string"||i instanceof URL)i=m(String(i));else if(i&&i.url){var n=m(i.url);if(n!==i.url)i=new Request(n,i)}}catch(e){}return F.call(this,i,o)};var O=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(a,u){if(arguments.length>1)arguments[1]=m(u);return O.apply(this,arguments)};[window.HTMLScriptElement,window.HTMLImageElement,window.HTMLMediaElement,window.HTMLSourceElement,window.HTMLIFrameElement,window.HTMLEmbedElement].forEach(function(C){if(!C)return;var d=Object.getOwnPropertyDescriptor(C.prototype,"src");if(d&&d.set)Object.defineProperty(C.prototype,"src",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,m(v))}})});var S=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if(/^(src|href|data)$/i.test(n)&&!(this instanceof HTMLAnchorElement))v=m(v);return S.call(this,n,v)};})("/offline/under-50-mb/bit-planes/","/offline/under-50-mb/bit-planes/_ext/nintendoboi2222.github.io/");</script>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
+    <link href="/offline/under-50-mb/bit-planes/_ext/fonts.googleapis.com/css?family=Cormorant+Garamond&amp;display=swap" rel="stylesheet">
+    <title>Bit Planes</title>
+<link href="styles37ad.css?5d2872322fef463c838c" rel="stylesheet"></head>
+<body>
+<main>
+    <section class="welcome">
+        <div class="ribbon right black">
+            <a href="https://github.com/N-coder82/Bit-Planes" tabindex="-1" target="_blank">Fork us on Github!</a>
+        </div>
+        <h1>
+            <i class="logo"></i>
+            Bit Planes
+            <i class="logo"></i>
+        </h1>
+        <p>
+            <strong>Controls:</strong><br>
+        </p>
+        <ul>
+            <li>Arrows <kbd>↑</kbd><kbd>↓</kbd> — thrust level.</li>
+            <li>Arrows <kbd>←</kbd><kbd>→</kbd> — elevator controls.</li>
+            <li><kbd>Space</kbd> — fire a gun. <kbd>X</kbd> — deploy a missile.</li>
+            <li><kbd>C</kbd> — catapult / parachute and get new plane at the barn.</li>
+        </ul>
+
+        <form id="game">
+            <label>
+                <input type="text" name="nickname" placeholder="Nickname">
+            </label>
+            <div class="game-modes">
+                <div class="game-modes-column">
+                    <p>
+                        <strong>Game modes:</strong>
+                    </p>
+                    <div>
+                        <label title="Everyone against everyone."><input type="radio" name="mode" value="death-match"
+                                                                         checked autofocus> Death match</label>
+                    </div>
+                    <div>
+                        <label title="Fight between teams."><input type="radio" name="mode" value="teams"> Teams</label>
+                    </div>
+                    <div>
+                        <label title="One on one duel."><input type="radio" name="mode" value="duel"> Duel</label>
+                    </div>
+                    <div>
+                        <label title="Survive with a waives of enemies."><input type="radio" name="mode"
+                                                                                value="survival"> Survival</label>
+                    </div>
+                </div>
+                <div class="game-modes-column">
+                    <p>
+                        <strong>Fun modes:</strong>
+                    </p>
+                    <div>
+                        <label title="Two big teams against each other."><input type="radio" name="mode" value="swarm">
+                            Swarm</label>
+                    </div>
+                    <div>
+                        <label title="Total domination."><input type="radio" name="mode" value="domination"> Overpowered</label>
+                    </div>
+                    <div>
+                        <label title="Revenge of cows."><input type="radio" name="mode" value="revenge"> Revenge</label>
+                    </div>
+                </div>
+            </div>
+            <div class="action">
+                <button class="btn">‣ Start</button>
+            </div>
+        </form>
+
+        <div class="stats"></div>
+        <canvas class="demo"></canvas>
+    </section>
+</main>
+
+<div class="ui">
+    <div class="cockpit">
+        <div class="missile-capacity">
+            <div class="missile"></div>
+            <div class="missile"></div>
+        </div>
+        <div class="thrust">
+            <div class="thrust-level"></div>
+        </div>
+        <div class="ammo-capacity">
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+            <div class="ammo"></div>
+        </div>
+    </div>
+    <canvas class="minimap"></canvas>
+    <div class="log"></div>
+</div>
+<canvas id="canvas"></canvas>
+
+
+
+<script type="text/javascript" src="index37ad.js?5d2872322fef463c838c"></script></body>
+
+<!-- Mirrored from medv.io/bit-planes/ by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 07 May 2024 23:35:20 GMT -->
+</html>
