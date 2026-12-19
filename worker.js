@@ -963,6 +963,22 @@ async function r2SignedRequest(env, method, key, range) {
   return new Request("https://" + host + path, { method, headers: out });
 }
 const R2_TYPES = { html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", wasm: "application/wasm", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav", mp4: "video/mp4", webm: "video/webm", swf: "application/x-shockwave-flash", txt: "text/plain; charset=utf-8", xml: "application/xml" };
+// Offline games marked "isolate": true in /offline-packs.json need SharedArrayBuffer.
+// Their pages get Document-Isolation-Policy (as the library page does); every other
+// offline game stays non-isolated, because isolation stops some games working.
+let isolatedEntriesCache = null;
+async function isolatedEntries(env, url) {
+  const now = Date.now();
+  if (isolatedEntriesCache && now - isolatedEntriesCache.at < 10 * 60 * 1000) return isolatedEntriesCache.set;
+  const set = new Set();
+  try {
+    const res = await env.ASSETS.fetch(new Request(new URL("/offline-packs.json", url)));
+    const data = await res.json();
+    for (const pack of (data && data.packs) || []) for (const g of pack.games || []) if (g.isolate && g.entry) set.add(g.entry);
+  } catch (_) {}
+  isolatedEntriesCache = { at: now, set };
+  return set;
+}
 async function serveFromR2(request, env, url) {
   let key = url.pathname.slice(1);
   try { key = key.split("/").map(decodeURIComponent).join("/"); } catch (_) { return null; }
@@ -979,6 +995,11 @@ async function serveFromR2(request, env, url) {
     const v = res.headers.get(name); if (v) headers.set(name, v);
   }
   headers.set("Cache-Control", "public, max-age=86400");
+  if (/html/.test(headers.get("Content-Type"))) {
+    for (const entry of await isolatedEntries(env, url)) {
+      if (url.pathname.startsWith(entry)) { headers.set("Document-Isolation-Policy", "isolate-and-credentialless"); break; }
+    }
+  }
   return new Response(request.method === "HEAD" ? null : res.body, { status: res.status, headers });
 }
 

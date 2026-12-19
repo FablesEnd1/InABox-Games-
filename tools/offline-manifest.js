@@ -62,6 +62,7 @@ for (const r of Object.values(results)) {
   const files = walk(gameDir, "", []).map(rel => ({ path: "/offline/" + r.pack + "/" + r.id + "/" + urlPath(rel), bytes: fs.statSync(path.join(gameDir, rel)).size }));
   const game = { id: r.id, title: r.title, entry: r.entry };
   if (r.flash) game.flash = true;
+  if (r.isolate) game.isolate = true;
   for (const p of [pack, packs["all-games"]]) {
     p.games.push(game);
     const have = new Set(p.files.map(f => f.path));
