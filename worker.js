@@ -918,6 +918,70 @@ function canonicalAssetPath(pathname) {
     try { return encodeURIComponent(decodeURIComponent(seg)); } catch (_) { return seg; }
   }).join("/");
 }
+// ---- Offline games stored in R2 (Cloudflare storage on a separate account) ----
+// Big games can live in an R2 bucket instead of this site's files. The site reaches it
+// with a read-only R2 key saved as Worker secrets:
+//   R2_ACCOUNT_ID, R2_BUCKET            (plain settings, in wrangler.toml)
+//   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY   (secrets, set in the Cloudflare dashboard)
+// Objects are named like the site path without the first slash: offline/<pack>/<game>/...
+function r2Ready(env) {
+  return !!(env.R2_ACCOUNT_ID && env.R2_BUCKET && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY);
+}
+const textEncoder = new TextEncoder();
+async function sha256Hex(data) {
+  const buf = await crypto.subtle.digest("SHA-256", typeof data === "string" ? textEncoder.encode(data) : data);
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function hmac(key, data) {
+  const k = await crypto.subtle.importKey("raw", typeof key === "string" ? textEncoder.encode(key) : key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, textEncoder.encode(data)));
+}
+function r2KeyPath(key) {
+  // S3 wants every byte except unreserved characters and "/" percent-encoded.
+  return key.split("/").map(seg => encodeURIComponent(seg).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase())).join("/");
+}
+// Signs a GET or HEAD for one object (AWS Signature Version 4, which R2 uses).
+async function r2SignedRequest(env, method, key, range) {
+  const host = env.R2_ACCOUNT_ID + ".r2.cloudflarestorage.com";
+  const path = "/" + env.R2_BUCKET + "/" + r2KeyPath(key);
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const day = amzDate.slice(0, 8);
+  const payloadHash = "UNSIGNED-PAYLOAD";
+  const headers = { host, "x-amz-content-sha256": payloadHash, "x-amz-date": amzDate };
+  if (range) headers.range = range;
+  const names = Object.keys(headers).sort();
+  const canonical = [method, path, "", names.map(n => n + ":" + headers[n] + "\n").join(""), names.join(";"), payloadHash].join("\n");
+  const scope = day + "/auto/s3/aws4_request";
+  const toSign = ["AWS4-HMAC-SHA256", amzDate, scope, await sha256Hex(canonical)].join("\n");
+  let k = await hmac("AWS4" + env.R2_SECRET_ACCESS_KEY, day);
+  k = await hmac(k, "auto"); k = await hmac(k, "s3"); k = await hmac(k, "aws4_request");
+  const signature = [...await hmac(k, toSign)].map(b => b.toString(16).padStart(2, "0")).join("");
+  const out = new Headers();
+  for (const n of names) if (n !== "host") out.set(n, headers[n]);
+  out.set("Authorization", "AWS4-HMAC-SHA256 Credential=" + env.R2_ACCESS_KEY_ID + "/" + scope + ", SignedHeaders=" + names.join(";") + ", Signature=" + signature);
+  return new Request("https://" + host + path, { method, headers: out });
+}
+const R2_TYPES = { html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", wasm: "application/wasm", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav", mp4: "video/mp4", webm: "video/webm", swf: "application/x-shockwave-flash", txt: "text/plain; charset=utf-8", xml: "application/xml" };
+async function serveFromR2(request, env, url) {
+  let key = url.pathname.slice(1);
+  try { key = key.split("/").map(decodeURIComponent).join("/"); } catch (_) { return null; }
+  if (key.endsWith("/")) key += "index.html";
+  const range = request.headers.get("Range") || "";
+  let res;
+  try { res = await fetch(await r2SignedRequest(env, request.method === "HEAD" ? "HEAD" : "GET", key, range)); }
+  catch (_) { return null; }
+  if (res.status !== 200 && res.status !== 206) return null;
+  const ext = (key.split(".").pop() || "").toLowerCase();
+  const headers = new Headers();
+  headers.set("Content-Type", R2_TYPES[ext] || res.headers.get("Content-Type") || "application/octet-stream");
+  for (const name of ["Content-Length", "Content-Range", "ETag", "Last-Modified", "Accept-Ranges"]) {
+    const v = res.headers.get(name); if (v) headers.set(name, v);
+  }
+  headers.set("Cache-Control", "public, max-age=86400");
+  return new Response(request.method === "HEAD" ? null : res.body, { status: res.status, headers });
+}
+
 function strictAssetPath(pathname) {
   return canonicalAssetPath(pathname).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 }
@@ -948,6 +1012,11 @@ async function serveOfflineFile(request, env, url) {
       }
       target = new URL(location, target);
     }
+  }
+  // Not in this site's files: big games can be stored in R2.
+  if (r2Ready(env)) {
+    const fromR2 = await serveFromR2(request, env, url);
+    if (fromR2) return fromR2;
   }
   return last && last.status === 404 ? last : notFound();
 }
