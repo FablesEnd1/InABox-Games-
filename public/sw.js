@@ -31,6 +31,16 @@ async function clean(response) {
   return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
 }
 
+// Downloaded game pages get the same isolation as online games (some games need
+// SharedArrayBuffer). Copies saved before the site sent it get it added here.
+async function asGamePage(response) {
+  if (!response || !/text\/html/i.test(response.headers.get("Content-Type") || "")) return response;
+  if (response.headers.has("Document-Isolation-Policy") || response.headers.has("Cross-Origin-Embedder-Policy")) return response;
+  const headers = new Headers(response.headers);
+  headers.set("Document-Isolation-Policy", "isolate-and-credentialless");
+  return new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers });
+}
+
 async function fromPacks(request) {
   const names = (await caches.keys()).filter(name => name.startsWith(PACK_PREFIX));
   for (const name of names) {
@@ -166,7 +176,7 @@ self.addEventListener("fetch", event => {
       }
       if (hit) hit = await clean(hit);
       if (!hit) hit = await fromParts(url.pathname);
-      if (hit) return hit;
+      if (hit) return asGamePage(hit);
       try { return await fetch(request); }
       catch (_) { return new Response("This game is not downloaded in any pack on this device.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } }); }
     })());
