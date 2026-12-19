@@ -51,6 +51,8 @@ function signed(method, key, extra = {}) {
 
 async function remoteSize(key) {
   const { url, headers } = signed("HEAD", key);
+  // Without this the answer can come compressed, with no Content-Length.
+  headers["accept-encoding"] = "identity";
   const r = await fetch(url, { method: "HEAD", headers });
   return r.ok ? Number(r.headers.get("content-length")) : -1;
 }

@@ -84,10 +84,14 @@ function diskRel(rel) {
   }).join("/");
 }
 
+// Some games keep a second copy of their files in browser storage. Offline that copy
+// is not needed (the app already keeps the files), and for big games it runs out of
+// space and stops the game: let a failed save be ignored.
+const CACHE_PUT_GUARD = '(function(){try{var P=Cache.prototype.put;Cache.prototype.put=function(){return P.apply(this,arguments).catch(function(){})}}catch(e){}})();';
 function shimScript(root, base) {
   // Keeps the game's own service worker away, and sends addresses on other websites
   // that the game builds while running to the saved copies.
-  return '<script id="__noGameSW">(function(){try{var sw=navigator.serviceWorker;if(!sw)return;var fake={unregister:function(){return Promise.resolve(true)},update:function(){return Promise.resolve()},addEventListener:function(){},removeEventListener:function(){}};var noop=function(){return Promise.resolve(fake)};try{Object.defineProperty(sw,"register",{value:noop,configurable:true})}catch(e){try{sw.register=noop}catch(e2){}}}catch(e){}})();</script>' +
+  return '<script id="__noGameSW">(function(){try{var sw=navigator.serviceWorker;if(!sw)return;var fake={unregister:function(){return Promise.resolve(true)},update:function(){return Promise.resolve()},addEventListener:function(){},removeEventListener:function(){}};var noop=function(){return Promise.resolve(fake)};try{Object.defineProperty(sw,"register",{value:noop,configurable:true})}catch(e){try{sw.register=noop}catch(e2){}}}catch(e){}})();' + CACHE_PUT_GUARD + '</script>' +
     '<script id="__offlineAddresses">(function(R,B){var L=location.origin;function m(u){try{if(u==null)return u;var s=String(u);if(!/^(https?:)?\\/\\//i.test(s)&&!(B&&/^\\/(?!\\/)/.test(s)))return u;var x=new URL(s,location.href);if(!/^https?:$/.test(x.protocol))return u;if(x.origin===L){if(/^\\/offline\\//.test(x.pathname)||!B)return u;return B+x.pathname.slice(1)+x.search}return R+"_ext/"+x.host+x.pathname+(/\\/$/.test(x.pathname)?"index.html":"")+x.search}catch(e){return u}}' +
     'var F=window.fetch;if(F)window.fetch=function(i,o){try{if(typeof i==="string"||i instanceof URL)i=m(String(i));else if(i&&i.url){var n=m(i.url);if(n!==i.url)i=new Request(n,i)}}catch(e){}return F.call(this,i,o)};' +
     'var O=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(a,u){if(arguments.length>1)arguments[1]=m(u);return O.apply(this,arguments)};' +
@@ -243,7 +247,7 @@ async function capture(browser, game, existingIds) {
 
     const page = await context.newPage();
     const start = kind === "g" ? SITE + game.playUrl : kind === "ext" ? game.playUrl : EMBED_ORIGIN + "/";
-    const resp = await page.goto(start, { waitUntil: "load", timeout: 90000 }).catch(e => { result.why = "did not open: " + e.message.split("\n")[0]; return null; });
+    const resp = await page.goto(start, { waitUntil: "load", timeout: (Number(process.env.CAPTURE_OPEN_TIMEOUT) || 90) * 1000 }).catch(e => { result.why = "did not open: " + e.message.split("\n")[0]; return null; });
     if (!resp) return result;
     mainUrl = page.url();
     await waitQuiet(state, 5000, 60000);
@@ -471,7 +475,7 @@ async function verify(_browser, result) {
         existingIds.add(r.id);
         if (r.entry && !r.why) await verify(await live(), r);
       } catch (e) { r = { title: game.title, ok: false, why: "error: " + e.message.split("\n")[0] }; }
-      if (!r.ok && r.pack && r.id) fs.rmSync(path.join(OFFLINE_DIR, r.pack, r.id), { recursive: true, force: true });
+      if (!r.ok && r.pack && r.id && !process.env.CAPTURE_KEEP) fs.rmSync(path.join(OFFLINE_DIR, r.pack, r.id), { recursive: true, force: true });
       if (r.ok) delete r.why;
       results[titleKey(game.title)] = r;
       fs.writeFileSync(RESULTS, JSON.stringify(results, null, 1));

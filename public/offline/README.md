@@ -8,7 +8,7 @@ internet.
 ## Packs
 
 - `under-50-mb` — games under 50 MB each (221 games).
-- `over-50-mb` — larger games (40 games).
+- `over-50-mb` — larger games (45 games; the biggest are stored in R2, see below).
 - `all-games` — every game from both packs. It uses the same file paths as the two
   packs, so a browser that already saved one pack does not store those files again.
 
@@ -69,3 +69,22 @@ still shows up and none of its own files are missing; check the kept games by ey
 too (`CAPTURE_SHOTS=<folder>` saves a screenshot of each). Results, with the reason
 for each game that wasn't kept, are in `tools/offline-capture-results.json`.
 Updating a pack reuses the files already saved on the device.
+
+### Big games (stored in R2)
+
+Games too big for the site's own files (the site may hold about 20,000 files, and
+each push to GitHub at most 2 GB) are stored in an R2 bucket on a separate
+Cloudflare account. The worker serves any `/offline/` file the site doesn't have
+from that bucket (`serveFromR2` in `worker.js`), so the app downloads them like
+any other offline file. The bucket is named in `wrangler.toml` (`R2_ACCOUNT_ID`,
+`R2_BUCKET`); the site's read-only key is in the Worker secrets
+`R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`.
+
+    CAPTURE_MAX_MB=6000 node tools/offline-capture.js <games.json> --only "Title"
+    node tools/offline-manifest.js
+    R2_KEY_FILE=<upload key>.json node tools/offline-r2.js <game id> ...
+
+`offline-r2.js` uploads the game's folder to the bucket under the same path,
+checks each file, then deletes the local folder so it is never committed.
+Other options: `CAPTURE_OPEN_TIMEOUT` (seconds to wait for a game to open),
+`CAPTURE_KEEP=1` (keep the folders of games that failed, to fix them by hand).
