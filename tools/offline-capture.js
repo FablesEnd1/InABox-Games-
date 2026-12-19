@@ -25,7 +25,8 @@ const EMBED_ORIGIN = "https://embed.inabox-capture.invalid";
 const ROOT_DIR = path.resolve(__dirname, "..");
 const OFFLINE_DIR = path.join(ROOT_DIR, "public", "offline");
 const RESULTS = path.join(__dirname, "offline-capture-results.json");
-const MAX_BYTES = 1200 * 1024 * 1024;
+// CAPTURE_MAX_MB raises the cap for games that go to R2 (tools/offline-r2.js).
+const MAX_BYTES = (Number(process.env.CAPTURE_MAX_MB) || 1200) * 1024 * 1024;
 const SMALL_PACK_LIMIT = 50 * 1024 * 1024;
 
 // Pure tracking and ads: blocked while recording, never saved.
