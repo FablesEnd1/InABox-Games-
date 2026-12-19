@@ -78,6 +78,7 @@ export default {
  "archero": {
   "title": "Archero",
   "url": "https://pkgames.org/archero/index.html",
+  "local": "/offline/over-50-mb/archero/index.html",
   "mode": "code"
  },
  "archery-world-tour": {
@@ -223,6 +224,7 @@ export default {
  "chess": {
   "title": "Chess",
   "url": "https://www.mathsisfun.com/games/chess.html",
+  "local": "/offline/under-50-mb/chess/index.html",
   "mode": "code"
  },
  "chicken-merge": {

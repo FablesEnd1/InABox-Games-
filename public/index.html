@@ -2883,6 +2883,7 @@
         offlinePacks = Object.values(offlineState()).map(s => s.pack).filter(validPack);
       }
       renderOfflinePacks();
+      repairOfflineState();
     }
     async function updateOfflineStorage() {
       if (!(navigator.storage && navigator.storage.estimate)) { offlineStorageBox.textContent = ""; return; }
@@ -3074,7 +3075,8 @@
           for (const game of games) {
             const candidates = [game && game.preferredThumbnail, ...(Array.isArray(game && game.imageCandidates) ? game.imageCandidates : [])];
             const picture = candidates.find(url => typeof url === "string" && /^https:\/\//i.test(url));
-            if (picture && !covers.includes(picture)) covers.push(picture);
+            // Cards load the smaller copy of some covers, so save the address they use.
+            if (picture) for (const url of [smallerCoverUrl(picture), picture]) if (!covers.includes(url)) covers.push(url);
           }
           await offlinePool(covers, 6, async url => {
             if (await cache.match(url)) return;
@@ -3134,6 +3136,7 @@
         const state = offlineState();
         state[pack.id] = { version: String(pack.version || ""), bytes: packBytes(pack), at: new Date().toISOString(), pack };
         saveOfflineState(state);
+        await rememberPackInCache(cacheName, state[pack.id]);
         offlineBusy.delete(pack.id);
         renderOfflinePacks();
         adminToast((pack.name || pack.id) + " is ready to play offline.");
@@ -3145,6 +3148,55 @@
         if (b) b.querySelector(".offline-pack-status").textContent = error && error.name === "AbortError" ? "Download cancelled." :
           (error && /quota/i.test(String(error.name) + String(error.message)) ? "Not enough space on this device for this pack." : (error && error.message) || "The download failed.");
       }
+    }
+    // ---- Keeping the downloaded-games list right ----
+    // Each downloaded pack also keeps its own details inside its cache, so the list of
+    // downloads (kept in localStorage) can be rebuilt if it is ever lost: games used
+    // to wipe it, and the downloads then looked deleted while still using the space.
+    // Also drops leftovers of downloads that were interrupted (for example by a reload)
+    // and list entries whose files are gone.
+    const PACK_INFO_KEY = "/__inabox-pack-info";
+    async function rememberPackInCache(cacheName, entry) {
+      try { await (await caches.open(cacheName)).put(PACK_INFO_KEY, new Response(JSON.stringify(entry), { headers: { "Content-Type": "application/json" } })); } catch (_) {}
+    }
+    let repairingOffline = false;
+    async function repairOfflineState() {
+      if (!("caches" in window) || repairingOffline || offlineBusy.size || offlinePickBusy) return;
+      repairingOffline = true;
+      try {
+        const state = offlineState();
+        let changed = false;
+        const names = await caches.keys();
+        for (const name of names) {
+          if (!name.startsWith(OFFLINE_PACK_PREFIX)) continue;
+          if (name.endsWith("-incoming")) { await caches.delete(name).catch(() => {}); continue; }
+          const id = name.slice(OFFLINE_PACK_PREFIX.length);
+          if (id === "shared") continue;
+          const cache = await caches.open(name);
+          if (state[id]) { if (!(await cache.match(PACK_INFO_KEY))) await rememberPackInCache(name, state[id]); continue; }
+          let entry = null;
+          try { const hit = await cache.match(PACK_INFO_KEY); if (hit) entry = await hit.json(); } catch (_) {}
+          if (!entry && offlinePacks) {
+            let pack = offlinePacks.find(p => p.id === id) || null;
+            if (!pack && id.startsWith("game-")) { const game = pickableGames().find(g => "game-" + g.id === id); if (game) pack = singleGamePack(game); }
+            if (pack) entry = { version: String(pack.version || ""), bytes: packBytes(pack), at: new Date().toISOString(), pack };
+          }
+          if (!entry || !validPack(entry.pack)) continue;
+          const first = (entry.pack.games || [])[0];
+          if (!first || !(await cache.match(first.entry + "index.html", { ignoreSearch: true }))) continue;
+          state[id] = entry; changed = true;
+          await rememberPackInCache(name, entry);
+        }
+        for (const id of Object.keys(state)) if (!names.includes(OFFLINE_PACK_PREFIX + id)) { delete state[id]; changed = true; }
+        if (!Object.values(state).some(saved => saved && saved.pack && (saved.pack.games || []).some(g => g && g.flash)) && names.includes(OFFLINE_PACK_PREFIX + "shared") && !Object.keys(state).some(id => !id.startsWith("game-")))
+          await caches.delete(OFFLINE_PACK_PREFIX + "shared").catch(() => {});
+        if (changed) {
+          saveOfflineState(state);
+          if (offlinePacks) renderOfflinePacks();
+          if (offlineOnlyMode()) { renderGames(); collectRandomImages(); updateImageCounts(); }
+        }
+      } catch (_) {}
+      repairingOffline = false;
     }
     // ---- Pick single games ----
     // Lets the player tick the games they want and download only those. Each picked
@@ -3298,6 +3350,7 @@
           const state = offlineState();
           state[pack.id] = { version: pack.version, bytes: packBytes(pack), at: new Date().toISOString(), pack };
           saveOfflineState(state);
+          await rememberPackInCache(cacheName, state[pack.id]);
           offlinePicked.delete(game.id);
           finished++;
         }
@@ -3325,6 +3378,7 @@
         await caches.delete(OFFLINE_PACK_PREFIX + "shared").catch(() => {});
       renderOfflinePacks();
     }
+    setTimeout(repairOfflineState, 3000);
     if (offlineSectionWanted()) {
       offlineField.hidden = false;
       document.getElementById("site-settings-open").addEventListener("click", () => { if (!offlineBusy.size) loadOfflinePacks(); });
@@ -3465,8 +3519,11 @@
       // the whole site, but never use an image until it has loaded on a game card.
       const activeGameKeys = new Set(allGames.map(game => String(game.url || game.title || "")));
       for (const key of verifiedRandomArtwork.keys()) if (!activeGameKeys.has(key)) verifiedRandomArtwork.delete(key);
+      // Offline, the Random card only shows artwork of downloaded games.
+      const offlineKeys = offlineOnlyMode() ? downloadedTitleKeys() : null;
+      const shownKeys = offlineKeys ? new Set(allGames.filter(game => offlineKeys.has(offlineTitleKey(game.title))).map(game => String(game.url || game.title || ""))) : null;
       const unique = new Map();
-      verifiedRandomArtwork.forEach(item => { if (item && item.url && !unique.has(item.url)) unique.set(item.url, item); });
+      verifiedRandomArtwork.forEach((item, key) => { if (shownKeys && !shownKeys.has(key)) return; if (item && item.url && !unique.has(item.url)) unique.set(item.url, item); });
       const nextPool = [...unique.values()];
       const nextSignature = nextPool.map(item => item.url).sort().join("\n");
       if (nextSignature === randomImagePoolSignature) return;

@@ -91,6 +91,34 @@ async function fromShell(request) {
   const cache = await caches.open(SHELL_CACHE);
   return clean(await cache.match(request, { ignoreSearch: true }));
 }
+// Pictures from other websites are matched by their full address: many covers share
+// one address and differ only after "?" (for example Google's image links), and
+// ignoring that part showed the same cover on every downloaded game.
+async function pictureFromShell(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  return clean(await cache.match(request));
+}
+
+// Downloaded games run on this site's own address, so a game that clears its storage
+// (localStorage.clear(), deleting every cache or database) also wiped the site's
+// list of downloaded games and the downloads themselves. This runs first in every
+// downloaded game page and keeps the site's own data ("inabox_" keys, "inabox-"
+// caches and databases) out of the game's reach.
+const GAME_GUARD = "<script id=\"__inaboxGuard\">(function(){try{var P=Storage.prototype,C=P.clear,K=P.key,R=P.removeItem;" +
+  "P.clear=function(){for(var i=this.length-1;i>=0;i--){var k=K.call(this,i);if(k!==null&&k.indexOf(\"inabox_\")!==0)R.call(this,k)}};" +
+  "P.removeItem=function(k){if(String(k).indexOf(\"inabox_\")===0)return;return R.apply(this,arguments)};" +
+  "if(self.CacheStorage){var D=CacheStorage.prototype[\"delete\"];CacheStorage.prototype[\"delete\"]=function(n){if(/^inabox-/.test(String(n)))return Promise.resolve(false);return D.apply(this,arguments)}}" +
+  "if(self.IDBFactory){var F=IDBFactory.prototype,X=F.deleteDatabase;F.deleteDatabase=function(n){if(/^inabox-/.test(String(n)))n=\"__inabox_protected_no_op__\";return X.apply(this,[n].concat([].slice.call(arguments,1)))}}" +
+  "}catch(e){}})();</script>";
+async function guarded(response) {
+  if (!response || !/text\/html/i.test(response.headers.get("Content-Type") || "")) return response;
+  const html = await response.text();
+  if (html.includes("__inaboxGuard")) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
+  const m = /<head[^>]*>/i.exec(html) || /<html[^>]*>/i.exec(html);
+  const at = m ? m.index + m[0].length : 0;
+  const headers = new Headers(response.headers); headers.delete("Content-Length");
+  return new Response(html.slice(0, at) + GAME_GUARD + html.slice(at), { status: response.status, statusText: response.statusText, headers });
+}
 
 function offlinePage() {
   return new Response("<!doctype html><meta charset=utf-8><title>Offline</title><body style='font:16px system-ui;background:#0a0f17;color:#e6ebf2;display:grid;place-items:center;height:100vh;margin:0'><p>You're offline. Open the app once while online, then download a pack in Settings → Offline games.</p>",
@@ -132,11 +160,11 @@ self.addEventListener("fetch", event => {
     if (request.method !== "GET" || request.destination !== "image" || !isOffline()) return;
     event.respondWith((async () => {
       if (isOffline()) {
-        const hit = await fromShell(request);
+        const hit = await pictureFromShell(request);
         if (hit) return hit;
       }
       try { return await fetch(request); }
-      catch (_) { return (await fromShell(request)) || new Response("", { status: 504 }); }
+      catch (_) { return (await pictureFromShell(request)) || new Response("", { status: 504 }); }
     })());
     return;
   }
@@ -166,7 +194,7 @@ self.addEventListener("fetch", event => {
       }
       if (hit) hit = await clean(hit);
       if (!hit) hit = await fromParts(url.pathname);
-      if (hit) return hit;
+      if (hit) return guarded(hit);
       try { return await fetch(request); }
       catch (_) { return new Response("This game is not downloaded in any pack on this device.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } }); }
     })());
