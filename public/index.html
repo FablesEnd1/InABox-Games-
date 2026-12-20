@@ -3078,7 +3078,8 @@
       const run = async () => { while (!failed && next < tasks.length) { try { await tasks[next++](); } catch (e) { failed = true; throw e; } } };
       await Promise.all(Array.from({ length: Math.min(limit, tasks.length) }, run));
     }
-    // Downloads files: bundles first, then whatever is left, 8 at a time.
+    // Downloads files: bundles first, then whatever is left, 16 at a time (most
+    // files are small, so many at once hides the wait on the network for each).
     // store(file, response) saves one file; done(file) reports progress.
     async function downloadFileSet(files, signal, store, done, failMessage) {
       const wanted = new Map(files.map(f => [f.path, f]));
@@ -3097,7 +3098,7 @@
         if (response && !response.ok) throw new Error(failMessage(file, response));
         if (response) await store(file, response);
         done(file);
-      }), 8);
+      }), 16);
     }
     async function offlinePool(items, limit, task) {
       let next = 0;
@@ -3121,7 +3122,7 @@
           if (Array.isArray(data && data.files)) data.files.forEach(p => { if (typeof p === "string" && p.startsWith("/") && !paths.includes(p)) paths.push(p); });
         }
       } catch (_) {}
-      await offlinePool(paths, 6, async path => {
+      await offlinePool(paths, 12, async path => {
         const response = await fetch(path, { cache: "no-store" });
         if (response.ok) await cache.put(path, await savable(response));
       });
@@ -3141,7 +3142,7 @@
             // Cards load the smaller copy of some covers, so save the address they use.
             if (picture) for (const url of [smallerCoverUrl(picture), picture]) if (!covers.includes(url)) covers.push(url);
           }
-          await offlinePool(covers, 6, async url => {
+          await offlinePool(covers, 12, async url => {
             if (await cache.match(url)) return;
             const picture = await fetch(url, { mode: "no-cors" });
             if (picture && (picture.ok || picture.type === "opaque")) await cache.put(url, picture);
