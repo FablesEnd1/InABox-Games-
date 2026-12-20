@@ -2854,6 +2854,7 @@
     const offlineStorageBox = document.getElementById("offline-storage");
     const offlineBusy = new Map(); // pack id -> AbortController
     let offlinePacks = null;
+    let offlineBundles = {};
     function offlineSectionWanted() {
       if (/[?&]offline-preview=1\b/.test(location.search)) { try { sessionStorage.setItem("inabox_offline_preview", "1"); } catch (_) {} }
       let preview = false; try { preview = sessionStorage.getItem("inabox_offline_preview") === "1"; } catch (_) {}
@@ -2878,6 +2879,7 @@
         const response = await fetch("/offline-packs.json", { cache: "no-store" });
         const data = await response.json();
         offlinePacks = (Array.isArray(data && data.packs) ? data.packs : []).filter(validPack);
+        offlineBundles = data && data.bundles && typeof data.bundles === "object" ? data.bundles : {};
       } catch (_) {
         // Offline: show what's downloaded, from the saved state.
         offlinePacks = Object.values(offlineState()).map(s => s.pack).filter(validPack);
@@ -3036,6 +3038,67 @@
       if (error) throw error;
       return response;
     }
+    // A game's small files also come packed in a few bundle files (made by
+    // tools/offline-bundle.js), so a game with hundreds of files downloads in a few
+    // requests instead of hundreds. Anything a bundle doesn't cover, or that doesn't
+    // match the pack list, is downloaded on its own as before.
+    function bundlesFor(files) {
+      const out = [];
+      Object.keys(offlineBundles).forEach(entry => {
+        const b = offlineBundles[entry];
+        if (!entry.startsWith("/offline/") || !b || !Array.isArray(b.list) || !files.some(f => f.path.startsWith(entry))) return;
+        b.list.forEach(x => { if (x && typeof x.path === "string" && x.path.startsWith(entry) && !x.path.includes("..")) out.push({ entry, path: x.path }); });
+      });
+      return out;
+    }
+    async function unpackBundle(bundle, wanted, signal) {
+      const out = new Map();
+      try {
+        const response = await fetch(bundle.path, { cache: "no-store", signal });
+        if (!response.ok) return out;
+        const buf = await response.arrayBuffer();
+        const text = new TextDecoder();
+        if (buf.byteLength < 8 || text.decode(new Uint8Array(buf, 0, 4)) !== "IBX1") return out;
+        const length = new DataView(buf).getUint32(4, true);
+        const head = JSON.parse(text.decode(new Uint8Array(buf, 8, length)));
+        let at = 8 + length;
+        for (const [rel, bytes, type] of (head && Array.isArray(head.files) ? head.files : [])) {
+          const path = bundle.entry + rel, file = wanted.get(path);
+          if (file && Number(file.bytes) === bytes && at + bytes <= buf.byteLength) {
+            out.set(path, new Response(buf.slice(at, at + bytes), { headers: { "Content-Type": String(type || "application/octet-stream"), "Content-Length": String(bytes), "Cache-Control": "public, max-age=86400" } }));
+          }
+          at += bytes;
+        }
+      } catch (e) { if (e && e.name === "AbortError") throw e; }
+      return out;
+    }
+    // Runs tasks a few at a time; the first error stops the rest.
+    async function runTasks(tasks, limit) {
+      let next = 0, failed = false;
+      const run = async () => { while (!failed && next < tasks.length) { try { await tasks[next++](); } catch (e) { failed = true; throw e; } } };
+      await Promise.all(Array.from({ length: Math.min(limit, tasks.length) }, run));
+    }
+    // Downloads files: bundles first, then whatever is left, 8 at a time.
+    // store(file, response) saves one file; done(file) reports progress.
+    async function downloadFileSet(files, signal, store, done, failMessage) {
+      const wanted = new Map(files.map(f => [f.path, f]));
+      const left = new Map(wanted);
+      await runTasks(bundlesFor(files).map(bundle => async () => {
+        for (const [path, response] of await unpackBundle(bundle, wanted, signal)) {
+          const file = left.get(path);
+          if (!file) continue;
+          left.delete(path);
+          await store(file, response);
+          done(file);
+        }
+      }), 4);
+      await runTasks([...left.values()].map(file => async () => {
+        const response = await fetchOfflineFile(file.path, signal);
+        if (response && !response.ok) throw new Error(failMessage(file, response));
+        if (response) await store(file, response);
+        done(file);
+      }), 8);
+    }
     async function offlinePool(items, limit, task) {
       let next = 0;
       const run = async () => { while (next < items.length) { const item = items[next++]; try { await task(item); } catch (_) {} } };
@@ -3109,24 +3172,20 @@
         // Updating a pack: files already saved on this device are reused, so only
         // new and changed games are downloaded.
         const previous = await caches.open(cacheName);
-        const worker = async () => {
-          while (queue.length) {
-            const file = queue.shift();
-            const old = await previous.match(file.path);
-            if (old && Number(old.headers.get("Content-Length") || file.bytes) === Number(file.bytes)) {
-              await cache.put(file.path, await savable(old));
-              done += Number(file.bytes) || 1;
-              show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...");
-              continue;
-            }
-            const response = await fetchOfflineFile(file.path, controller.signal);
-            if (response && !response.ok) throw new Error("Couldn't download " + file.path + " (" + response.status + ").");
-            if (response) await cache.put(file.path, response);
-            done += Number(file.bytes) || 1;
-            show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...");
-          }
+        const progress = file => {
+          done += Number(file.bytes) || 1;
+          show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...");
         };
-        await Promise.all([worker(), worker(), worker(), worker()]);
+        const need = [];
+        for (const file of queue) {
+          const old = await previous.match(file.path);
+          if (old && Number(old.headers.get("Content-Length") || file.bytes) === Number(file.bytes)) {
+            await cache.put(file.path, await savable(old));
+            progress(file);
+          } else need.push(file);
+        }
+        await downloadFileSet(need, controller.signal, (file, response) => cache.put(file.path, response), progress,
+          (file, response) => "Couldn't download " + file.path + " (" + response.status + ").");
         // Swap the finished download in, so a failed update never breaks a working pack.
         const finished = await caches.open(temp);
         const target = await caches.open(cacheName);
@@ -3330,18 +3389,11 @@
           }
           const label = () => "Downloading " + game.title + " (" + (finished + 1) + " of " + games.length + ") · " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...";
           show(done, total, label());
-          const worker = async () => {
-            while (queue.length) {
-              const file = queue.shift();
-              const response = await fetchOfflineFile(file.path, controller.signal);
-              if (response && !response.ok) throw new Error("Couldn't download " + game.title + " (" + response.status + ").");
-              if (response) await (file.path.startsWith("/offline/_shared/") ? shared : cache).put(file.path, response);
-              if (!fetched.has(file.path)) { fetched.add(file.path); done += Number(file.bytes) || 1; }
-              show(done, total, label());
-            }
-          };
           try {
-            await Promise.all([worker(), worker(), worker(), worker()]);
+            await downloadFileSet(queue, controller.signal,
+              (file, response) => (file.path.startsWith("/offline/_shared/") ? shared : cache).put(file.path, response),
+              file => { if (!fetched.has(file.path)) { fetched.add(file.path); done += Number(file.bytes) || 1; } show(done, total, label()); },
+              (file, response) => "Couldn't download " + game.title + " (" + response.status + ").");
           } catch (error) { await caches.delete(temp).catch(() => {}); throw error; }
           const incoming = await caches.open(temp);
           const target = await caches.open(cacheName);

@@ -59,8 +59,9 @@ async function remoteSize(key) {
   const r = await fetch(url, { method: "HEAD", headers });
   return r.ok ? Number(r.headers.get("content-length")) : -1;
 }
+// Uploads a file (a path or the bytes themselves) and checks it by its size.
 async function put(key, file) {
-  const buf = fs.readFileSync(file);
+  const buf = Buffer.isBuffer(file) ? file : fs.readFileSync(file);
   for (let attempt = 1; ; attempt++) {
     try {
       if (await remoteSize(key) === buf.length) return "kept";
@@ -83,7 +84,8 @@ function walk(dir, base, out) {
   return out;
 }
 
-(async () => {
+module.exports = { put, remoteSize };
+if (require.main === module) (async () => {
   const args = process.argv.slice(2);
   if (!args.length) { console.error("usage: R2_KEY_FILE=keys.json node tools/offline-r2.js <game id> ... | --all"); process.exit(1); }
   // Folders to move, relative to public/offline/.

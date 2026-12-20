@@ -86,6 +86,7 @@ site's read-only key is in the Worker secrets `R2_ACCESS_KEY_ID` and
     CAPTURE_MAX_MB=6000 node tools/offline-capture.js <games.json> --only "Title"
     node tools/offline-manifest.js
     R2_KEY_FILE=<upload key>.json node tools/offline-r2.js <game id> ...
+    R2_KEY_FILE=<upload key>.json node tools/offline-bundle.js
 
 `offline-r2.js` uploads a game's folder to the bucket under the same path, checks
 each file, then deletes the local folder so it is never committed (`--all` moves
@@ -95,5 +96,11 @@ the folders of games that failed, to fix them by hand), `CAPTURE_WAIT_UNTIL`
 (when the page counts as opened: `load`, `domcontentloaded` or `commit`),
 `CAPTURE_SPA="Title,..."` (for single-page apps: keeps the original address with
 `history.replaceState` and adds a `<base>`), and `CAPTURE_ISOLATE="Title,..."`
-(marks those games `isolate`). In the games list, `"embedFixed": true` keeps a hand-edited
+(marks those games `isolate`).
+
+`offline-bundle.js` packs each game's small files (up to 1 MiB, not pages) into a
+few `__inabox-bundle-*.bin` files in the bucket and lists them under `"bundles"` in
+`offline-packs.json`. The app downloads those instead of hundreds of separate files,
+and falls back to the separate files for anything a bundle doesn't match. Run it
+after adding or changing games; it only rebuilds games whose files changed. In the games list, `"embedFixed": true` keeps a hand-edited
 `embedCode` instead of downloading it again.
