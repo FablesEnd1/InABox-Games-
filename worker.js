@@ -169,7 +169,17 @@ function injectSaveSupport(html) {
   return tag + html;
 }
 
+// When Apps Script doesn't give a usable page, the site's own copy is served. That
+// answer is remembered for 10 minutes, so visitors don't wait on Apps Script (about
+// a second) each time; after that it is asked again.
+let appsScriptPageUnusableUntil = 0;
 async function serveAppsScriptPage(env) {
+  if (Date.now() < appsScriptPageUnusableUntil) return null;
+  const page = await fetchAppsScriptPage(env);
+  if (!page) appsScriptPageUnusableUntil = Date.now() + 10 * 60 * 1000;
+  return page;
+}
+async function fetchAppsScriptPage(env) {
   const configuredEndpoint = env.APPS_SCRIPT_EXEC_URL;
   if (!configuredEndpoint) return null;
   try {
@@ -330,6 +340,7 @@ function useOwnCopy(game) {
   game.embedCode = "";
   game.hasEmbed = false;
 }
+const byTitle = (a, b) => String(a || "").localeCompare(String(b || ""), "en", { sensitivity: "base" });
 // Adds the extra games that the catalog doesn't already have (by title).
 function addExtraGames(list) {
   const have = new Set(list.map(game => simpleTitle(game && game.title)));
@@ -338,7 +349,9 @@ function addExtraGames(list) {
     if (have.has(simpleTitle(extra.title))) return;
     have.add(simpleTitle(extra.title));
     const image = SITE_ORIGIN + "/game-covers/" + id + ".webp?v=2";
-    list.push({
+    // The list is in A-Z order, so each extra game goes in its place by title.
+    const at = list.findIndex(game => byTitle(extra.title, game && game.title) < 0);
+    list.splice(at < 0 ? list.length : at, 0, {
       title: extra.title, url: "inabox:extra/" + id, slug: id, playUrl: GAME_PATH + id,
       swfUrl: "", swfFileId: "", swfGame: false, embedCode: "", hasEmbed: false,
       help: "", categories: extra.categories || [], extraGame: true,
@@ -362,6 +375,11 @@ function refreshCatalog(env) {
           data.result.forEach(game => { if (game && game.playUrl) game.playUrl = gameAddress(game.playUrl); });
           data.result.forEach(useOwnCopy);
           addExtraGames(data.result);
+          const { entries } = await offlineInfo(env);
+          data.result.forEach(game => {
+            const entry = game && entries.get(simpleTitle(game.title));
+            if (entry) game.r2Url = SITE_ORIGIN + entry;
+          });
           text = JSON.stringify(data);
         }
       } catch (_) {}
@@ -982,18 +1000,28 @@ const R2_TYPES = { html: "text/html; charset=utf-8", htm: "text/html; charset=ut
 // Offline games marked "isolate": true in /offline-packs.json need SharedArrayBuffer.
 // Their pages get Document-Isolation-Policy (as the library page does); every other
 // offline game stays non-isolated, because isolation stops some games working.
-let isolatedEntriesCache = null;
-async function isolatedEntries(env, url) {
+// What the worker needs from /offline-packs.json: the games marked "isolate", and
+// every offline game's folder by simpleTitle (each listed game plays from its copy
+// in R2, so it keeps working if its original website goes down). Read every 10 minutes.
+let offlineInfoCache = null;
+async function offlineInfo(env) {
   const now = Date.now();
-  if (isolatedEntriesCache && now - isolatedEntriesCache.at < 10 * 60 * 1000) return isolatedEntriesCache.set;
-  const set = new Set();
+  if (offlineInfoCache && now - offlineInfoCache.at < 10 * 60 * 1000) return offlineInfoCache;
+  const isolated = new Set(), entries = new Map();
   try {
-    const res = await env.ASSETS.fetch(new Request(new URL("/offline-packs.json", url)));
+    const res = await env.ASSETS.fetch(new Request("https://assets.local/offline-packs.json"));
     const data = await res.json();
-    for (const pack of (data && data.packs) || []) for (const g of pack.games || []) if (g.isolate && g.entry) set.add(g.entry);
+    for (const pack of (data && data.packs) || []) for (const g of pack.games || []) {
+      if (!g || typeof g.entry !== "string" || !g.entry.startsWith("/offline/")) continue;
+      if (g.isolate) isolated.add(g.entry);
+      if (!entries.has(simpleTitle(g.title))) entries.set(simpleTitle(g.title), g.entry);
+    }
   } catch (_) {}
-  isolatedEntriesCache = { at: now, set };
-  return set;
+  offlineInfoCache = { at: now, isolated, entries };
+  return offlineInfoCache;
+}
+async function isolatedEntries(env) {
+  return (await offlineInfo(env)).isolated;
 }
 // Files over 25 MiB are stored as <name>.part000, .part001, ... (see tools/offline-manifest.js).
 // Downloaded games are joined by the app's service worker; for games played online
@@ -1045,7 +1073,7 @@ async function serveFromR2(request, env, url) {
   }
   headers.set("Cache-Control", "public, max-age=86400");
   if (/html/.test(headers.get("Content-Type"))) {
-    for (const entry of await isolatedEntries(env, url)) {
+    for (const entry of await isolatedEntries(env)) {
       if (url.pathname.startsWith(entry)) { headers.set("Document-Isolation-Policy", "isolate-and-credentialless"); break; }
     }
   }

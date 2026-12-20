@@ -1786,6 +1786,7 @@
     <div class="game-player-shell">
       <div class="game-player-bar">
         <div id="game-player-title" class="game-player-title">Loading game...</div>
+        <button id="game-player-reload" class="game-player-action" type="button" title="Start this game again from the beginning">Reload</button>
         <button id="game-player-fullscreen" class="game-player-action" type="button">Fullscreen</button>
         <button id="game-player-copy-link" class="game-player-action" type="button" title="Copy a link that opens this game">Copy link</button>
         <button id="game-player-report" class="game-player-action" type="button" title="Tell the site owner this game isn't working">Report</button>
@@ -1955,14 +1956,31 @@
     let activeGame = null;
     let gameReturnScrollY = 0;
     let gamePreviousOverflow = "";
-    function openGame(game) {
-      // Offline: open the downloaded copy of this game when its pack is on this device.
+    // Where a game plays from. Offline: the downloaded copy, when its pack is on this
+    // device. Online: the site's own copy in R2 (r2Url), so a game keeps working when
+    // its original website is down; games without one use their listed address or embed.
+    function gameSources(game) {
       const offlineSource = offlineOnlyMode() ? offlineEntryForGame(game) : "";
-      const source = offlineSource || validUrl(game && game.playUrl);
-      const code = String(game && game.embedCode || "").trim();
+      const r2Source = offlineSource ? "" : validUrl(game && game.r2Url);
+      const copy = offlineSource || r2Source;
+      const source = copy || validUrl(game && game.playUrl);
+      const code = copy ? "" : String(game && game.embedCode || "").trim();
       const swfUrl = validUrl(game && game.swfUrl);
-      const isSwf = !!(game && game.swfGame && swfUrl);
-      const needsEmbedFetch = !offlineSource && !code && !!(game && game.hasEmbed);
+      const isSwf = !copy && !!(game && game.swfGame && swfUrl);
+      const needsEmbedFetch = !copy && !code && !!(game && game.hasEmbed);
+      return { copy, source, code, isSwf, needsEmbedFetch };
+    }
+    function startGameInFrame(game) {
+      const { copy, source, code, isSwf, needsEmbedFetch } = gameSources(game);
+      if (copy) gamePlayerFrame.src = copy;
+      else if (isSwf) {
+        loadSwfGameFromServer(game);
+      } else if (code) gamePlayerFrame.srcdoc = code;
+      else if (needsEmbedFetch) loadGameEmbedFromServer(game, source);
+      else gamePlayerFrame.src = source;
+    }
+    function openGame(game) {
+      const { source, code, isSwf, needsEmbedFetch } = gameSources(game);
       if (!source && !code && !needsEmbedFetch && !isSwf) {
         resultLabel.textContent = "No playable embed URL was found for " + (game && game.title || "this game");
         return;
@@ -1980,12 +1998,7 @@
       gamePlayerModal.classList.add("open");
       requestAnimationFrame(() => {
         if (!gamePlayerModal.classList.contains("open") || activeGame !== game) return;
-        if (offlineSource) gamePlayerFrame.src = offlineSource;
-        else if (isSwf) {
-          loadSwfGameFromServer(game);
-        } else if (code) gamePlayerFrame.srcdoc = code;
-        else if (needsEmbedFetch) loadGameEmbedFromServer(game, source);
-        else gamePlayerFrame.src = source;
+        startGameInFrame(game);
       });
       // Personal setting: open every game straight into fullscreen. Runs inside the
       // click that opened the game, so the browser allows the fullscreen request.
@@ -2186,6 +2199,14 @@
       gamePlayerFrame = freshFrame;
       attachGameFrameEscape(gamePlayerFrame);
     }
+
+    // Reload: a fresh frame (stops everything the old one was running), then the game again.
+    document.getElementById("game-player-reload").addEventListener("click", () => {
+      const game = activeGame;
+      if (!game || !gamePlayerModal.classList.contains("open")) return;
+      destroyGameFrame();
+      requestAnimationFrame(() => { if (activeGame === game && gamePlayerModal.classList.contains("open")) startGameInFrame(game); });
+    });
 
     function closeGame() {
       if (!gamePlayerModal.classList.contains("open")) return;
@@ -2876,7 +2897,8 @@
     function packBytes(pack) { return pack.files.reduce((sum, f) => sum + (Number(f.bytes) || 0), 0); }
     async function loadOfflinePacks() {
       try {
-        const response = await fetch("/offline-packs.json", { cache: "no-store" });
+        // "no-cache" always checks for a newer list, but an unchanged one is not downloaded again.
+        const response = await fetch("/offline-packs.json", { cache: "no-cache" });
         const data = await response.json();
         offlinePacks = (Array.isArray(data && data.packs) ? data.packs : []).filter(validPack);
         offlineBundles = data && data.bundles && typeof data.bundles === "object" ? data.bundles : {};
