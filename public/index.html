@@ -1282,6 +1282,8 @@
     .offline-pick-row .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .offline-pick-row .s { color:var(--ui-muted,#9aa6b8); font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
     .offline-pick-row.done { cursor:default; }
+    .offline-pick-row .m { width:64px; height:4px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; flex:none; }
+    .offline-pick-row .m > span { display:block; height:100%; width:0; background:#14b8a6; transition:width .2s; }
     .offline-pick-row.done .s { color:#2dd4bf; }
     .offline-pick-row .x { padding:3px 8px; border-radius:6px; border:1px solid var(--ui-line-strong,rgba(255,255,255,.2)); background:transparent; color:inherit; font:600 11.5px/1.2 inherit; cursor:pointer; }
     .offline-pick-bar { position:sticky; bottom:0; display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px 12px; border-radius:10px; background:#0f2a2a; border:1px solid #14b8a6; box-shadow:0 6px 20px rgba(0,0,0,.4); animation:offlinePickPop .18s ease-out; }
@@ -2930,6 +2932,7 @@
       offlinePacks.forEach(pack => {
         const saved = state[pack.id];
         const busy = offlineBusy.has(pack.id);
+        const paused = !busy && pausedDownloads().packs[pack.id] === String(pack.version || "");
         const box = document.createElement("div"); box.className = "offline-pack"; box.dataset.pack = pack.id;
         const head = document.createElement("div"); head.className = "offline-pack-head";
         const name = document.createElement("div"); name.className = "offline-pack-name"; name.textContent = pack.name || pack.id;
@@ -2940,16 +2943,19 @@
         if (pack.description) { const p = document.createElement("p"); p.textContent = pack.description; box.appendChild(p); }
         const actions = document.createElement("div"); actions.className = "offline-pack-actions";
         const main = document.createElement("button"); main.type = "button"; main.className = "primary";
-        main.textContent = busy ? "Downloading..." : !saved ? "Download" : saved.version !== String(pack.version || "") ? "Update" : "Re-download";
+        main.textContent = busy ? "Downloading..." : paused ? "Resume" : !saved ? "Download" : saved.version !== String(pack.version || "") ? "Update" : "Re-download";
         main.disabled = busy || !pack.files.length || !navigator.onLine;
         main.addEventListener("click", () => downloadOfflinePack(pack));
         actions.appendChild(main);
+        if (busy) { const pause = document.createElement("button"); pause.type = "button"; pause.textContent = "Pause"; pause.addEventListener("click", () => pauseDownload(offlineBusy.get(pack.id))); actions.appendChild(pause); }
         if (busy) { const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => offlineBusy.get(pack.id).abort()); actions.appendChild(cancel); }
+        if (paused) { const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.title = "Throw away the paused download"; cancel.addEventListener("click", () => discardPausedPack(pack)); actions.appendChild(cancel); }
         if (saved && !busy) { const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove"; remove.addEventListener("click", () => removeOfflinePack(pack)); actions.appendChild(remove); }
         box.appendChild(actions);
         const bar = document.createElement("div"); bar.className = "offline-progress"; bar.hidden = !busy;
         const fill = document.createElement("span"); bar.appendChild(fill); box.appendChild(bar);
         const status = document.createElement("p"); status.className = "offline-pack-status"; status.setAttribute("aria-live", "polite"); box.appendChild(status);
+        if (paused) status.textContent = "Paused. Press Resume to carry on where it stopped.";
         if (saved && games.length) {
           const list = document.createElement("div"); list.className = "offline-games-list";
           games.forEach(g => {
@@ -3172,6 +3178,40 @@
         }
       } catch (_) {}
     }
+    // Paused downloads: what is left to download, kept in localStorage so a download
+    // can carry on later (after Pause, a lost connection, or a closed tab). Files
+    // already saved stay in the pack's "-incoming" cache and are not downloaded again.
+    const OFFLINE_PAUSED_KEY = "inabox_offline_paused_v1";
+    function pausedDownloads() {
+      try {
+        const v = JSON.parse(localStorage.getItem(OFFLINE_PAUSED_KEY) || "{}") || {};
+        return {
+          packs: v.packs && typeof v.packs === "object" ? v.packs : {},
+          pick: Array.isArray(v.pick) ? v.pick.filter(id => /^[a-z0-9-]{1,50}$/.test(String(id))) : []
+        };
+      } catch (_) { return { packs: {}, pick: [] }; }
+    }
+    function savePausedDownloads(paused) {
+      try {
+        if (!Object.keys(paused.packs).length && !paused.pick.length) localStorage.removeItem(OFFLINE_PAUSED_KEY);
+        else localStorage.setItem(OFFLINE_PAUSED_KEY, JSON.stringify(paused));
+      } catch (_) {}
+    }
+    function updatePausedDownloads(change) { const paused = pausedDownloads(); change(paused); savePausedDownloads(paused); }
+    // The files already in a "-incoming" cache (a file is only put there once it is
+    // complete), read in one go: checking thousands of files one by one is slow.
+    async function savedPaths(cache) {
+      const set = new Set();
+      try { (await cache.keys()).forEach(request => set.add(request.url)); } catch (_) {}
+      return { has: file => set.has(new URL(file.path, location.origin).href) };
+    }
+    // Pause stops the download like Cancel, but keeps what was saved.
+    function pauseDownload(controller) { if (!controller) return; controller.pausing = true; controller.abort(); }
+    async function discardPausedPack(pack) {
+      await caches.delete(OFFLINE_PACK_PREFIX + pack.id + "-incoming").catch(() => {});
+      updatePausedDownloads(p => { delete p.packs[pack.id]; });
+      renderOfflinePacks();
+    }
     async function downloadOfflinePack(pack) {
       if (offlineBusy.has(pack.id)) return;
       const controller = new AbortController();
@@ -3187,9 +3227,13 @@
       let done = 0;
       const cacheName = OFFLINE_PACK_PREFIX + pack.id;
       const temp = cacheName + "-incoming";
+      const version = String(pack.version || "");
       try {
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-        await caches.delete(temp);
+        // Resuming the same version keeps the files saved so far; anything else starts over.
+        const resuming = pausedDownloads().packs[pack.id] === version;
+        if (!resuming) await caches.delete(temp);
+        updatePausedDownloads(p => { p.packs[pack.id] = version; });
         const cache = await caches.open(temp);
         const queue = pack.files.slice();
         // Updating a pack: files already saved on this device are reused, so only
@@ -3197,10 +3241,13 @@
         const previous = await caches.open(cacheName);
         const progress = file => {
           done += Number(file.bytes) || 1;
-          show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...");
+          // Downloads still finishing after Pause or Cancel don't overwrite that message.
+          if (!controller.signal.aborted) show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...");
         };
+        const saved = resuming ? await savedPaths(cache) : null;
         const need = [];
         for (const file of queue) {
+          if (saved && saved.has(file)) { progress(file); continue; }
           const old = await previous.match(file.path);
           if (old && Number(old.headers.get("Content-Length") || file.bytes) === Number(file.bytes)) {
             await cache.put(file.path, await savable(old));
@@ -3214,6 +3261,7 @@
         const target = await caches.open(cacheName);
         for (const request of await finished.keys()) await target.put(request, await finished.match(request));
         await caches.delete(temp);
+        updatePausedDownloads(p => { delete p.packs[pack.id]; });
         await saveOfflineShell().catch(() => {});
         const state = offlineState();
         state[pack.id] = { version: String(pack.version || ""), bytes: packBytes(pack), at: new Date().toISOString(), pack };
@@ -3224,11 +3272,14 @@
         adminToast((pack.name || pack.id) + " is ready to play offline.");
       } catch (error) {
         offlineBusy.delete(pack.id);
-        await caches.delete(temp).catch(() => {});
+        const cancelled = error && error.name === "AbortError" && !controller.pausing;
+        // Cancel throws away what was saved; Pause and failures keep it for Resume.
+        if (cancelled) { await caches.delete(temp).catch(() => {}); updatePausedDownloads(p => { delete p.packs[pack.id]; }); }
         renderOfflinePacks();
         const b = box();
-        if (b) b.querySelector(".offline-pack-status").textContent = error && error.name === "AbortError" ? "Download cancelled." :
-          (error && /quota/i.test(String(error.name) + String(error.message)) ? "Not enough space on this device for this pack." : (error && error.message) || "The download failed.");
+        if (b) b.querySelector(".offline-pack-status").textContent = cancelled ? "Download cancelled." :
+          controller.pausing ? "Paused. Press Resume to carry on where it stopped." :
+          (error && /quota/i.test(String(error.name) + String(error.message)) ? "Not enough space on this device for this pack." : ((error && error.message) || "The download failed.") + " Press Resume to try again.");
       }
     }
     // ---- Keeping the downloaded-games list right ----
@@ -3251,7 +3302,13 @@
         const names = await caches.keys();
         for (const name of names) {
           if (!name.startsWith(OFFLINE_PACK_PREFIX)) continue;
-          if (name.endsWith("-incoming")) { await caches.delete(name).catch(() => {}); continue; }
+          if (name.endsWith("-incoming")) {
+            const paused = pausedDownloads();
+            const id = name.slice(OFFLINE_PACK_PREFIX.length, -"-incoming".length);
+            const keep = id in paused.packs || paused.pick.some(g => "game-" + g === id);
+            if (!keep) await caches.delete(name).catch(() => {});
+            continue;
+          }
           const id = name.slice(OFFLINE_PACK_PREFIX.length);
           if (id === "shared") continue;
           const cache = await caches.open(name);
@@ -3287,6 +3344,21 @@
     const offlinePickBox = document.getElementById("offline-pick");
     const offlinePicked = new Set(); // game ids
     let offlinePickBusy = null; // AbortController while downloading picked games
+    // Each picked game's progress while downloading: id -> { state, done, total }.
+    const offlinePickProgress = new Map();
+    function pickRowText(info) {
+      if (info.state === "waiting") return "Waiting...";
+      if (info.state === "paused") return "Paused";
+      return (info.total ? Math.min(100, Math.floor(info.done / info.total * 100)) : 0) + "%";
+    }
+    // Updates one game's row without redrawing the list.
+    function showPickProgress(id) {
+      const info = offlinePickProgress.get(id);
+      const row = offlinePickBox && offlinePickBox.querySelector('.offline-pick-row[data-id="' + id + '"]');
+      if (!info || !row) return;
+      const s = row.querySelector(".s"); if (s) s.textContent = pickRowText(info);
+      const fill = row.querySelector(".m > span"); if (fill) fill.style.width = (info.total ? Math.min(100, info.done / info.total * 100) : 0) + "%";
+    }
     function pickableGames() {
       const byId = new Map();
       (offlinePacks || []).forEach(pack => {
@@ -3339,14 +3411,19 @@
       const list = document.createElement("div"); list.className = "offline-pick-list";
       games.forEach(game => {
         const done = gameDownloadedAnywhere(game, state);
-        const row = document.createElement("label"); row.className = "offline-pick-row" + (done ? " done" : ""); row.dataset.title = game.title.toLowerCase();
+        const row = document.createElement("label"); row.className = "offline-pick-row" + (done ? " done" : ""); row.dataset.title = game.title.toLowerCase(); row.dataset.id = game.id;
         const box = document.createElement("input"); box.type = "checkbox";
         box.checked = done || offlinePicked.has(game.id); box.disabled = done || busy;
         box.addEventListener("change", () => { box.checked ? offlinePicked.add(game.id) : offlinePicked.delete(game.id); updateBar(); });
         const t = document.createElement("span"); t.className = "t"; t.textContent = game.title;
         const s = document.createElement("span"); s.className = "s";
-        s.textContent = done ? "✓ Downloaded" : formatBytes(packBytes(game));
-        row.append(box, t, s);
+        const info = !done && offlinePickProgress.get(game.id);
+        s.textContent = done ? "✓ Downloaded" : info ? pickRowText(info) : formatBytes(packBytes(game));
+        if (info) {
+          const m = document.createElement("span"); m.className = "m"; const fill = document.createElement("span");
+          fill.style.width = (info.total ? Math.min(100, info.done / info.total * 100) : 0) + "%";
+          m.appendChild(fill); row.append(box, t, m, s);
+        } else row.append(box, t, s);
         if (done && state["game-" + game.id] && !busy) {
           const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "Remove";
           x.addEventListener("click", event => { event.preventDefault(); removeOfflinePack(singleGamePack(game)); });
@@ -3359,17 +3436,34 @@
       search.addEventListener("input", filter); filter();
       const bar = document.createElement("div"); bar.className = "offline-pick-bar"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Download picked games");
       const count = document.createElement("div"); count.className = "n";
-      const clear = document.createElement("button"); clear.type = "button"; clear.textContent = busy ? "Cancel" : "Clear";
-      clear.addEventListener("click", () => { if (offlinePickBusy) offlinePickBusy.abort(); else { offlinePicked.clear(); renderOfflinePicker(); } });
+      // Games left from a paused download (still on the list and not downloaded since).
+      const pausedGames = busy ? [] : pausedDownloads().pick.map(id => games.find(g => g.id === id)).filter(g => g && !gameDownloadedAnywhere(g, state));
+      const clear = document.createElement("button"); clear.type = "button"; clear.textContent = busy || pausedGames.length ? "Cancel" : "Clear";
+      clear.addEventListener("click", () => {
+        if (offlinePickBusy) offlinePickBusy.abort();
+        else if (pausedGames.length) discardPausedPicks();
+        else { offlinePicked.clear(); renderOfflinePicker(); }
+      });
+      const pause = document.createElement("button"); pause.type = "button"; pause.textContent = "Pause"; pause.hidden = !busy;
+      pause.addEventListener("click", () => pauseDownload(offlinePickBusy));
       const go = document.createElement("button"); go.type = "button"; go.className = "primary";
-      go.addEventListener("click", () => downloadPickedGames(games.filter(g => offlinePicked.has(g.id) && !gameDownloadedAnywhere(g, offlineState()))));
-      bar.append(count, clear, go); offlinePickBox.appendChild(bar);
+      go.addEventListener("click", () => {
+        if (pausedGames.length) return downloadPickedGames(pausedGames);
+        downloadPickedGames(games.filter(g => offlinePicked.has(g.id) && !gameDownloadedAnywhere(g, offlineState())));
+      });
+      bar.append(count, clear, pause, go); offlinePickBox.appendChild(bar);
       const progress = document.createElement("div"); progress.className = "offline-progress"; progress.hidden = !busy;
       progress.appendChild(document.createElement("span")); offlinePickBox.appendChild(progress);
       const status = document.createElement("p"); status.className = "offline-pack-status"; status.setAttribute("aria-live", "polite"); status.textContent = statusText; offlinePickBox.appendChild(status);
       function updateBar() {
         const picked = games.filter(g => offlinePicked.has(g.id) && !gameDownloadedAnywhere(g, state));
-        bar.hidden = !picked.length && !busy;
+        bar.hidden = !picked.length && !busy && !pausedGames.length;
+        if (pausedGames.length) {
+          count.textContent = "Paused · " + pausedGames.length + (pausedGames.length === 1 ? " game left · " : " games left · ") + formatBytes(uniqueFileBytes(pausedGames));
+          go.textContent = "Resume";
+          go.disabled = !navigator.onLine;
+          return;
+        }
         const bytes = uniqueFileBytes(picked);
         count.textContent = busy ? "Downloading your games..." : picked.length + (picked.length === 1 ? " game picked · " : " games picked · ") + formatBytes(bytes);
         go.textContent = busy ? "Downloading..." : "Download " + picked.length + (picked.length === 1 ? " game" : " games");
@@ -3379,10 +3473,23 @@
       list.scrollTop = scroll;
       if (hadFocus) { search.focus(); }
     }
+    async function discardPausedPicks() {
+      for (const id of pausedDownloads().pick) await caches.delete(OFFLINE_PACK_PREFIX + "game-" + id + "-incoming").catch(() => {});
+      updatePausedDownloads(p => { p.pick = []; });
+      offlinePickProgress.clear();
+      renderOfflinePicker();
+    }
     async function downloadPickedGames(games) {
       if (offlinePickBusy || !games.length) return;
       const controller = new AbortController();
       offlinePickBusy = controller;
+      // Games whose download was paused keep the files they already saved.
+      const resumable = new Set(pausedDownloads().pick);
+      // Remember what is left, so the download can carry on after a pause, a lost
+      // connection or a closed tab.
+      updatePausedDownloads(p => { p.pick = games.map(g => g.id); });
+      offlinePickProgress.clear();
+      games.forEach(g => offlinePickProgress.set(g.id, { state: "waiting", done: 0, total: packBytes(g) || g.files.length }));
       renderOfflinePicker();
       const show = (done, total, message) => {
         const fill = offlinePickBox.querySelector(".offline-progress > span");
@@ -3394,30 +3501,40 @@
       games.forEach(g => g.files.forEach(f => { if (!seen.has(f.path)) { seen.add(f.path); total += Number(f.bytes) || 1; } }));
       let done = 0, finished = 0;
       const fetched = new Set();
+      let current = null;
       try {
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
         for (const game of games) {
+          current = game;
           const pack = singleGamePack(game);
           const cacheName = OFFLINE_PACK_PREFIX + pack.id;
           const temp = cacheName + "-incoming";
-          await caches.delete(temp);
+          const resuming = resumable.has(game.id);
+          if (!resuming) await caches.delete(temp);
           const cache = await caches.open(temp);
           // Shared files (the Flash player) are saved once for all picked games.
           const shared = await caches.open(OFFLINE_PACK_PREFIX + "shared");
+          const info = offlinePickProgress.get(game.id);
+          info.state = "downloading";
+          const count = file => {
+            info.done += Number(file.bytes) || 1;
+            if (!fetched.has(file.path)) { fetched.add(file.path); done += Number(file.bytes) || 1; }
+          };
+          const saved = resuming ? await savedPaths(cache) : null;
           const queue = [];
           for (const file of pack.files) {
-            if (!file.path.startsWith("/offline/_shared/")) { queue.push(file); continue; }
-            if (await shared.match(file.path, { ignoreSearch: true })) { if (!fetched.has(file.path)) { fetched.add(file.path); done += Number(file.bytes) || 1; } continue; }
+            if (file.path.startsWith("/offline/_shared/")) {
+              if (await shared.match(file.path, { ignoreSearch: true })) { count(file); continue; }
+            } else if (saved && saved.has(file)) { count(file); continue; }
             queue.push(file);
           }
+          showPickProgress(game.id);
           const label = () => "Downloading " + game.title + " (" + (finished + 1) + " of " + games.length + ") · " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...";
           show(done, total, label());
-          try {
-            await downloadFileSet(queue, controller.signal,
-              (file, response) => (file.path.startsWith("/offline/_shared/") ? shared : cache).put(file.path, response),
-              file => { if (!fetched.has(file.path)) { fetched.add(file.path); done += Number(file.bytes) || 1; } show(done, total, label()); },
-              (file, response) => "Couldn't download " + game.title + " (" + response.status + ").");
-          } catch (error) { await caches.delete(temp).catch(() => {}); throw error; }
+          await downloadFileSet(queue, controller.signal,
+            (file, response) => (file.path.startsWith("/offline/_shared/") ? shared : cache).put(file.path, response),
+            file => { count(file); if (!controller.signal.aborted) { showPickProgress(game.id); show(done, total, label()); } },
+            (file, response) => "Couldn't download " + game.title + " (" + response.status + ").");
           const incoming = await caches.open(temp);
           const target = await caches.open(cacheName);
           for (const request of await incoming.keys()) await target.put(request, await incoming.match(request));
@@ -3427,21 +3544,35 @@
           saveOfflineState(state);
           await rememberPackInCache(cacheName, state[pack.id]);
           offlinePicked.delete(game.id);
+          offlinePickProgress.delete(game.id);
+          updatePausedDownloads(p => { p.pick = p.pick.filter(id => id !== game.id); });
           finished++;
         }
+        current = null;
         show(total, total, "Saving the site for offline use...");
         await saveOfflineShell().catch(() => {});
         offlinePickBusy = null;
+        offlinePickProgress.clear();
+        updatePausedDownloads(p => { p.pick = []; });
         renderOfflinePicker();
         show(0, 0, "");
         adminToast(games.length === 1 ? games[0].title + " is ready to play offline." : games.length + " games are ready to play offline.");
       } catch (error) {
         offlinePickBusy = null;
+        const cancelled = error && error.name === "AbortError" && !controller.pausing;
+        if (cancelled) {
+          // Cancel throws away the unfinished game; finished games stay downloaded.
+          if (current) await caches.delete(OFFLINE_PACK_PREFIX + "game-" + current.id + "-incoming").catch(() => {});
+          updatePausedDownloads(p => { p.pick = []; });
+          offlinePickProgress.clear();
+        } else offlinePickProgress.forEach(info => { info.state = "paused"; });
         if (finished) await saveOfflineShell().catch(() => {});
         renderOfflinePicker();
-        const message = error && error.name === "AbortError" ? "Download cancelled." :
-          (error && /quota/i.test(String(error.name) + String(error.message)) ? "Not enough space on this device for these games." : (error && error.message) || "The download failed.");
-        show(0, 0, message + (finished ? " " + finished + (finished === 1 ? " game was" : " games were") + " saved before that." : ""));
+        const saved = finished ? " " + finished + (finished === 1 ? " game was" : " games were") + " saved before that." : "";
+        const message = cancelled ? "Download cancelled." + saved :
+          controller.pausing ? "Paused. Press Resume to carry on where it stopped." :
+          (error && /quota/i.test(String(error.name) + String(error.message)) ? "Not enough space on this device for these games." : ((error && error.message) || "The download failed.") + " Press Resume to try again.") + saved;
+        show(0, 0, message);
       }
     }
     async function removeOfflinePack(pack) {
