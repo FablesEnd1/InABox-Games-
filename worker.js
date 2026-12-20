@@ -320,6 +320,16 @@ function withSiteOrigin(body, request) {
 function simpleTitle(title) {
   return String(title || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
+// Listed games whose listed embed or address is broken, played from the site's own
+// copy (the same files the offline download uses, in R2). Keyed by simpleTitle.
+const OWN_COPY = { rimworld: "/offline/over-50-mb/rimworld/" };
+function useOwnCopy(game) {
+  const path = game && OWN_COPY[simpleTitle(game.title)];
+  if (!path) return;
+  game.playUrl = SITE_ORIGIN + path;
+  game.embedCode = "";
+  game.hasEmbed = false;
+}
 // Adds the extra games that the catalog doesn't already have (by title).
 function addExtraGames(list) {
   const have = new Set(list.map(game => simpleTitle(game && game.title)));
@@ -350,6 +360,7 @@ function refreshCatalog(env) {
         if (ok && Array.isArray(data.result)) {
           data.result.forEach(slimGameLinks);
           data.result.forEach(game => { if (game && game.playUrl) game.playUrl = gameAddress(game.playUrl); });
+          data.result.forEach(useOwnCopy);
           addExtraGames(data.result);
           text = JSON.stringify(data);
         }
