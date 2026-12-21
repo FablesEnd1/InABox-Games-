@@ -1,0 +1,1106 @@
+FAIL 2a public/index.html:712 purple-to-blue gradient on body.user-theme-active.theme-aurora #personal-background-layer | fix: One anchor hue; drop the gradient
+FAIL 2a public/index.html:737 purple-to-blue gradient on body.user-theme-active.theme-starfield #personal-background-layer::before | fix: One anchor hue; drop the gradient
+FAIL 2a public/index.html:748 purple-to-blue gradient on body.user-theme-active.theme-neongrid #personal-background-layer | fix: One anchor hue; drop the gradient
+FAIL 2a public/index.html:757 purple-to-blue gradient on body.user-theme-active.theme-neongrid #personal-background-layer::after | fix: One anchor hue; drop the gradient
+FAIL 2a public/index.html:777 purple-to-pink gradient on body.user-theme-active.theme-sunset #personal-background-layer | fix: One anchor hue; drop the gradient
+FAIL 2a public/index.html:781 purple-to-blue gradient on body.user-theme-active.theme-galaxy #personal-background-layer | fix: One anchor hue; drop the gradient
+FAIL 2a public/index.html:1337 purple-to-blue gradient on html body.user-theme-active.theme-aurora:not(#_) #personal-background-layer::before | fix: One anchor hue; drop the gradient
+FAIL 2a public/index.html:1355 purple-to-blue gradient on html body.user-theme-active.theme-neongrid:not(#_) #personal-background-layer | fix: One anchor hue; drop the gradient
+FAIL 2a public/index.html:1382 purple-to-pink gradient on html body.user-theme-active.theme-sunset:not(#_) #personal-background-layer | fix: One anchor hue; drop the gradient
+FAIL 2a public/index.html:1469 purple-to-pink gradient on html body.user-theme-active.theme-blossom:not(#_) #personal-background-layer | fix: One anchor hue; drop the gradient
+FAIL 2a public/index.html:1532 purple-to-blue gradient on html body.user-theme-active.theme-starfield:not(#_) #theme-fx .fx5 | fix: One anchor hue; drop the gradient
+FAIL 2a public/index.html:1555 purple-to-pink gradient on html body.user-theme-active.theme-lavalamp:not(#_) #theme-fx .fx7 | fix: One anchor hue; drop the gradient
+FAIL 7a public/index.html:144 pure #fff: color: #fff (.random-game-card .random-tag) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:175 pure #fff: color: white (#search) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:226 pure #fff: color: white (.letter-btn:hover, .letter-btn.active) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:387 pure #fff: color: #fff (.artwork-tool-button) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:406 pure #fff: color: white (.artwork-picker input[type=url]) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:409 pure #fff: color: white (.artwork-picker-actions button) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:420 pure #fff: color: #fff (#search) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:447 pure #fff: color: #fff (.cover::after) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:527 pure #000: background: #000 (.game-player-modal) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:529 pure #000: background: #000 (.game-player-shell) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:537 pure #fff: color: white (.game-player-action) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:538 pure #000: background: #000 (.game-player-frame) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:546 pure #fff: color: #fff (.add-game-panel) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:550 pure #fff: color: white (.add-game-panel input,.add-game-panel textarea) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:553 pure #fff: color: white (.add-game-actions button) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:556 pure #fff: color: #fff (.admin-card-actions button) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:565 pure #fff: color: #fff (.edit-game-panel) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:569 pure #fff: color: #fff (.edit-game-panel textarea) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:570 pure #fff: color: #fff (.edit-game-panel input) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:572 pure #fff: color: #fff (.edit-game-actions button) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:576 pure #fff: color: #fff (.delete-game-panel) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:579 pure #fff: color: #fff (.delete-game-panel input) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:581 pure #fff: color: #fff (.delete-game-actions button) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:611 pure #fff: color: #fff (body.secret-artwork-mode .card .admin-card-actions button) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:623 pure #fff: color: #fff (#admin-exit-button) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:684 pure #fff: color: #fff (.site-settings-field select) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:687 pure #fff: color: #fff (.site-settings-field button) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:690 pure #fff: color: #fff (.site-settings-actions button) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:864 pure #fff: color: #fff (.favorite-toggle) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:884 pure #fff: border-color: #fff (body.card-hover-shine #games .card:hover) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:964 pure #fff: color: #fff (#bg-preview-badge) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:981 pure #fff: color: #fff (.site-settings-field input[type=file]::file-selector-button) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:1049 pure #fff: color: #fff (.fullscreen-escape-hint) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:1061 pure #fff: color: #fff (.game-help-close) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:1066 pure #fff: color: #fff (.game-help-controls dt) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:1108 pure #fff: color: #fff (html body:not(#_) .category-chip:hover) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:1172 pure #fff: color: #fff (html body:not(#_) .artwork-tool-button, html body:not(#_) .artwork-tool-button.upload-artwork, … | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:1193 pure #fff: color: #fff (html body:not(#_) .delete-game-actions .danger) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:1533 pure #fff: background: #fff (html body.user-theme-active.theme-starfield:not(#_) #theme-fx .fx6::before) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:1767 pure #fff: color: #fff (::selection) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:2230 pure #000: background: #000 (html,body) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:2230 pure #fff: color: #fff (html,body) | fix: Tint the base toward the anchor hue
+FAIL 7a public/index.html:2686 pure #000: background: #000 (html,body,iframe) | fix: Tint the base toward the anchor hue
+FAIL 10a public/index.html:855 transitioning left on body.card-hover-shine .card::after | fix: Animate transform or opacity instead
+FAIL 10a public/index.html:883 transitioning left on body.card-hover-shine #games .card:hover::after | fix: Animate transform or opacity instead
+FAIL 10a public/index.html:956 transitioning left on .pick-tile[data-effect="shine"]:hover .hv-card::after | fix: Animate transform or opacity instead
+FAIL 10a public/index.html:1276 transitioning width on .offline-progress > span | fix: Animate transform or opacity instead
+FAIL 10a public/index.html:1290 transitioning width on .offline-pick-row .m > span | fix: Animate transform or opacity instead
+FAIL 34 public/index.html:529 width: 100vw on .game-player-shell (scrollbar overflow) | fix: width: 100% with container padding
+FAIL 34 public/index.html:1043 width: 100vw on .game-player-shell.is-fullscreen (scrollbar overflow) | fix: width: 100% with container padding
+FAIL 34 public/index.html:1229 width: min(330px,calc(100vw - 24px… on #game-report-pop (scrollbar overflow) | fix: width: 100% with container padding
+FAIL 34 public/index.html:2686 overflow-x: hidden on html,body,iframe (breaks sticky) | fix: Use overflow-x: clip on both html and body, never hidden
+FAIL 39a public/index.html:397 disabled via opacity alone on .artwork-tool-button:disabled | fix: Three disabled channels: fill, ink and cursor, plus the disabled attribute
+FAIL 39a public/index.html:1149 disabled via opacity alone on html body:not(#_) .game-player-action:disabled | fix: Three disabled channels: fill, ink and cursor, plus the disabled attribute
+FAIL 39a public/index.html:1195 disabled via opacity alone on html body:not(#_) .delete-game-actions .danger:disabled | fix: Three disabled channels: fill, ink and cursor, plus the disabled attribute
+FAIL 39a public/index.html:1239 disabled via opacity alone on #game-report-pop .row button:disabled | fix: Three disabled channels: fill, ink and cursor, plus the disabled attribute
+FAIL 48 public/index.html:37 colour literal rgba(142, 86, 12, .13) outside tokens (background on body) | fix: Lift the value into the token block
+FAIL 48 public/index.html:37 colour literal #090909 outside tokens (background on body) | fix: Lift the value into the token block
+FAIL 48 public/index.html:42 font-family literal "Inter, system-ui, -apple-system, Bl…" on body | fix: Lift the value into the token block
+FAIL 48 public/index.html:55 colour literal rgba(8, 13, 25, 0.92) outside tokens (background on .topbar) | fix: Lift the value into the token block
+FAIL 48 public/index.html:121 colour literal rgba(59, 130, 246, 0.35) outside tokens (border on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:123 colour literal rgba(37, 99, 235, 0.3) outside tokens (background on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:123 colour literal #101c35 outside tokens (background on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:123 colour literal #102957 outside tokens (background on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:123 colour literal #10182a outside tokens (background on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:131 colour literal rgba(37,99,235,.12) outside tokens (background on .hero-decoration) | fix: Lift the value into the token block
+FAIL 48 public/index.html:131 colour literal rgba(59,130,246,.15) outside tokens (background on .hero-decoration) | fix: Lift the value into the token block
+FAIL 48 public/index.html:131 colour literal rgba(59,130,246,.2) outside tokens (background on .hero-decoration) | fix: Lift the value into the token block
+FAIL 48 public/index.html:137 colour literal rgba(0,0,0,.28) outside tokens (text-shadow on .hero-title) | fix: Lift the value into the token block
+FAIL 48 public/index.html:144 colour literal rgba(37,99,235,.94) outside tokens (background on .random-game-card .random-tag) | fix: Lift the value into the token block
+FAIL 48 public/index.html:144 colour literal #fff outside tokens (color on .random-game-card .random-tag) | fix: Lift the value into the token block
+FAIL 48 public/index.html:145 colour literal #f1f5f9 outside tokens (color on .random-game-card .title) | fix: Lift the value into the token block
+FAIL 48 public/index.html:146 colour literal #93c5fd outside tokens (color on .random-game-card:hover .play…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:176 colour literal rgba(17, 26, 43, 0.9) outside tokens (background on #search) | fix: Lift the value into the token block
+FAIL 48 public/index.html:184 colour literal #718096 outside tokens (color on #search::placeholder) | fix: Lift the value into the token block
+FAIL 48 public/index.html:188 colour literal rgba(96, 165, 250, 0.7) outside tokens (border-color on #search:focus) | fix: Lift the value into the token block
+FAIL 48 public/index.html:189 colour literal rgba(59, 130, 246, 0.12) outside tokens (box-shadow on #search:focus) | fix: Lift the value into the token block
+FAIL 48 public/index.html:198 colour literal #cbd5e1 outside tokens (color on .count-pill) | fix: Lift the value into the token block
+FAIL 48 public/index.html:214 colour literal #a6b4c9 outside tokens (color on .letter-btn) | fix: Lift the value into the token block
+FAIL 48 public/index.html:215 colour literal #111a2b outside tokens (background on .letter-btn) | fix: Lift the value into the token block
+FAIL 48 public/index.html:227 colour literal #2563eb outside tokens (background on .letter-btn:hover, .letter-bt…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:228 colour literal #3b82f6 outside tokens (border-color on .letter-btn:hover, .letter-bt…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:263 colour literal #121d30 outside tokens (background on .card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:263 colour literal #0f1727 outside tokens (background on .card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:275 colour literal rgba(96, 165, 250, 0.55) outside tokens (border-color on .card:hover) | fix: Lift the value into the token block
+FAIL 48 public/index.html:277 colour literal rgba(0, 0, 0, 0.25) outside tokens (box-shadow on .card:hover) | fix: Lift the value into the token block
+FAIL 48 public/index.html:288 colour literal #0b1220 outside tokens (background on .cover) | fix: Lift the value into the token block
+FAIL 48 public/index.html:289 colour literal rgba(148, 163, 184, 0.08) outside tokens (border-bottom on .cover) | fix: Lift the value into the token block
+FAIL 48 public/index.html:313 colour literal #bfdbfe outside tokens (color on .fallback) | fix: Lift the value into the token block
+FAIL 48 public/index.html:314 colour literal rgba(96, 165, 250, .22) outside tokens (background on .fallback) | fix: Lift the value into the token block
+FAIL 48 public/index.html:314 colour literal #1b2d49 outside tokens (background on .fallback) | fix: Lift the value into the token block
+FAIL 48 public/index.html:314 colour literal #111827 outside tokens (background on .fallback) | fix: Lift the value into the token block
+FAIL 48 public/index.html:331 colour literal #f1f5f9 outside tokens (color on .title) | fix: Lift the value into the token block
+FAIL 48 public/index.html:339 colour literal #7e94b3 outside tokens (color on .play-label) | fix: Lift the value into the token block
+FAIL 48 public/index.html:347 colour literal #93c5fd outside tokens (color on .card:hover .play-label) | fix: Lift the value into the token block
+FAIL 48 public/index.html:354 colour literal rgba(148, 163, 184, .25) outside tokens (border on .empty) | fix: Lift the value into the token block
+FAIL 48 public/index.html:357 colour literal rgba(17, 26, 43, .55) outside tokens (background on .empty) | fix: Lift the value into the token block
+FAIL 48 public/index.html:363 colour literal #e2e8f0 outside tokens (color on .empty strong) | fix: Lift the value into the token block
+FAIL 48 public/index.html:369 colour literal #718096 outside tokens (color on footer) | fix: Lift the value into the token block
+FAIL 48 public/index.html:387 colour literal #fff outside tokens (color on .artwork-tool-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:388 colour literal rgba(37, 99, 235, .96) outside tokens (background on .artwork-tool-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:389 colour literal rgba(191, 219, 254, .7) outside tokens (border on .artwork-tool-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:395 colour literal rgba(5, 150, 105, .97) outside tokens (background on .artwork-tool-button.search-n…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:399 colour literal rgba(180, 83, 9, .97) outside tokens (background on .artwork-tool-button.upload-a…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:401 colour literal rgba(0,0,0,.78) outside tokens (background on .artwork-picker-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:403 colour literal #bd7b17 outside tokens (border on .artwork-picker) | fix: Lift the value into the token block
+FAIL 48 public/index.html:403 colour literal #f8fafc outside tokens (color on .artwork-picker) | fix: Lift the value into the token block
+FAIL 48 public/index.html:403 colour literal #15120d outside tokens (background on .artwork-picker) | fix: Lift the value into the token block
+FAIL 48 public/index.html:403 colour literal rgba(0,0,0,.55) outside tokens (box-shadow on .artwork-picker) | fix: Lift the value into the token block
+FAIL 48 public/index.html:404 colour literal #ffb22c outside tokens (color on .artwork-picker h3) | fix: Lift the value into the token block
+FAIL 48 public/index.html:405 colour literal #b6a78f outside tokens (color on .artwork-picker p) | fix: Lift the value into the token block
+FAIL 48 public/index.html:406 colour literal #090909 outside tokens (background on .artwork-picker input[type=ur…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:406 colour literal rgba(183,119,25,.7) outside tokens (border on .artwork-picker input[type=ur…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:407 colour literal #ddd outside tokens (color on .artwork-picker input[type=fi…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:409 colour literal #bd7b17 outside tokens (border on .artwork-picker-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:409 colour literal #35230b outside tokens (background on .artwork-picker-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:410 colour literal #a85d0a outside tokens (background on .artwork-picker-actions butto…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:414 colour literal rgba(183,119,25,.62) outside tokens (border on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:414 colour literal rgba(142,86,12,.20) outside tokens (background on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:414 colour literal #11100d outside tokens (background on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:414 colour literal #19140c outside tokens (background on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:415 colour literal rgba(183,119,25,.10) outside tokens (background on .hero-decoration) | fix: Lift the value into the token block
+FAIL 48 public/index.html:415 colour literal rgba(183,119,25,.13) outside tokens (background on .hero-decoration) | fix: Lift the value into the token block
+FAIL 48 public/index.html:420 colour literal #fff outside tokens (color on #search) | fix: Lift the value into the token block
+FAIL 48 public/index.html:420 colour literal rgba(22,18,12,.94) outside tokens (background on #search) | fix: Lift the value into the token block
+FAIL 48 public/index.html:420 colour literal rgba(183,119,25,.62) outside tokens (border-color on #search) | fix: Lift the value into the token block
+FAIL 48 public/index.html:421 colour literal #d99422 outside tokens (border-color on #search:focus) | fix: Lift the value into the token block
+FAIL 48 public/index.html:421 colour literal rgba(217,148,34,.14) outside tokens (box-shadow on #search:focus) | fix: Lift the value into the token block
+FAIL 48 public/index.html:422 colour literal #15120d outside tokens (background on .count-pill) | fix: Lift the value into the token block
+FAIL 48 public/index.html:422 colour literal rgba(183,119,25,.55) outside tokens (border-color on .count-pill) | fix: Lift the value into the token block
+FAIL 48 public/index.html:427 colour literal rgba(180,119,27,.42) outside tokens (background on body::before, body::after) | fix: Lift the value into the token block
+FAIL 48 public/index.html:428 colour literal #000 outside tokens (mask-image on body::before, body::after) | fix: Lift the value into the token block
+FAIL 48 public/index.html:430 colour literal rgba(166,104,21,.18) outside tokens (border-right on body::before) | fix: Lift the value into the token block
+FAIL 48 public/index.html:431 colour literal rgba(166,104,21,.18) outside tokens (border-left on body::after) | fix: Lift the value into the token block
+FAIL 48 public/index.html:438 colour literal rgba(36, 190, 180, .68) outside tokens (border on .card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:439 colour literal #111 outside tokens (background on .card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:439 colour literal rgba(0,0,0,.65) outside tokens (box-shadow on .card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:442 colour literal #45d6cb outside tokens (border-color on .card:hover) | fix: Lift the value into the token block
+FAIL 48 public/index.html:442 colour literal rgba(45, 212, 191, .28) outside tokens (box-shadow on .card:hover) | fix: Lift the value into the token block
+FAIL 48 public/index.html:443 colour literal #111 outside tokens (background on .cover) | fix: Lift the value into the token block
+FAIL 48 public/index.html:447 colour literal #fff outside tokens (color on .cover::after) | fix: Lift the value into the token block
+FAIL 48 public/index.html:449 colour literal rgba(0,0,0,.88) outside tokens (background on .cover::after) | fix: Lift the value into the token block
+FAIL 48 public/index.html:458 colour literal rgba(150,91,12,.94) outside tokens (background on .random-game-card .random-tag) | fix: Lift the value into the token block
+FAIL 48 public/index.html:482 colour literal rgba(45, 212, 191, .55) outside tokens (border-color on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:483 colour literal rgba(20,184,166,.16) outside tokens (background on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:483 colour literal #0c1516 outside tokens (background on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:483 colour literal #102322 outside tokens (background on .hero) | fix: Lift the value into the token block
+FAIL 48 public/index.html:486 colour literal rgba(45,212,191,.10) outside tokens (background on .hero-decoration) | fix: Lift the value into the token block
+FAIL 48 public/index.html:486 colour literal rgba(45,212,191,.12) outside tokens (background on .hero-decoration) | fix: Lift the value into the token block
+FAIL 48 public/index.html:488 colour literal #2dd4bf outside tokens (color on .brand-name span, .hero-title…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:491 colour literal rgba(45, 212, 191, .72) outside tokens (border-color on #search, #search:focus, .coun…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:494 colour literal rgba(45,212,191,.16) outside tokens (box-shadow on #search:focus) | fix: Lift the value into the token block
+FAIL 48 public/index.html:498 colour literal rgba(0,0,0,.65) outside tokens (box-shadow on .card, .random-game-card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:501 colour literal #5eead4 outside tokens (border-color on .card:hover, .random-game-car…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:502 colour literal rgba(45,212,191,.30) outside tokens (box-shadow on .card:hover, .random-game-car…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:505 colour literal #0f766e outside tokens (background on .letter-btn:hover, .letter-bt…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:506 colour literal #2dd4bf outside tokens (border-color on .letter-btn:hover, .letter-bt…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:510 colour literal rgba(45,212,191,.75) outside tokens (border-color on .artwork-picker, .artwork-pic…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:512 colour literal #5eead4 outside tokens (color on .artwork-picker h3) | fix: Lift the value into the token block
+FAIL 48 public/index.html:513 colour literal #0f766e outside tokens (background on .artwork-picker-actions butto…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:514 colour literal rgba(15,118,110,.98) outside tokens (background on .artwork-tool-button.upload-a…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:515 colour literal rgba(15,118,110,.96) outside tokens (background on .random-game-card .random-tag) | fix: Lift the value into the token block
+FAIL 48 public/index.html:527 colour literal #000 outside tokens (background on .game-player-modal) | fix: Lift the value into the token block
+FAIL 48 public/index.html:529 colour literal #000 outside tokens (background on .game-player-shell) | fix: Lift the value into the token block
+FAIL 48 public/index.html:530 colour literal #101010 outside tokens (background on .game-player-bar) | fix: Lift the value into the token block
+FAIL 48 public/index.html:537 colour literal #20180d outside tokens (background on .game-player-action) | fix: Lift the value into the token block
+FAIL 48 public/index.html:538 colour literal #000 outside tokens (background on .game-player-frame) | fix: Lift the value into the token block
+FAIL 48 public/index.html:543 colour literal #111 outside tokens (color on .admin-add-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:544 colour literal rgba(0,0,0,.82) outside tokens (background on .add-game-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:546 colour literal #15120d outside tokens (background on .add-game-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:546 colour literal #fff outside tokens (color on .add-game-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:546 colour literal #000b outside tokens (box-shadow on .add-game-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:548 colour literal #b8aa92 outside tokens (color on .add-game-panel p) | fix: Lift the value into the token block
+FAIL 48 public/index.html:550 colour literal #72501e outside tokens (border on .add-game-panel input,.add-ga…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:550 colour literal #090909 outside tokens (background on .add-game-panel input,.add-ga…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:553 colour literal #33220b outside tokens (background on .add-game-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:554 colour literal #111 outside tokens (color on .add-game-actions .primary) | fix: Lift the value into the token block
+FAIL 48 public/index.html:556 colour literal #fff outside tokens (color on .admin-card-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:557 colour literal #dc5555 outside tokens (border on .admin-delete-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:557 colour literal #7f1d1d outside tokens (background on .admin-delete-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:558 colour literal #d49a36 outside tokens (border on .admin-edit-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:558 colour literal #49300d outside tokens (background on .admin-edit-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:563 colour literal rgba(0,0,0,.86) outside tokens (background on .edit-game-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:565 colour literal #d49a36 outside tokens (border on .edit-game-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:565 colour literal #15120d outside tokens (background on .edit-game-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:565 colour literal #fff outside tokens (color on .edit-game-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:565 colour literal #000b outside tokens (box-shadow on .edit-game-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:566 colour literal #f0b94b outside tokens (color on .edit-game-panel h2) | fix: Lift the value into the token block
+FAIL 48 public/index.html:567 colour literal #c8b99f outside tokens (color on .edit-game-panel p) | fix: Lift the value into the token block
+FAIL 48 public/index.html:569 colour literal #72501e outside tokens (border on .edit-game-panel textarea) | fix: Lift the value into the token block
+FAIL 48 public/index.html:569 colour literal #fff outside tokens (color on .edit-game-panel textarea) | fix: Lift the value into the token block
+FAIL 48 public/index.html:569 colour literal #090909 outside tokens (background on .edit-game-panel textarea) | fix: Lift the value into the token block
+FAIL 48 public/index.html:570 colour literal #72501e outside tokens (border on .edit-game-panel input) | fix: Lift the value into the token block
+FAIL 48 public/index.html:570 colour literal #fff outside tokens (color on .edit-game-panel input) | fix: Lift the value into the token block
+FAIL 48 public/index.html:570 colour literal #090909 outside tokens (background on .edit-game-panel input) | fix: Lift the value into the token block
+FAIL 48 public/index.html:572 colour literal #9b702b outside tokens (border on .edit-game-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:572 colour literal #fff outside tokens (color on .edit-game-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:572 colour literal #33220b outside tokens (background on .edit-game-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:573 colour literal #111 outside tokens (color on .edit-game-actions .primary) | fix: Lift the value into the token block
+FAIL 48 public/index.html:573 colour literal #f0b94b outside tokens (background on .edit-game-actions .primary) | fix: Lift the value into the token block
+FAIL 48 public/index.html:573 colour literal #f0b94b outside tokens (border-color on .edit-game-actions .primary) | fix: Lift the value into the token block
+FAIL 48 public/index.html:574 colour literal rgba(0,0,0,.86) outside tokens (background on .delete-game-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:576 colour literal #dc5555 outside tokens (border on .delete-game-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:576 colour literal #151010 outside tokens (background on .delete-game-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:576 colour literal #fff outside tokens (color on .delete-game-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:576 colour literal #000b outside tokens (box-shadow on .delete-game-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:577 colour literal #ff7777 outside tokens (color on .delete-game-panel h2) | fix: Lift the value into the token block
+FAIL 48 public/index.html:578 colour literal #d2baba outside tokens (color on .delete-game-panel p) | fix: Lift the value into the token block
+FAIL 48 public/index.html:579 colour literal #9f4444 outside tokens (border on .delete-game-panel input) | fix: Lift the value into the token block
+FAIL 48 public/index.html:579 colour literal #fff outside tokens (color on .delete-game-panel input) | fix: Lift the value into the token block
+FAIL 48 public/index.html:579 colour literal #090909 outside tokens (background on .delete-game-panel input) | fix: Lift the value into the token block
+FAIL 48 public/index.html:581 colour literal #9f4444 outside tokens (border on .delete-game-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:581 colour literal #fff outside tokens (color on .delete-game-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:581 colour literal #332020 outside tokens (background on .delete-game-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:582 colour literal #991b1b outside tokens (background on .delete-game-actions .danger) | fix: Lift the value into the token block
+FAIL 48 public/index.html:582 colour literal #ef4444 outside tokens (border-color on .delete-game-actions .danger) | fix: Lift the value into the token block
+FAIL 48 public/index.html:605 colour literal #101010 outside tokens (background on body.secret-artwork-mode .car…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:611 colour literal #fff outside tokens (color on body.secret-artwork-mode .car…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:617 colour literal rgba(0,0,0,.94) outside tokens (background on #admin-exit-wrap) | fix: Lift the value into the token block
+FAIL 48 public/index.html:622 colour literal #b94a4a outside tokens (border on #admin-exit-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:623 colour literal #681f1f outside tokens (background on #admin-exit-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:623 colour literal #fff outside tokens (color on #admin-exit-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:624 colour literal rgba(0,0,0,.45) outside tokens (box-shadow on #admin-exit-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:626 colour literal #842626 outside tokens (background on #admin-exit-button:hover) | fix: Lift the value into the token block
+FAIL 48 public/index.html:633 colour literal rgba(0,0,0,.88) outside tokens (background on body.secret-artwork-mode #gam…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:655 colour literal #19b8b0 outside tokens (border-color on .feature-request-button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:658 colour literal rgba(0,0,0,.76) outside tokens (background on .site-settings-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:660 colour literal #111827 outside tokens (background on .site-settings-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:660 colour literal #f8fafc outside tokens (color on .site-settings-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:660 colour literal rgba(0,0,0,.6) outside tokens (box-shadow on .site-settings-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:662 colour literal #aab6c8 outside tokens (color on .site-settings-panel p) | fix: Lift the value into the token block
+FAIL 48 public/index.html:663 colour literal rgba(45,212,191,.35) outside tokens (border on .settings-hover-preview) | fix: Lift the value into the token block
+FAIL 48 public/index.html:663 colour literal rgba(3,12,16,.55) outside tokens (background on .settings-hover-preview) | fix: Lift the value into the token block
+FAIL 48 public/index.html:664 colour literal #5eead4 outside tokens (color on .settings-hover-preview-label) | fix: Lift the value into the token block
+FAIL 48 public/index.html:665 colour literal #2dd4bf outside tokens (border on .settings-hover-preview-card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:665 colour literal #101719 outside tokens (background on .settings-hover-preview-card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:666 colour literal #9ca3af outside tokens (color on .settings-hover-preview-art) | fix: Lift the value into the token block
+FAIL 48 public/index.html:666 colour literal rgba(45,212,191,.25) outside tokens (background on .settings-hover-preview-art) | fix: Lift the value into the token block
+FAIL 48 public/index.html:666 colour literal #1b2930 outside tokens (background on .settings-hover-preview-art) | fix: Lift the value into the token block
+FAIL 48 public/index.html:666 colour literal #080d11 outside tokens (background on .settings-hover-preview-art) | fix: Lift the value into the token block
+FAIL 48 public/index.html:667 colour literal #f8fafc outside tokens (color on .settings-hover-preview-title) | fix: Lift the value into the token block
+FAIL 48 public/index.html:668 colour literal #7dd3c7 outside tokens (color on .settings-hover-preview-subti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:670 colour literal #5eead4 outside tokens (border-color on .settings-hover-preview-card.…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:671 colour literal rgba(0,0,0,.4) outside tokens (box-shadow on .settings-hover-preview-card.…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:673 colour literal #0009 outside tokens (box-shadow on .settings-hover-preview-card.…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:674 colour literal rgba(255,255,255,.18) outside tokens (box-shadow on .settings-hover-preview-card.…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:684 colour literal #526078 outside tokens (border on .site-settings-field select) | fix: Lift the value into the token block
+FAIL 48 public/index.html:684 colour literal #fff outside tokens (color on .site-settings-field select) | fix: Lift the value into the token block
+FAIL 48 public/index.html:684 colour literal #202b3d outside tokens (background on .site-settings-field select) | fix: Lift the value into the token block
+FAIL 48 public/index.html:685 colour literal #526078 outside tokens (border on .site-settings-field input[ty…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:685 colour literal #202b3d outside tokens (background on .site-settings-field input[ty…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:686 colour literal #dbe5f2 outside tokens (color on .site-settings-field input[ty…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:687 colour literal #526078 outside tokens (border on .site-settings-field button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:687 colour literal #fff outside tokens (color on .site-settings-field button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:687 colour literal #263449 outside tokens (background on .site-settings-field button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:690 colour literal #64748b outside tokens (border on .site-settings-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:690 colour literal #fff outside tokens (color on .site-settings-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:690 colour literal #263449 outside tokens (background on .site-settings-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:691 colour literal #b86b12 outside tokens (background on .site-settings-actions .save) | fix: Lift the value into the token block
+FAIL 48 public/index.html:691 colour literal #e49a35 outside tokens (border-color on .site-settings-actions .save) | fix: Lift the value into the token block
+FAIL 48 public/index.html:712 colour literal rgba(0,255,214,.46) outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:712 colour literal rgba(48,105,255,.48) outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:712 colour literal rgba(205,54,255,.40) outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:712 colour literal #020812 outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:712 colour literal #071b2b outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:712 colour literal #08091b outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:722 colour literal rgba(57,255,223,.02) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:722 colour literal rgba(73,190,255,.18) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:722 colour literal rgba(183,83,255,.13) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:726 colour literal rgba(255,255,255,.08) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:726 colour literal rgba(90,255,235,.08) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:731 colour literal #fff outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:731 colour literal #d9f2ff outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:731 colour literal #c7d9ff outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:731 colour literal #01030b outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:731 colour literal #080d22 outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:731 colour literal #03040d outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:737 colour literal rgba(36,103,255,.36) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:737 colour literal rgba(174,40,255,.31) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:737 colour literal rgba(255,73,178,.17) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:742 colour literal rgba(190,225,255,.72) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:748 colour literal rgba(32,220,255,.22) outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:748 colour literal rgba(140,35,255,.24) outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:748 colour literal #050511 outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:748 colour literal #0c0924 outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:748 colour literal #030710 outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:753 colour literal rgba(0,220,255,.07) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:757 colour literal rgba(0,230,255,.18) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:757 colour literal rgba(190,70,255,.2) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:762 colour literal rgba(255,215,120,.98) outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:762 colour literal rgba(255,105,45,.96) outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:762 colour literal rgba(255,160,65,.96) outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:762 colour literal rgba(205,65,20,.30) outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:762 colour literal #09080d outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:762 colour literal #1d0d13 outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:762 colour literal #07070b outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:767 colour literal rgba(255,92,24,.18) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:767 colour literal rgba(255,160,55,.16) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:771 colour literal #ffd18a outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:771 colour literal #ff8b45 outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:771 colour literal #ffe1a8 outside tokens (background-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:775 colour literal rgba(0,220,210,.3) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:775 colour literal rgba(20,105,220,.36) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:775 colour literal #020d19 outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:775 colour literal #052a3b outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:775 colour literal #03101e outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:776 colour literal rgba(85,230,220,.08) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:777 colour literal rgba(255,70,160,.36) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:777 colour literal #100827 outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:777 colour literal #35104d outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:777 colour literal #a43855 outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:777 colour literal #160b24 outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:778 colour literal rgba(255,120,200,.18) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:778 colour literal rgba(255,150,210,.18) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:778 colour literal #000 outside tokens (mask-image on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:779 colour literal rgba(70,180,110,.22) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:779 colour literal rgba(25,110,90,.28) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:779 colour literal #06130f outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:779 colour literal #10291d outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:779 colour literal #07120f outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:780 colour literal rgba(180,255,170,.8) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:780 colour literal rgba(150,255,190,.75) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:780 colour literal rgba(180,255,170,.7) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:781 colour literal rgba(145,70,255,.32) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:781 colour literal rgba(30,100,255,.3) outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:781 colour literal #080416 outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:781 colour literal #170d32 outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:781 colour literal #050816 outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:782 colour literal #fff outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:782 colour literal #d9c6ff outside tokens (background on body.user-theme-active.theme-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:817 colour literal rgba(0,0,0,.9) outside tokens (background on body.secret-artwork-mode #gam…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:837 colour literal rgba(0,0,0,.28) outside tokens (background on body.secret-artwork-mode #gam…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:851 colour literal rgba(0,0,0,.34) outside tokens (box-shadow on body.card-hover-lift .card:ho…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:851 colour literal #2dd4bf outside tokens (box-shadow on body.card-hover-lift .card:ho…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:852 colour literal #2dd4bf outside tokens (box-shadow on body.card-hover-glow .card:ho…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:853 colour literal rgba(0,0,0,.4) outside tokens (box-shadow on body.card-hover-tilt .card:ho…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:855 colour literal rgba(255,255,255,.16) outside tokens (background on body.card-hover-shine .card::…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:861 colour literal rgba(13,25,31,.88) outside tokens (background on .category-chip) | fix: Lift the value into the token block
+FAIL 48 public/index.html:863 colour literal #0f766e outside tokens (background on .category-chip.active) | fix: Lift the value into the token block
+FAIL 48 public/index.html:863 colour literal #2dd4bf outside tokens (border-color on .category-chip.active) | fix: Lift the value into the token block
+FAIL 48 public/index.html:863 colour literal #041313 outside tokens (color on .category-chip.active) | fix: Lift the value into the token block
+FAIL 48 public/index.html:864 colour literal rgba(255,255,255,.28) outside tokens (border on .favorite-toggle) | fix: Lift the value into the token block
+FAIL 48 public/index.html:864 colour literal rgba(4,10,16,.78) outside tokens (background on .favorite-toggle) | fix: Lift the value into the token block
+FAIL 48 public/index.html:864 colour literal #fff outside tokens (color on .favorite-toggle) | fix: Lift the value into the token block
+FAIL 48 public/index.html:865 colour literal #ff6687 outside tokens (color on .favorite-toggle.is-favorite) | fix: Lift the value into the token block
+FAIL 48 public/index.html:865 colour literal rgba(255,102,135,.8) outside tokens (border-color on .favorite-toggle.is-favorite) | fix: Lift the value into the token block
+FAIL 48 public/index.html:865 colour literal rgba(50,8,24,.88) outside tokens (background on .favorite-toggle.is-favorite) | fix: Lift the value into the token block
+FAIL 48 public/index.html:877 colour literal #2dd4bf outside tokens (border-color on body.card-hover-lift #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:877 colour literal rgba(0,0,0,.55) outside tokens (box-shadow on body.card-hover-lift #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:877 colour literal #2dd4bf outside tokens (box-shadow on body.card-hover-lift #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:878 colour literal #2dd4bf outside tokens (border-color on body.card-hover-glow #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:878 colour literal #2dd4bf outside tokens (box-shadow on body.card-hover-glow #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:880 colour literal rgba(0,0,0,.6) outside tokens (box-shadow on body.card-hover-tilt #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:880 colour literal #2dd4bf outside tokens (border-color on body.card-hover-tilt #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:882 colour literal rgba(255,255,255,.55) outside tokens (background on body.card-hover-shine #games …) | fix: Lift the value into the token block
+FAIL 48 public/index.html:884 colour literal #fff outside tokens (border-color on body.card-hover-shine #games …) | fix: Lift the value into the token block
+FAIL 48 public/index.html:884 colour literal #2dd4bf outside tokens (box-shadow on body.card-hover-shine #games …) | fix: Lift the value into the token block
+FAIL 48 public/index.html:886 colour literal rgba(0,0,0,.5) outside tokens (box-shadow on body.card-hover-pop #games .c…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:886 colour literal #2dd4bf outside tokens (border-color on body.card-hover-pop #games .c…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:888 colour literal rgba(0,0,0,.65) outside tokens (box-shadow on body.card-hover-none #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:897 colour literal #2dd4bf outside tokens (box-shadow on 0%,100%) | fix: Lift the value into the token block
+FAIL 48 public/index.html:898 colour literal #2dd4bf outside tokens (box-shadow on 50%) | fix: Lift the value into the token block
+FAIL 48 public/index.html:900 colour literal #2dd4bf outside tokens (border-color on body.card-hover-pulse #games …) | fix: Lift the value into the token block
+FAIL 48 public/index.html:901 colour literal rgba(0,0,0,.48) outside tokens (box-shadow on body.card-hover-float #games …) | fix: Lift the value into the token block
+FAIL 48 public/index.html:901 colour literal #2dd4bf outside tokens (border-color on body.card-hover-float #games …) | fix: Lift the value into the token block
+FAIL 48 public/index.html:903 colour literal #2dd4bf outside tokens (border-color on body.card-hover-zoom #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:903 colour literal rgba(0,0,0,.42) outside tokens (box-shadow on body.card-hover-zoom #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:904 colour literal rgba(0,0,0,.48) outside tokens (box-shadow on body.card-hover-flip #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:904 colour literal #2dd4bf outside tokens (border-color on body.card-hover-flip #games .…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:913 colour literal #2dd4bf outside tokens (border-color on .pick-tile[data-effect="pulse…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:916 colour literal #2dd4bf outside tokens (box-shadow on 0%,100%) | fix: Lift the value into the token block
+FAIL 48 public/index.html:917 colour literal #2dd4bf outside tokens (box-shadow on 50%) | fix: Lift the value into the token block
+FAIL 48 public/index.html:921 colour literal rgba(0,0,0,.55) outside tokens (box-shadow on .pick-tile[data-effect="float…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:926 colour literal rgba(0,0,0,.55) outside tokens (box-shadow on .pick-tile[data-effect="flip"…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:929 colour literal rgba(0,0,0,.6) outside tokens (box-shadow on .pick-tile[data-effect="none"…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:942 colour literal #93a3b8 outside tokens (color on .pick-hint) | fix: Lift the value into the token block
+FAIL 48 public/index.html:944 colour literal #526078 outside tokens (border on .site-settings-field .pick-ti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:944 colour literal #1a2436 outside tokens (background on .site-settings-field .pick-ti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:944 colour literal #e8eef8 outside tokens (color on .site-settings-field .pick-ti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:945 colour literal #2dd4bf outside tokens (border-color on .site-settings-field .pick-ti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:945 colour literal #223047 outside tokens (background on .site-settings-field .pick-ti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:946 colour literal #2dd4bf outside tokens (border-color on .site-settings-field .pick-ti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:946 colour literal #2dd4bf outside tokens (box-shadow on .site-settings-field .pick-ti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:947 colour literal #2dd4bf outside tokens (color on .site-settings-field .pick-ti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:948 colour literal rgba(45,212,191,.75) outside tokens (border on .hv-card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:948 colour literal #1f3558 outside tokens (background on .hv-card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:948 colour literal #0f1727 outside tokens (background on .hv-card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:948 colour literal rgba(0,0,0,.6) outside tokens (box-shadow on .hv-card) | fix: Lift the value into the token block
+FAIL 48 public/index.html:949 colour literal rgba(255,255,255,.22) outside tokens (background on .hv-card::before) | fix: Lift the value into the token block
+FAIL 48 public/index.html:949 colour literal rgba(255,255,255,.12) outside tokens (box-shadow on .hv-card::before) | fix: Lift the value into the token block
+FAIL 48 public/index.html:950 colour literal rgba(255,255,255,.7) outside tokens (background on .hv-card::after) | fix: Lift the value into the token block
+FAIL 48 public/index.html:951 colour literal rgba(0,0,0,.55) outside tokens (box-shadow on .pick-tile[data-effect="lift"…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:951 colour literal #2dd4bf outside tokens (box-shadow on .pick-tile[data-effect="lift"…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:952 colour literal #2dd4bf outside tokens (box-shadow on .pick-tile[data-effect="glow"…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:954 colour literal rgba(0,0,0,.6) outside tokens (box-shadow on .pick-tile[data-effect="tilt"…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:959 colour literal rgba(255,255,255,.16) outside tokens (border on .bg-thumb) | fix: Lift the value into the token block
+FAIL 48 public/index.html:964 colour literal rgba(0,0,0,.78) outside tokens (background on #bg-preview-badge) | fix: Lift the value into the token block
+FAIL 48 public/index.html:964 colour literal #fff outside tokens (color on #bg-preview-badge) | fix: Lift the value into the token block
+FAIL 48 public/index.html:964 colour literal #2dd4bf outside tokens (border on #bg-preview-badge) | fix: Lift the value into the token block
+FAIL 48 public/index.html:969 colour literal #3b4a61 outside tokens (scrollbar-color on .site-settings-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:972 colour literal rgba(148,163,184,.12) outside tokens (border-top on .site-settings-field + .site-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:975 colour literal #111827 outside tokens (background on .site-settings-actions) | fix: Lift the value into the token block
+FAIL 48 public/index.html:975 colour literal rgba(148,163,184,.18) outside tokens (border-top on .site-settings-actions) | fix: Lift the value into the token block
+FAIL 48 public/index.html:976 colour literal #fbbf6a outside tokens (color on .site-settings-actions .setti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:978 colour literal #31425c outside tokens (background on .site-settings-actions button…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:979 colour literal #cf7b17 outside tokens (background on .site-settings-actions .save:…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:980 colour literal #2dd4bf outside tokens (outline on .site-settings-panel button:f…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:981 colour literal #526078 outside tokens (border on .site-settings-field input[ty…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:981 colour literal #fff outside tokens (color on .site-settings-field input[ty…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:981 colour literal #263449 outside tokens (background on .site-settings-field input[ty…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:982 colour literal #31425c outside tokens (background on .site-settings-field input[ty…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:986 colour literal #10151f outside tokens (--set-bg on #site-settings-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:986 colour literal #161d2a outside tokens (--set-raise on #site-settings-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:986 colour literal #253043 outside tokens (--set-line on #site-settings-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:986 colour literal #36445b outside tokens (--set-line-strong on #site-settings-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:986 colour literal #e6ebf2 outside tokens (--set-text on #site-settings-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:986 colour literal #8e9bb0 outside tokens (--set-muted on #site-settings-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:986 colour literal #19b8b0 outside tokens (--set-accent on #site-settings-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:986 colour literal rgba(3,6,12,.72) outside tokens (background on #site-settings-backdrop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:988 colour literal rgba(0,0,0,.7) outside tokens (box-shadow on #site-settings-backdrop .site…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:998 colour literal #4a5a73 outside tokens (border-color on #site-settings-backdrop .site…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1009 colour literal #1e2737 outside tokens (background on #site-settings-backdrop :wher…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1009 colour literal #4a5a73 outside tokens (border-color on #site-settings-backdrop :wher…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1012 colour literal #06110f outside tokens (color on #site-settings-backdrop .site…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1020 colour literal #b8c3d3 outside tokens (color on #site-settings-backdrop .site…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1025 colour literal rgba(255,255,255,.08) outside tokens (border on #site-settings-backdrop .hv-c…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1025 colour literal #1c2638 outside tokens (background on #site-settings-backdrop .hv-c…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1025 colour literal #121925 outside tokens (background on #site-settings-backdrop .hv-c…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1026 colour literal rgba(255,255,255,.14) outside tokens (background on #site-settings-backdrop .hv-c…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1026 colour literal rgba(255,255,255,.07) outside tokens (box-shadow on #site-settings-backdrop .hv-c…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1027 colour literal rgba(0,0,0,.5) outside tokens (box-shadow on #site-settings-backdrop .pick…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1035 colour literal rgba(255,255,255,.08) outside tokens (border on #site-settings-backdrop .bg-t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1039 colour literal #2c3850 outside tokens (scrollbar-color on #site-settings-backdrop .site…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1048 colour literal rgba(45,212,191,.8) outside tokens (border on .fullscreen-escape-hint) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1049 colour literal rgba(0,0,0,.82) outside tokens (background on .fullscreen-escape-hint) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1049 colour literal #fff outside tokens (color on .fullscreen-escape-hint) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1051 colour literal rgba(0,0,0,.45) outside tokens (box-shadow on .fullscreen-escape-hint) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1056 colour literal #0f766e outside tokens (background on .game-player-help-btn.active) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1056 colour literal #2dd4bf outside tokens (border-color on .game-player-help-btn.active) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1057 colour literal rgba(12,18,30,.97) outside tokens (background on .game-help-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1057 colour literal #f1f5f9 outside tokens (color on .game-help-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1057 colour literal rgba(0,0,0,.65) outside tokens (box-shadow on .game-help-panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1061 colour literal #526078 outside tokens (border on .game-help-close) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1061 colour literal #1f2a3d outside tokens (background on .game-help-close) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1061 colour literal #fff outside tokens (color on .game-help-close) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1062 colour literal #2dd4bf outside tokens (color on .game-help-panel h4) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1063 colour literal #d5deec outside tokens (color on .game-help-panel p, .game-hel…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1066 colour literal #fff outside tokens (color on .game-help-controls dt) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1067 colour literal #d5deec outside tokens (color on .game-help-controls dd) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1068 colour literal rgba(255,255,255,.06) outside tokens (background on .game-help-note) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1068 colour literal #b6c3d8 outside tokens (color on .game-help-note) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1086 colour literal rgba(12,17,26,.72) outside tokens (background on html body:not(#_) .site-setti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1087 colour literal rgba(30,39,55,.85) outside tokens (background on html body:not(#_) .site-setti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1087 colour literal rgba(148,163,184,.5) outside tokens (border-color on html body:not(#_) .site-setti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1100 colour literal rgba(14,19,28,.88) outside tokens (background on html body:not(#_) #search) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1101 colour literal #6f7c90 outside tokens (color on html body:not(#_) #search::pl…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1102 colour literal rgba(148,163,184,.45) outside tokens (border-color on html body:not(#_) #search:hov…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1107 colour literal #c3cddb outside tokens (color on html body:not(#_) .category-c…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1108 colour literal rgba(255,255,255,.07) outside tokens (background on html body:not(#_) .category-c…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1108 colour literal #fff outside tokens (color on html body:not(#_) .category-c…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1109 colour literal #04110f outside tokens (color on html body:not(#_) .category-c…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1113 colour literal rgba(255,255,255,.08) outside tokens (border on html body:not(#_) #games .car…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1114 colour literal rgba(0,0,0,.4) outside tokens (box-shadow on html body:not(#_) #games .car…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1116 colour literal rgba(4,7,12,.9) outside tokens (background on html body:not(#_) .cover::aft…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1117 colour literal rgba(6,10,16,.78) outside tokens (background on html body:not(#_) .random-gam…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1117 colour literal #e6ebf2 outside tokens (color on html body:not(#_) .random-gam…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1118 colour literal rgba(6,10,16,.7) outside tokens (background on html body:not(#_) .favorite-t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1118 colour literal #e6ebf2 outside tokens (color on html body:not(#_) .favorite-t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1119 colour literal rgba(6,10,16,.9) outside tokens (background on html body:not(#_) .favorite-t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1120 colour literal rgba(6,10,16,.78) outside tokens (background on html body:not(#_) .favorite-t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1120 colour literal #ff5c7c outside tokens (color on html body:not(#_) .favorite-t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1144 colour literal #0b0f16 outside tokens (background on html body:not(#_) .game-playe…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1147 colour literal #1e2737 outside tokens (background on html body:not(#_) .game-playe…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1147 colour literal #4a5a73 outside tokens (border-color on html body:not(#_) .game-playe…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1155 colour literal rgba(16,21,31,.98) outside tokens (background on html body:not(#_) .game-help-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1155 colour literal rgba(0,0,0,.75) outside tokens (box-shadow on html body:not(#_) .game-help-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1158 colour literal #c3cddb outside tokens (color on html body:not(#_) .game-help-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1163 colour literal rgba(11,15,22,.94) outside tokens (background on html body:not(#_) .topbar) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1165 colour literal #04110f outside tokens (color on html body:not(#_) .admin-add-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1167 colour literal rgba(8,11,17,.92) outside tokens (background on html body.secret-artwork-mode…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1169 colour literal #1e2737 outside tokens (background on html body.secret-artwork-mode…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1170 colour literal rgba(229,72,77,.45) outside tokens (border-color on html body.secret-artwork-mode…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1170 colour literal rgba(229,72,77,.12) outside tokens (background on html body.secret-artwork-mode…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1170 colour literal #ff9a9e outside tokens (color on html body.secret-artwork-mode…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1171 colour literal rgba(229,72,77,.22) outside tokens (background on html body.secret-artwork-mode…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1172 colour literal rgba(255,255,255,.2) outside tokens (border on html body:not(#_) .artwork-to…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1172 colour literal rgba(8,11,17,.82) outside tokens (background on html body:not(#_) .artwork-to…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1172 colour literal #fff outside tokens (color on html body:not(#_) .artwork-to…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1173 colour literal rgba(22,29,42,.95) outside tokens (background on html body:not(#_) .artwork-to…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1174 colour literal rgba(0,0,0,.7) outside tokens (box-shadow on html body:not(#_) #admin-exit…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1175 colour literal #1e2737 outside tokens (background on html body:not(#_) #admin-exit…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1177 colour literal rgba(3,6,12,.72) outside tokens (background on html body:not(#_) .add-game-b…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1178 colour literal rgba(0,0,0,.7) outside tokens (box-shadow on html body:not(#_) .add-game-p…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1185 colour literal #6f7c90 outside tokens (color on html body:not(#_) .add-game-p…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1191 colour literal #1e2737 outside tokens (background on html body:not(#_) .add-game-a…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1192 colour literal #04110f outside tokens (color on html body:not(#_) .add-game-a…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1193 colour literal #fff outside tokens (color on html body:not(#_) .delete-gam…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1198 colour literal #04110f outside tokens (color on html body:not(#_) .random-gam…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1200 colour literal #19b8b0 outside tokens (box-shadow on html body:not(#_) #games .ran…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1203 colour literal #1e2737 outside tokens (background on html body:not(#_) .admin-tool…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1211 colour literal #ff9a9e outside tokens (color on html body:not(#_) .broken-gam…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1214 colour literal #1e2737 outside tokens (background on html body:not(#_) .broken-gam…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1219 colour literal #0d131c outside tokens (background on html body:not(#_) .edit-game-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1224 colour literal #ffb36b outside tokens (color on html body:not(#_) .edit-game-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1225 colour literal rgba(255,90,90,.12) outside tokens (background on html body:not(#_) .edit-game-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1225 colour literal rgba(255,110,110,.4) outside tokens (border on html body:not(#_) .edit-game-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1225 colour literal #ffb4b4 outside tokens (color on html body:not(#_) .edit-game-…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1229 colour literal #334 outside tokens (border on #game-report-pop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1229 colour literal #0d121b outside tokens (background on #game-report-pop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1229 colour literal #e6ebf2 outside tokens (color on #game-report-pop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1229 colour literal rgba(0,0,0,.8) outside tokens (box-shadow on #game-report-pop) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1232 colour literal #9aa6b8 outside tokens (color on #game-report-pop p) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1233 colour literal rgba(255,255,255,.1) outside tokens (border on #game-report-pop label.kind) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1234 colour literal #2dd4bf outside tokens (border-color on #game-report-pop label.kind:h…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1234 colour literal rgba(45,212,191,.08) outside tokens (background on #game-report-pop label.kind:h…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1235 colour literal rgba(255,255,255,.14) outside tokens (border on #game-report-pop textarea) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1235 colour literal #070a10 outside tokens (background on #game-report-pop textarea) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1237 colour literal rgba(255,255,255,.18) outside tokens (border on #game-report-pop .row button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1237 colour literal #151c28 outside tokens (background on #game-report-pop .row button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1238 colour literal #14b8a6 outside tokens (background on #game-report-pop .row button.…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1238 colour literal #14b8a6 outside tokens (border-color on #game-report-pop .row button.…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1238 colour literal #04110f outside tokens (color on #game-report-pop .row button.…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1240 colour literal #9aa6b8 outside tokens (color on #game-report-status) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1242 colour literal #9aa6b8 outside tokens (color on .player-reports .note) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1253 colour literal rgba(45,212,191,.35) outside tokens (border on .theme-maker-cta) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1253 colour literal rgba(20,184,166,.14) outside tokens (background on .theme-maker-cta) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1253 colour literal rgba(122,92,255,.12) outside tokens (background on .theme-maker-cta) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1254 colour literal #9aa6b8 outside tokens (color on .theme-maker-cta span) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1255 colour literal #14b8a6 outside tokens (background on html body .theme-maker-cta bu…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1255 colour literal #04110f outside tokens (color on html body .theme-maker-cta bu…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1256 colour literal #2dd4bf outside tokens (background on html body .theme-maker-cta bu…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1257 colour literal rgba(255,255,255,.1) outside tokens (border on .made-theme-actions) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1257 colour literal rgba(255,255,255,.03) outside tokens (background on .made-theme-actions) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1259 colour literal #9aa6b8 outside tokens (color on .made-theme-actions .made-the…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1260 colour literal #e8eef8 outside tokens (color on .made-theme-actions .made-the…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1261 colour literal #ff8fa3 outside tokens (color on html body #site-settings-back…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1261 colour literal rgba(255,92,124,.45) outside tokens (border-color on html body #site-settings-back…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1262 colour literal rgba(255,92,124,.12) outside tokens (background on html body #site-settings-back…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1264 colour literal #9aa6b8 outside tokens (color on .offline-storage) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1266 colour literal rgba(255,255,255,.12) outside tokens (border on .offline-pack) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1266 colour literal rgba(255,255,255,.03) outside tokens (background on .offline-pack) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1269 colour literal #9aa6b8 outside tokens (color on .offline-pack-size) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1270 colour literal #9aa6b8 outside tokens (color on .offline-pack p) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1272 colour literal rgba(255,255,255,.2) outside tokens (border on .offline-pack-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1272 colour literal #151c28 outside tokens (background on .offline-pack-actions button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1273 colour literal #14b8a6 outside tokens (background on .offline-pack-actions button.…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1273 colour literal #14b8a6 outside tokens (border-color on .offline-pack-actions button.…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1273 colour literal #04110f outside tokens (color on .offline-pack-actions button.…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1275 colour literal rgba(255,255,255,.08) outside tokens (background on .offline-progress) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1276 colour literal #14b8a6 outside tokens (background on .offline-progress > span) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1278 colour literal rgba(45,212,191,.45) outside tokens (border on .offline-games-list button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1278 colour literal rgba(45,212,191,.08) outside tokens (background on .offline-games-list button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1279 colour literal rgba(255,255,255,.2) outside tokens (border on .offline-pick-search) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1279 colour literal rgba(0,0,0,.25) outside tokens (background on .offline-pick-search) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1280 colour literal rgba(255,255,255,.12) outside tokens (border on .offline-pick-list) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1281 colour literal rgba(255,255,255,.06) outside tokens (border-bottom on .offline-pick-row) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1284 colour literal rgba(255,255,255,.04) outside tokens (background on .offline-pick-row:hover) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1285 colour literal #14b8a6 outside tokens (accent-color on .offline-pick-row input) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1287 colour literal #9aa6b8 outside tokens (color on .offline-pick-row .s) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1289 colour literal rgba(255,255,255,.08) outside tokens (background on .offline-pick-row .m) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1290 colour literal #14b8a6 outside tokens (background on .offline-pick-row .m > span) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1291 colour literal #2dd4bf outside tokens (color on .offline-pick-row.done .s) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1292 colour literal rgba(255,255,255,.2) outside tokens (border on .offline-pick-row .x) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1293 colour literal #0f2a2a outside tokens (background on .offline-pick-bar) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1293 colour literal #14b8a6 outside tokens (border on .offline-pick-bar) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1293 colour literal rgba(0,0,0,.4) outside tokens (box-shadow on .offline-pick-bar) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1296 colour literal rgba(255,255,255,.2) outside tokens (border on .offline-pick-bar button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1296 colour literal #151c28 outside tokens (background on .offline-pick-bar button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1297 colour literal #14b8a6 outside tokens (background on .offline-pick-bar button.prim…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1297 colour literal #14b8a6 outside tokens (border-color on .offline-pick-bar button.prim…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1297 colour literal #04110f outside tokens (color on .offline-pick-bar button.prim…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1299 colour literal #2dd4bf outside tokens (outline on html.using-pad :focus) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1299 colour literal rgba(45,212,191,.25) outside tokens (box-shadow on html.using-pad :focus) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1301 colour literal rgba(6,10,16,.92) outside tokens (background on .pad-hint) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1301 colour literal rgba(45,212,191,.6) outside tokens (border on .pad-hint) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1301 colour literal #e6ebf2 outside tokens (color on .pad-hint) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1303 colour literal rgba(255,255,255,.16) outside tokens (border on .offline-empty) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1303 colour literal #9aa6b8 outside tokens (color on .offline-empty) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1304 colour literal rgba(3,6,12,.72) outside tokens (background on #install-help) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1306 colour literal rgba(255,255,255,.14) outside tokens (border on #install-help .panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1306 colour literal #0d121b outside tokens (background on #install-help .panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1306 colour literal #e6ebf2 outside tokens (color on #install-help .panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1306 colour literal rgba(0,0,0,.7) outside tokens (box-shadow on #install-help .panel) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1308 colour literal #c3ccd9 outside tokens (color on #install-help ol) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1309 colour literal #14b8a6 outside tokens (border on #install-help button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1309 colour literal #14b8a6 outside tokens (background on #install-help button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1309 colour literal #04110f outside tokens (color on #install-help button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1310 colour literal rgba(10,14,20,.94) outside tokens (background on #admin-save-toast) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1310 colour literal #e6ebf2 outside tokens (color on #admin-save-toast) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1310 colour literal rgba(255,255,255,.16) outside tokens (border on #admin-save-toast) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1310 colour literal rgba(0,0,0,.7) outside tokens (box-shadow on #admin-save-toast) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1312 colour literal rgba(255,110,110,.55) outside tokens (border-color on #admin-save-toast.error) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1313 colour literal rgba(255,255,255,.25) outside tokens (border on #admin-save-toast button) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1336 colour literal #0b1d3a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1336 colour literal #02060d outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1336 colour literal #050d1c outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1336 colour literal #071528 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1337 colour literal rgba(40,255,190,.42) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1337 colour literal rgba(40,255,190,.12) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1337 colour literal rgba(60,220,255,.32) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1337 colour literal rgba(150,90,255,.32) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1337 colour literal rgba(150,90,255,.08) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1338 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1338 colour literal rgba(0,0,0,.6) outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1338 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1338 colour literal rgba(0,0,0,.6) outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1339 colour literal rgba(110,255,200,.16) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1339 colour literal rgba(110,255,200,.05) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1339 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1339 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1340 colour literal rgba(180,120,255,.14) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1340 colour literal rgba(110,200,255,.05) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1340 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1340 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1345 colour literal rgba(40,70,160,.22) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1345 colour literal rgba(120,50,170,.18) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1345 colour literal #010208 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1345 colour literal #050a1a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1345 colour literal #02030a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1349 colour literal rgba(200,225,255,.9) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1350 colour literal rgba(255,255,255,.85) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1351 colour literal #4b5fae outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1351 colour literal #22306a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1351 colour literal #0d1330 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1351 colour literal #05070f outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1351 colour literal rgba(90,140,255,.22) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1351 colour literal rgba(160,200,255,.28) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1352 colour literal rgba(170,200,255,.22) outside tokens (border on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1352 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1352 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1355 colour literal rgba(40,210,255,.16) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1355 colour literal rgba(130,50,255,.22) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1355 colour literal rgba(0,190,255,.16) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1355 colour literal #05051a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1355 colour literal #0a0a24 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1355 colour literal #04071a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1356 colour literal rgba(160,80,255,.12) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1357 colour literal rgba(5,5,26,.8) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1357 colour literal rgba(4,7,26,.75) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1358 colour literal rgba(130,235,255,.95) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1358 colour literal rgba(60,200,255,.25) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1360 colour literal rgba(80,225,255,.08) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1360 colour literal rgba(140,240,255,.35) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1361 colour literal rgba(2,2,12,.7) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1364 colour literal rgba(220,80,20,.45) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1364 colour literal rgba(255,150,60,.22) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1364 colour literal #07060a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1364 colour literal #140a0e outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1364 colour literal #1d0c0a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1368 colour literal rgba(255,120,40,.5) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1368 colour literal rgba(255,80,20,.18) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1369 colour literal rgba(120,60,50,.16) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1369 colour literal rgba(120,60,50,.14) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1370 colour literal rgba(5,3,6,.65) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1373 colour literal rgba(60,190,220,.32) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1373 colour literal #05263a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1373 colour literal #03182a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1373 colour literal #020b16 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1374 colour literal rgba(150,235,255,.04) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1374 colour literal rgba(150,235,255,.09) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1374 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1374 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1375 colour literal rgba(80,220,230,.10) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1375 colour literal rgba(40,140,230,.10) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1379 colour literal rgba(3,28,36,.9) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1379 colour literal rgba(1,6,12,.7) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1382 colour literal #0d0722 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1382 colour literal #2a0d45 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1382 colour literal #6e1d5c outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1382 colour literal #c2456b outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1382 colour literal #1a0a24 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1382 colour literal #120720 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1383 colour literal rgba(255,90,180,.38) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1383 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1383 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1384 colour literal #ffd36b outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1384 colour literal #ff7a59 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1384 colour literal #ff3d8b outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1384 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1384 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1384 colour literal rgba(255,90,140,.5) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1385 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1385 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1388 colour literal rgba(255,120,210,.9) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1388 colour literal rgba(255,200,240,1) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1388 colour literal rgba(255,80,190,.55) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1389 colour literal rgba(0,0,0,.14) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1392 colour literal rgba(120,170,120,.20) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1392 colour literal rgba(160,210,170,.16) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1392 colour literal #04110b outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1392 colour literal #0a2016 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1392 colour literal #06140e outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1394 colour literal rgba(190,230,200,.10) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1394 colour literal rgba(190,230,200,.08) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1395 colour literal #f4fbe9 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1395 colour literal #d7e8c9 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1395 colour literal #b9cfad outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1395 colour literal rgba(220,240,205,.16) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1395 colour literal rgba(180,220,170,.08) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1401 colour literal rgba(60,30,120,.35) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1401 colour literal #06030f outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1401 colour literal #0e0624 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1401 colour literal #05050f outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1405 colour literal rgba(170,110,255,.30) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1405 colour literal rgba(90,140,255,.26) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1405 colour literal rgba(230,130,255,.24) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1405 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1405 colour literal rgba(0,0,0,.7) outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1405 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1405 colour literal rgba(0,0,0,.7) outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1406 colour literal rgba(255,235,255,.55) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1406 colour literal rgba(220,150,255,.25) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1406 colour literal rgba(150,90,255,.08) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1408 colour literal rgba(240,220,255,.95) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1409 colour literal rgba(3,2,8,.6) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1451 colour literal rgba(255,150,80,.22) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1451 colour literal rgba(90,110,190,.2) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1451 colour literal #05070f outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1451 colour literal #0d1226 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1451 colour literal #1a1630 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1453 colour literal rgba(120,130,190,.10) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1453 colour literal rgba(255,170,110,.10) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1457 colour literal rgba(200,215,255,.22) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1460 colour literal rgba(220,235,255,.22) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1460 colour literal rgba(140,180,240,.20) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1460 colour literal #040814 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1460 colour literal #0b1630 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1460 colour literal #18294a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1461 colour literal #f3f8ff outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1461 colour literal rgba(240,248,255,.25) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1461 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1461 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1469 colour literal rgba(255,215,170,.55) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1469 colour literal rgba(255,160,150,.18) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1469 colour literal #2a1840 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1469 colour literal #6b3a6e outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1469 colour literal #d27a92 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1469 colour literal #f3b49a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1475 colour literal rgba(40,14,40,.45) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1478 colour literal rgba(255,140,60,.55) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1478 colour literal rgba(255,120,90,.25) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1478 colour literal #1a0420 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1478 colour literal #3a0838 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1479 colour literal rgba(8,0,12,.6) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1480 colour literal #ffb347 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1480 colour literal #ff6a3d outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1481 colour literal #ff7aa8 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1481 colour literal #ff3d7a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1482 colour literal #ff9147 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1482 colour literal #ff4f5e outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1483 colour literal #ffd166 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1483 colour literal #ff8a3d outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1484 colour literal #ff9a6b outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1484 colour literal #ff5277 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1485 colour literal #ffb08a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1485 colour literal #ff6a5a outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1486 colour literal rgba(255,255,255,.04) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1531 colour literal rgba(230,240,255,.95) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1532 colour literal rgba(255,80,170,.13) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1532 colour literal rgba(80,200,255,.11) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1532 colour literal rgba(140,90,255,.10) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1533 colour literal #fff outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1533 colour literal rgba(255,255,255,.7) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1534 colour literal rgba(170,230,255,.95) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1534 colour literal rgba(150,220,255,.6) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1536 colour literal rgba(140,240,255,1) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1536 colour literal rgba(80,220,255,.7) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1537 colour literal rgba(255,110,240,1) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1537 colour literal rgba(255,80,230,.7) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1538 colour literal rgba(140,240,255,1) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1538 colour literal rgba(80,220,255,.7) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1539 colour literal rgba(255,110,240,1) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1539 colour literal rgba(255,80,230,.7) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1540 colour literal rgba(255,150,220,.45) outside tokens (filter on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1541 colour literal rgba(140,230,255,.45) outside tokens (filter on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1542 colour literal rgba(255,150,120,.45) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1542 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1542 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1543 colour literal rgba(255,220,250,.95) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1544 colour literal rgba(200,230,210,.12) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1544 colour literal rgba(200,230,210,.10) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1546 colour literal rgba(255,90,180,.14) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1546 colour literal rgba(70,220,230,.12) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1547 colour literal rgba(255,240,255,.6) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1547 colour literal rgba(180,140,255,.25) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1548 colour literal rgba(200,240,255,.95) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1548 colour literal rgba(160,220,255,.6) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1549 colour literal #ff4d4d outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1549 colour literal rgba(255,70,70,.8) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1549 colour literal rgba(255,255,255,.9) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1550 colour literal rgba(90,255,190,.10) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1550 colour literal rgba(140,120,255,.08) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1552 colour literal rgba(230,240,255,.95) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1553 colour literal #fff outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1553 colour literal #fff8e0 outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1555 colour literal rgba(120,40,255,.22) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1555 colour literal rgba(255,40,120,.18) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1582 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1582 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1590 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1590 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1591 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1591 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1592 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1592 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1594 colour literal rgba(80,220,255,.12) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1595 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1595 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1596 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1596 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1597 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1597 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1599 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1599 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1600 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1600 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1601 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1601 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1602 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1602 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1603 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1603 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1604 colour literal rgba(220,235,255,.18) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1605 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1605 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1606 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1606 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1607 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1607 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1608 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1608 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1636 colour literal rgba(90,140,255,.22) outside tokens (box-shadow on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1638 colour literal rgba(255,255,255,.16) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1638 colour literal rgba(0,0,0,.75) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1638 colour literal rgba(0,0,0,.95) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1638 colour literal rgba(156,198,255,.45) outside tokens (background on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1647 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1647 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1668 colour literal #000 outside tokens (-webkit-mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1668 colour literal #000 outside tokens (mask-image on html body.user-theme-active.t…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1693 colour literal #2c3850 outside tokens (scrollbar-color on .set-v2 > .set-body) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1701 colour literal rgba(255,255,255,.02) outside tokens (background on .set-seg) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1712 colour literal rgba(255,255,255,.02) outside tokens (background on html body:not(#_) #site-setti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1714 colour literal rgba(255,255,255,.08) outside tokens (border on html body:not(#_) #site-setti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1714 colour literal #0b0f16 outside tokens (background on html body:not(#_) #site-setti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1715 colour literal #19b8b0 outside tokens (border-color on html body:not(#_) #site-setti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1716 colour literal #121826 outside tokens (background on html body:not(#_) #site-setti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1730 colour literal rgba(255,255,255,.02) outside tokens (background on html body:not(#_) #site-setti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1732 colour literal #1e2737 outside tokens (background on html body:not(#_) #site-setti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1767 colour literal #fff outside tokens (color on ::selection) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1785 colour literal rgba(11,15,22,.5) outside tokens (background on html body:not(#_) .empty) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1789 colour literal #1c2433 outside tokens (background on html body:not(#_) .empty-acti…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1792 colour literal #090c12 outside tokens (background on html body:not(#_) .game-playe…) | fix: Lift the value into the token block
+FAIL 48 public/index.html:1854 inline-style colour literal #526078 | fix: Lift the value into the token block
+FAIL 48 public/index.html:1856 inline-style colour literal #526078 | fix: Lift the value into the token block
+FAIL 48 public/index.html:2174 inline-style colour literal #000 | fix: Lift the value into the token block
+FAIL 48 public/index.html:2230 colour literal #000 outside tokens (background on html,body) | fix: Lift the value into the token block
+FAIL 48 public/index.html:2230 colour literal #fff outside tokens (color on html,body) | fix: Lift the value into the token block
+FAIL 48 public/index.html:2266 inline-style colour literal #000 | fix: Lift the value into the token block
+FAIL 48 public/index.html:2686 colour literal #000 outside tokens (background on html,body,iframe) | fix: Lift the value into the token block
+FAIL 48 public/index.html:2690 inline-style colour literal rgba(10,14,20,.86) | fix: Lift the value into the token block
+FAIL 48 public/index.html:3002 inline-style colour literal #9aa6b8 | fix: Lift the value into the token block
+FAIL 56 public/index.html:1712 two sticky top:0 elements: body.secret-artwork-mode .topbar + html body:not(#_… | fix: Offset the second sticky by banner height
+FAIL 62 public/index.html:634 body.secret-artwork-mode #games .card:not(#random-game-card) .admin-card-actions is hidden at rest (opacity: 0) and dep… | fix: Visible by default: scope the hidden state under a .js class the script adds, or animate from visible with @starting-style
+FAIL 62 public/index.html:1301 .pad-hint is hidden at rest (opacity: 0) and depends on a script to appear | fix: Visible by default: scope the hidden state under a .js class the script adds, or animate from visible with @starting-style
+FAIL 67 public/index.html:664 .settings-hover-preview-label: uppercase tracked 0.08em at 11px in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+FAIL 67 public/index.html:666 .settings-hover-preview-art: letter-spaced tracked 0.18em at 12px in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+FAIL 67 public/index.html:1849 "GAME ART" typed in capitals at 12px (<div class="settings-hover-preview-…">) | fix: Sentence case in the body face; capitals survive only as a wordmark or as the display voice
+REFLEX 24b public/index.html:64 padding: 11px 24px (off the 4px scale) on .topbar-inner | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:73 gap: 11px (off the 4px scale) on .brand | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:107 padding: 65px 5.2% 55px (off the 4px scale) on main | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:137 gap: 13px (off the 4px scale) on .hero-title | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:144 padding: 5px 8px (off the 4px scale) on .random-game-card .random-tag | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:151 gap: 14px (off the 4px scale) on .toolbar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:152 margin-bottom: 18px (off the 4px scale) on .toolbar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:174 padding: 0 16px 0 46px (off the 4px scale) on #search | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:194 padding: 11px 15px (off the 4px scale) on .count-pill | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:206 gap: 7px (off the 4px scale) on .alphabet | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:207 margin-bottom: 30px (off the 4px scale) on .alphabet | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:213 padding: 0 9px (off the 4px scale) on .letter-btn | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:236 margin-bottom: 18px (off the 4px scale) on .section-heading | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:322 padding: 14px 13px (off the 4px scale) on .card-info | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:326 gap: 5px (off the 4px scale) on .card-info | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:352 padding: 55px 20px (off the 4px scale) on .empty | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:368 padding: 28px 10px 0 (off the 4px scale) on footer | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:381 gap: 5px (off the 4px scale) on .artwork-tools | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:386 padding: 7px 5px (off the 4px scale) on .artwork-tool-button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:401 padding: 18px (off the 4px scale) on .artwork-picker-backdrop | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:403 padding: 22px (off the 4px scale) on .artwork-picker | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:405 margin: 0 0 14px (off the 4px scale) on .artwork-picker p | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:409 padding: 9px 13px (off the 4px scale) on .artwork-picker-actions button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:414 margin: 48px 0 18px (off the 4px scale) on .hero | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:434 gap: 18px (off the 4px scale) on #games | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:447 padding: 30px 14px 13px (off the 4px scale) on .cover::after | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:462 padding: 58px 18px 40px (off the 4px scale) on main | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:463 gap: 14px (off the 4px scale) on #games | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:466 padding: 55px 12px 30px (off the 4px scale) on main | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:467 gap: 10px (off the 4px scale) on #games | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:524 padding-left: 14px (off the 4px scale) on main | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:524 padding-right: 14px (off the 4px scale) on main | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:530 gap: 10px (off the 4px scale) on .game-player-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:530 padding: 7px 12px (off the 4px scale) on .game-player-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:537 padding: 7px 12px (off the 4px scale) on .game-player-action | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:543 padding: 9px 14px (off the 4px scale) on .admin-add-button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:544 padding: 18px (off the 4px scale) on .add-game-backdrop | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:546 padding: 22px (off the 4px scale) on .add-game-panel | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:549 margin: 13px 0 6px (off the 4px scale) on .add-game-panel label | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:550 padding: 11px (off the 4px scale) on .add-game-panel input,.add-game-panel textarea | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:552 gap: 9px (off the 4px scale) on .add-game-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:553 padding: 9px 14px (off the 4px scale) on .add-game-actions button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:563 padding: 18px (off the 4px scale) on .edit-game-backdrop | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:565 padding: 22px (off the 4px scale) on .edit-game-panel | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:568 margin: 13px 0 6px (off the 4px scale) on .edit-game-panel label | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:569 padding: 11px (off the 4px scale) on .edit-game-panel textarea | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:570 padding: 11px (off the 4px scale) on .edit-game-panel input | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:571 gap: 9px (off the 4px scale) on .edit-game-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:572 padding: 9px 14px (off the 4px scale) on .edit-game-actions button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:574 padding: 18px (off the 4px scale) on .delete-game-backdrop | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:576 padding: 22px (off the 4px scale) on .delete-game-panel | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:579 padding: 11px (off the 4px scale) on .delete-game-panel input | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:580 gap: 9px (off the 4px scale) on .delete-game-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:581 padding: 9px 14px (off the 4px scale) on .delete-game-actions button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:603 padding: 9px (off the 4px scale) on body.secret-artwork-mode .card .admin-card-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:654 padding: 9px 13px (off the 4px scale) on .site-settings-button, .feature-request-button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:656 gap: 9px (off the 4px scale) on .public-settings-row | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:657 padding: 10px 14px 0 (off the 4px scale) on .public-settings-row | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:658 padding: 18px (off the 4px scale) on .site-settings-backdrop | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:660 padding: 22px (off the 4px scale) on .site-settings-panel | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:663 margin-top: 5px (off the 4px scale) on .settings-hover-preview | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:667 padding: 7px 10px 0 (off the 4px scale) on .settings-hover-preview-title | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:668 padding: 2px 10px 8px (off the 4px scale) on .settings-hover-preview-subtitle | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:682 margin: 18px 0 (off the 4px scale) on .site-settings-field | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:684 padding: 11px (off the 4px scale) on .site-settings-field select | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:685 padding: 3px (off the 4px scale) on .site-settings-field input[type=color] | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:687 padding: 8px 11px (off the 4px scale) on .site-settings-field button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:689 gap: 10px (off the 4px scale) on .site-settings-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:690 padding: 10px 15px (off the 4px scale) on .site-settings-actions button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:817 padding: 7px (off the 4px scale) on body.secret-artwork-mode #games .card:not(#random-game-card) .admin-card-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:817 gap: 7px (off the 4px scale) on body.secret-artwork-mode #games .card:not(#random-game-card) .admin-card-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:860 margin: 0 0 18px (off the 4px scale) on .game-category-filters | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:861 padding: 8px 13px (off the 4px scale) on .category-chip | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:943 gap: 9px (off the 4px scale) on .pick-grid | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:944 gap: 6px (off the 4px scale) on .site-settings-field .pick-tile | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:944 padding: 12px 6px 8px (off the 4px scale) on .site-settings-field .pick-tile | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:964 padding: 8px 14px (off the 4px scale) on #bg-preview-badge | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:971 margin: 0 0 6px (off the 4px scale) on .site-settings-panel > p:first-of-type | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:972 padding-top: 18px (off the 4px scale) on .site-settings-field + .site-settings-field | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:973 margin: 18px 0 0 (off the 4px scale) on .site-settings-field | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:975 margin: 22px -22px -22px (off the 4px scale) on .site-settings-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:975 padding: 14px 22px (off the 4px scale) on .site-settings-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:981 margin-right: 10px (off the 4px scale) on .site-settings-field input[type=file]::file-selector-button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:981 padding: 8px 11px (off the 4px scale) on .site-settings-field input[type=file]::file-selector-button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:997 padding: 10px 36px 10px 12px (off the 4px scale) on #site-settings-backdrop .site-settings-field select | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1000 padding: 3px (off the 4px scale) on #site-settings-backdrop .site-settings-field input[type=color] | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1008 padding: 8px 13px (off the 4px scale) on #site-settings-backdrop :where(.site-settings-panel button:not(.pick-tile)), #… | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1010 padding: 14px 24px (off the 4px scale) on #site-settings-backdrop .site-settings-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1011 padding: 9px 16px (off the 4px scale) on #site-settings-backdrop .site-settings-actions button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1020 padding: 8px 8px 9px (off the 4px scale) on #site-settings-backdrop .site-settings-field .pick-tile | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1040 padding: 10px (off the 4px scale) on .site-settings-backdrop | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1048 padding: 10px 16px (off the 4px scale) on .fullscreen-escape-hint | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1055 padding: 7px 0 (off the 4px scale) on .game-player-help-btn | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1057 padding: 16px 18px 18px (off the 4px scale) on .game-help-panel | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1059 gap: 10px (off the 4px scale) on .game-help-head | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1059 margin-bottom: 6px (off the 4px scale) on .game-help-head | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1061 padding: 3px 9px (off the 4px scale) on .game-help-close | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1062 margin: 14px 0 6px (off the 4px scale) on .game-help-panel h4 | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1063 margin: 0 0 6px (off the 4px scale) on .game-help-panel p, .game-help-panel li | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1064 padding-left: 18px (off the 4px scale) on .game-help-panel ul | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1065 gap: 6px 12px (off the 4px scale) on .game-help-controls | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1068 padding: 9px 11px (off the 4px scale) on .game-help-note | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1122 padding-left: 18px (off the 4px scale) on html body:not(#_) main | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1122 padding-right: 18px (off the 4px scale) on html body:not(#_) main | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1122 padding: 24px 18px 0 (off the 4px scale) on html body:not(#_) > .public-settings-row | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1124 padding: 16px 14px 0 (off the 4px scale) on html body:not(#_) > .public-settings-row | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1124 gap: 6px (off the 4px scale) on html body:not(#_) > .public-settings-row | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1127 padding: 16px 14px 30px (off the 4px scale) on html body:not(#_) main | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1132 margin: 0 -14px 16px (off the 4px scale) on html body:not(#_) .game-category-filters | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1132 padding: 0 14px 2px (off the 4px scale) on html body:not(#_) .game-category-filters | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1135 gap: 10px (off the 4px scale) on html body:not(#_) #games | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1136 padding: 28px 10px 8px (off the 4px scale) on html body:not(#_) .cover::after | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1144 padding: 7px 10px 7px 14px (off the 4px scale) on html body:not(#_) .game-player-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1153 gap: 6px (off the 4px scale) on html body:not(#_) .game-player-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1153 padding: 6px 8px (off the 4px scale) on html body:not(#_) .game-player-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1153 padding: 0 9px (off the 4px scale) on html body:not(#_) .game-player-action | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1155 padding: 18px 20px 20px (off the 4px scale) on html body:not(#_) .game-help-panel | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1157 margin: 16px 0 6px (off the 4px scale) on html body:not(#_) .game-help-panel h4 | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1160 padding: 4px 10px (off the 4px scale) on html body:not(#_) .game-help-close | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1165 padding: 8px 14px (off the 4px scale) on html body:not(#_) .admin-add-button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1172 padding: 7px 8px (off the 4px scale) on html body:not(#_) .artwork-tool-button, html body:not(#_) .artwork-tool-button.… | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1174 padding: 10px 20px (off the 4px scale) on html body:not(#_) #admin-exit-button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1179 margin: 0 0 6px (off the 4px scale) on html body:not(#_) .add-game-panel h2, html body:not(#_) .edit-game-panel h2, htm… | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1182 margin: 16px 0 6px (off the 4px scale) on html body:not(#_) .add-game-panel label, html body:not(#_) .edit-game-panel l… | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1183 padding: 10px 12px (off the 4px scale) on html body:not(#_) .add-game-panel input:not([type=file]), html body:not(#_) .… | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1188 margin-right: 10px (off the 4px scale) on html body:not(#_) .add-game-panel input[type=file]::file-selector-button, htm… | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1188 padding: 7px 12px (off the 4px scale) on html body:not(#_) .add-game-panel input[type=file]::file-selector-button, html… | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1189 margin-top: 22px (off the 4px scale) on html body:not(#_) .add-game-actions, html body:not(#_) .edit-game-actions, html… | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1190 padding: 9px 16px (off the 4px scale) on html body:not(#_) .add-game-actions button, html body:not(#_) .edit-game-actio… | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1196 margin: 22px -24px -24px (off the 4px scale) on html body:not(#_) .add-game-actions, html body:not(#_) .edit-game-actio… | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1196 padding: 14px 24px (off the 4px scale) on html body:not(#_) .add-game-actions, html body:not(#_) .edit-game-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1202 padding: 8px 14px (off the 4px scale) on html body:not(#_) .admin-tool-button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1208 padding: 10px 0 (off the 4px scale) on html body:not(#_) .broken-games-list li | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1212 gap: 6px (off the 4px scale) on html body:not(#_) .broken-games-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1213 padding: 6px 11px (off the 4px scale) on html body:not(#_) .broken-games-actions button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1216 padding: 22px 0 (off the 4px scale) on html body:not(#_) .broken-games-list li.broken-games-empty | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1218 gap: 14px (off the 4px scale) on html body:not(#_) .edit-game-top | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1218 margin: 6px 0 4px (off the 4px scale) on html body:not(#_) .edit-game-top | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1222 padding: 6px 11px (off the 4px scale) on html body:not(#_) .edit-game-image | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1223 margin: 6px 0 0 (off the 4px scale) on html body:not(#_) .edit-game-hint | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1225 padding: 9px 12px (off the 4px scale) on html body:not(#_) .edit-game-error | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1232 margin: 0 0 10px (off the 4px scale) on #game-report-pop p | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1233 gap: 9px (off the 4px scale) on #game-report-pop label.kind | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1233 padding: 7px 9px (off the 4px scale) on #game-report-pop label.kind | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1233 margin: 0 0 5px (off the 4px scale) on #game-report-pop label.kind | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1235 padding: 8px 10px (off the 4px scale) on #game-report-pop textarea | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1236 margin-top: 10px (off the 4px scale) on #game-report-pop .row | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1237 padding: 7px 13px (off the 4px scale) on #game-report-pop .row button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1245 gap: 6px (off the 4px scale) on html body:not(#_) .game-player-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1245 padding: 7px 8px (off the 4px scale) on html body:not(#_) .game-player-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1247 padding: 0 9px (off the 4px scale) on html body:not(#_) .game-player-bar .game-player-action | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1253 margin-top: 10px (off the 4px scale) on .theme-maker-cta | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1255 padding: 9px 13px (off the 4px scale) on html body .theme-maker-cta button#theme-maker-open | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1257 margin-top: 10px (off the 4px scale) on .made-theme-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1257 padding: 10px 12px (off the 4px scale) on .made-theme-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1264 margin: 8px 0 6px (off the 4px scale) on .offline-storage | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1265 gap: 10px (off the 4px scale) on .offline-packs | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1267 gap: 10px (off the 4px scale) on .offline-pack-head | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1271 gap: 6px (off the 4px scale) on .offline-pack-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1271 margin-top: 10px (off the 4px scale) on .offline-pack-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1272 padding: 6px 11px (off the 4px scale) on .offline-pack-actions button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1275 margin-top: 10px (off the 4px scale) on .offline-progress | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1277 gap: 6px (off the 4px scale) on .offline-games-list | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1277 margin-top: 10px (off the 4px scale) on .offline-games-list | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1278 padding: 5px 10px (off the 4px scale) on .offline-games-list button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1279 margin-top: 10px (off the 4px scale) on .offline-pick-search | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1279 padding: 8px 10px (off the 4px scale) on .offline-pick-search | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1281 gap: 10px (off the 4px scale) on .offline-pick-row | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1281 padding: 7px 10px (off the 4px scale) on .offline-pick-row | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1292 padding: 3px 8px (off the 4px scale) on .offline-pick-row .x | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1293 gap: 10px (off the 4px scale) on .offline-pick-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1293 margin-top: 10px (off the 4px scale) on .offline-pick-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1293 padding: 10px 12px (off the 4px scale) on .offline-pick-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1296 padding: 7px 12px (off the 4px scale) on .offline-pick-bar button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1301 padding: 9px 14px (off the 4px scale) on .pad-hint | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1303 padding: 14px (off the 4px scale) on .offline-empty | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1304 padding: 18px (off the 4px scale) on #install-help | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1306 padding: 22px (off the 4px scale) on #install-help .panel | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1308 margin: 8px 0 14px (off the 4px scale) on #install-help ol | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1309 padding: 8px 14px (off the 4px scale) on #install-help button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1310 gap: 10px (off the 4px scale) on #admin-save-toast | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1310 padding: 10px 16px (off the 4px scale) on #admin-save-toast | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1313 padding: 5px 10px (off the 4px scale) on #admin-save-toast button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1553 margin: -110px 0 0 -110px (off the 4px scale) on html body.user-theme-active.theme-blossom:not(#_) #theme-fx .fx6::after | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1688 gap: 10px (off the 4px scale) on html body:not(#_) #site-settings-backdrop .set-nav button.set-tab | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1701 padding: 3px (off the 4px scale) on .set-seg | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1702 padding: 0 14px (off the 4px scale) on html body:not(#_) #site-settings-backdrop .set-seg button | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1708 gap: 6px (off the 4px scale) on html body:not(#_) #site-settings-backdrop .set-hover .pick-grid | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1719 padding: 8px 10px 0 (off the 4px scale) on html body:not(#_) #site-settings-backdrop .settings-hover-preview-title | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1720 padding: 2px 10px 10px (off the 4px scale) on html body:not(#_) #site-settings-backdrop .settings-hover-preview-subtitle | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1722 gap: 6px (off the 4px scale) on html body:not(#_) #site-settings-backdrop .set-v2 .pick-grid:has(.cursor-tile) | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1723 padding: 0 10px (off the 4px scale) on html body:not(#_) #site-settings-backdrop .set-v2 .pick-tile.cursor-tile | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1745 padding: 10px 16px (off the 4px scale) on .set-v2 > .site-settings-actions | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1792 gap: 6px (off the 4px scale) on html body:not(#_) .game-player-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1792 padding: 7px 10px (off the 4px scale) on html body:not(#_) .game-player-bar | fix: Use the 4px spacing scale
+REFLEX 24b public/index.html:1795 gap: 7px (off the 4px scale) on html body:not(#_) .game-player-action | fix: Use the 4px spacing scale
+WARN 11 public/index.html:302 hover scale(1.035) on 2 selectors | fix: One hover signal per element
+WARN 11 public/index.html:302 image transforms on hover (.card:hover .cover img) | fix: Imagery sits still; give the container the feedback
+WARN 11 public/index.html:853 the hover lift (translateY plus shadow) on 9 selectors (.card, body.card-hover-lift .card, body.car…) | fix: One signal per element; the same lift on every card is the template
+WARN 11 public/index.html:902 hover scale(1.16) on 2 selectors | fix: One hover signal per element
+WARN 11 public/index.html:902 image transforms on hover (body.card-hover-zoom #games .card:hover .cover img) | fix: Imagery sits still; give the container the feedback
+WARN 11 public/index.html:1034 image transforms on hover (#site-settings-backdrop .pick-tile[data-effect="zoom"]:hover .hv-card img) | fix: Imagery sits still; give the container the feedback
+WARN 29 public/index.html:56 glass panel: backdrop-filter blur over a translucent black on .topbar | fix: Solid or grained surface; elevation by lightness
+WARN 29 public/index.html:864 glass panel: backdrop-filter blur over a translucent black on .favorite-toggle | fix: Solid or grained surface; elevation by lightness
+WARN 29 public/index.html:878 chromatic zero-offset glow (blur 24px) on body.card-hover-glow #games .card:h… | fix: Shadows carry offset and blur in a neutral; colour is not depth
+WARN 29 public/index.html:1086 glass panel: backdrop-filter blur over a translucent black on html body:not(#_) .site-settings-bu… | fix: Solid or grained surface; elevation by lightness
+WARN 29 public/index.html:1117 glass panel: backdrop-filter blur over a translucent black on html body:not(#_) .random-game-card… | fix: Solid or grained surface; elevation by lightness
+WARN 29 public/index.html:1172 glass panel: backdrop-filter blur over a translucent black on html body:not(#_) .artwork-tool-but… | fix: Solid or grained surface; elevation by lightness
+WARN 29 public/index.html:1351 chromatic zero-offset glow (blur 70px) on html body.user-theme-active.theme-s… | fix: Shadows carry offset and blur in a neutral; colour is not depth
+WARN 29 public/index.html:1384 chromatic zero-offset glow (blur 90px) on html body.user-theme-active.theme-s… | fix: Shadows carry offset and blur in a neutral; colour is not depth
+WARN 29 public/index.html:1395 chromatic zero-offset glow (blur 60px) on html body.user-theme-active.theme-f… | fix: Shadows carry offset and blur in a neutral; colour is not depth
+WARN 29 public/index.html:1636 chromatic zero-offset glow (blur 70px) on html body.user-theme-active.theme-s… | fix: Shadows carry offset and blur in a neutral; colour is not depth
+WARN 40 public/index.html:863 3.46:1 < 4.5:1 on .category-chip.active | fix: Raise the contrast to threshold
+WARN 40 public/index.html:1193 3.91:1 < 4.5:1 on html body:not(#_) .delete-game-actions .danger | fix: Raise the contrast to threshold
+WARN 41 public/index.html:605 dark surface (L 17%) on body.secret-artwork-mode .card .admin-card-actions sets no text colour | fix: Swap text to paper in the same rule
+WARN 41 public/index.html:665 dark surface (L 20%) on .settings-hover-preview-card sets no text colour | fix: Swap text to paper in the same rule
+WARN 41 public/index.html:1714 dark surface (L 17%) on html body:not(#_) #site-settings-backdrop .settings-hover-preview-card sets no text colour | fix: Swap text to paper in the same rule
+WARN 49 public/index.html:1853 long clickable label "Remove uploaded background" without nowrap | fix: Shorten the label or set nowrap
+WARN 49 public/index.html:1858 long clickable label "Add background for everyone" without nowrap | fix: Shorten the label or set nowrap
+WARN F1 public/index.html:1958 straight quote in prose x3 (first: to the site owner's Broken games) | fix: Use typographic quotes: “ ” ’
+WARN F2 public/index.html:1897 three-period ellipsis in prose x3 | fix: Use a true ellipsis character (…)
+WARN F3 public/index.html:239 no text-wrap: balance on any display head (11 head rule(s), e.g. .section-heading h2) | fix: Add text-wrap: balance to h1/h2-level heads
+WARN F7 public/index.html:1146 same container recipe on 15 selectors (html body .game-player-action, html body .add-g…...) | fix: Vary weight, radius, or fill by role; not every box is the same box
+WARN F7 public/index.html:1160 same container recipe on 6 selectors (html body .game-help-close, html body.secret-ar…...) | fix: Vary weight, radius, or fill by role; not every box is the same box
+WARN F23 public/index.html:1 the document lacks a meta description | fix: Name the language, title the page in its own words, and describe it in one sentence for link previews
+WARN F24 public/index.html:403 a hairline border under a wide soft shadow on .artwork-picker | fix: Commit to one: a defined edge, or elevation by shadow
