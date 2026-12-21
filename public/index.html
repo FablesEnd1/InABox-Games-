@@ -1123,7 +1123,7 @@
     html body:not(#_) #games .card, html body:not(#_) #games .random-game-card { border:1px solid rgba(255,255,255,.08) !important; border-radius:10px; }
     html body:not(#_) #games .card:not(:hover) { box-shadow:0 1px 2px rgba(0,0,0,.4) !important; }
     html body:not(#_) #games .card:hover { border-color:var(--home-accent) !important; }
-    html body:not(#_) .cover::after { padding:36px 16px 12px; font-size:15px; font-weight:650; letter-spacing:-.005em; background:linear-gradient(transparent, rgba(4,7,12,.9)); }
+    html body:not(#_) .cover::after { padding:36px 16px 12px; font-size:15px; font-weight:650; letter-spacing:-.005em; background:linear-gradient(to top, rgba(4,7,12,.92) 0 45%, rgba(4,7,12,0)); }
     html body:not(#_) .random-game-card .random-tag { top:10px; left:10px; padding:4px 8px; border-radius:6px; background:rgba(6,10,16,.78) !important; color:#e6ebf2; font-size:11.5px; font-weight:600; letter-spacing:0; backdrop-filter:blur(6px); }
     html body:not(#_) .favorite-toggle { top:10px; right:10px; width:32px; height:32px; border:0 !important; background:rgba(6,10,16,.7); color:#e6ebf2; font-size:0; transition:background-color .15s,color .15s; }
     html body:not(#_) .favorite-toggle:hover { background:rgba(6,10,16,.9); }
@@ -1834,10 +1834,51 @@
     }
     html body:not(#_) #settings-custom-remove, html body:not(#_) #settings-shared-upload { white-space:nowrap; }
     html body:not(#_) .artwork-picker { box-shadow:none !important; }
+    /* Narrow-screen fixes from the interface review */
+    @media (max-width:720px) {
+      html body:not(#_) .game-category-filters, html body:not(#_) .set-v2 > .set-nav { -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent); scroll-padding-inline:14px; }
+      html body:not(#_) .game-category-filters { padding-right:36px; }
+      html body:not(#_) .set-v2 > .set-nav { padding-right:32px; }
+    }
+    @media (max-width:400px) {
+      html body:not(#_) .hero-title { font-size:20px !important; gap:8px; padding-right:136px; }
+      html body:not(#_) .hero-title .brand-icon, html body:not(#_) .hero-title svg, html body:not(#_) .hero-title img { width:24px; height:24px; }
+    }
+    @media (max-width:340px) {
+      html body:not(#_) .hero-title { font-size:18px !important; }
+    }
+    /* Let the browser skip rendering game cards that are off screen */
+    html body:not(#_) #games > .card:not(#random-game-card) { content-visibility:auto; contain-intrinsic-size:auto 300px auto 220px; }
+    /* Signature: the Random pick card is the one loud element on the page */
+    html body:not(#_) #games .random-game-card { box-shadow:0 0 0 2px color-mix(in srgb, var(--home-accent,#19b8b0) 70%, transparent) !important; }
+    html body:not(#_) #games .random-game-card .cover::after { content:"Play a surprise game"; position:absolute; left:0; right:0; bottom:0; z-index:2; display:flex; align-items:center; gap:10px; padding:28px 14px 12px 48px; background:linear-gradient(to top, rgba(5,7,11,.94) 0 50%, rgba(5,7,11,0)); color:var(--paper); font-family:var(--font-display); font-size:17px; font-weight:700; letter-spacing:-.01em; pointer-events:none; opacity:1 !important; transform:none !important; }
+    html body:not(#_) #games .random-game-card .cover::before { content:""; position:absolute; left:14px; bottom:12px; z-index:3; width:24px; height:24px; background:var(--home-accent,#19b8b0); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.6'/%3E%3Ccircle cx='15.5' cy='15.5' r='1.6'/%3E%3Ccircle cx='12' cy='12' r='1.6'/%3E%3Ccircle cx='15.5' cy='8.5' r='1.6'/%3E%3Ccircle cx='8.5' cy='15.5' r='1.6'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.6'/%3E%3Ccircle cx='15.5' cy='15.5' r='1.6'/%3E%3Ccircle cx='12' cy='12' r='1.6'/%3E%3Ccircle cx='15.5' cy='8.5' r='1.6'/%3E%3Ccircle cx='8.5' cy='15.5' r='1.6'/%3E%3C/svg%3E") center/contain no-repeat; transition:transform .5s var(--ease-out,ease-out); pointer-events:none; }
+    html body:not(#_) #games .random-game-card:hover .cover::before, html body:not(#_) #games .random-game-card:focus-visible .cover::before { transform:rotate(90deg); }
+    html body:not(#_) #games .random-game-card.random-spinning .cover::after { content:"Picking…"; }
+    html body:not(#_) #games .random-game-card.random-landed .cover::after { content:"Play this one"; }
+    html body:not(#_) #games .random-game-card .random-tag:not(.random-tag-landed) { display:none; }
+    @media (max-width:640px) {
+      html body:not(#_) #games .random-game-card .cover::after { font-size:12.5px; padding:20px 8px 7px 30px; }
+      html body:not(#_) #games .random-game-card .cover::before { left:8px; bottom:7px; width:16px; height:16px; }
+    }
+    @media (max-width:400px) { html body:not(#_) #games .random-game-card:not(.random-landed):not(.random-spinning) .cover::after { content:"Surprise game"; } }
+    @media (prefers-reduced-motion:reduce) { html body:not(#_) #games .random-game-card .cover::before { transition:none; } }
+    /* Web Interface Guidelines pass */
+    html { color-scheme:dark; -webkit-tap-highlight-color:transparent; }
+    :is(button, a, [role="button"], .card, .category-chip, summary, label, select, input[type="color"]) { touch-action:manipulation; }
+    :is(#site-settings-backdrop, .site-settings-panel, .set-body, .set-panel, #game-report-pop, .add-game-panel, .edit-game-panel, .delete-game-panel, #install-help, #theme-maker, .offline-games-list) { overscroll-behavior:contain; }
+    .count-pill, .offline-storage, .offline-pack-status, .offline-pick-bar, .offline-pick-row .s, #game-report-status { font-variant-numeric:tabular-nums; }
+    select { background-color:var(--ui-raise,#161d2a); color:var(--ui-text,#e6ebf2); }
+    .skip-link { position:fixed; left:12px; top:-60px; z-index:100900; padding:10px 14px; border-radius:10px; background:var(--accent,#19b8b0); color:#05070b; font-weight:600; text-decoration:none; transition:top .15s var(--ease-out,ease-out); }
+    .skip-link:focus-visible { top:12px; outline:2px solid var(--paper); outline-offset:2px; }
+    #games { scroll-margin-top:16px; }
+    #games .card { cursor:pointer; }
+    .game-title, .card .title, .tm-name { overflow-wrap:anywhere; min-width:0; }
   </style>
 </head>
 
 <body>
+  <a class="skip-link" href="#games">Skip to games</a>
   <div id="personal-background-layer" aria-hidden="true"></div>
   <div id="theme-fx" aria-hidden="true"><i class="fx1"></i><i class="fx2"></i><i class="fx3"></i><i class="fx4"></i><i class="fx5"></i><i class="fx6"></i><i class="fx7"></i><i class="fx8"></i><i class="fx9"></i><i class="fx10"></i></div>
   <nav class="public-settings-row" aria-label="Site">
@@ -1865,7 +1906,7 @@
       <div class="site-settings-field"><label for="settings-custom-background">Upload your own background</label><input id="settings-custom-background" type="file" accept=".webm,.mp4,.gif,.webp,.png,.jpg,.jpeg,.avif,.bmp,.svg,.json,video/webm,video/mp4,image/*,application/json"><p id="settings-custom-status" style="margin:0">Use a picture (PNG, JPG, WebP, AVIF, BMP, SVG), an animated GIF/WebP, a WebM or MP4 video, or a theme file from the Theme Maker. Max file size: 25 MB.</p><button id="settings-custom-remove" type="button">Remove uploaded background</button></div>
       <div id="admin-shared-background-tools" class="site-settings-field" style="display:none;border:1px solid #526078;border-radius:10px;padding:12px;background:rgba(25,184,176,.08)">
         <strong>Admin: Add a background for everyone</strong>
-        <label for="settings-shared-name">Background name</label><input id="settings-shared-name" type="text" maxlength="40" placeholder="e.g. Cyber City" style="width:100%;padding:10px;border:1px solid #526078;border-radius:8px;background:#202b3d;color:white">
+        <label for="settings-shared-name">Background name</label><input id="settings-shared-name" name="background-name" type="text" maxlength="40" autocomplete="off" placeholder="Cyber City…" style="width:100%;padding:10px;border:1px solid #526078;border-radius:8px;background:#202b3d;color:white">
         <label for="settings-shared-file">Animated background file</label><input id="settings-shared-file" type="file" accept=".webm,.mp4,.gif,.webp,video/webm,video/mp4,image/gif,image/webp">
         <button id="settings-shared-upload" type="button">Add background for everyone</button>
         <p id="settings-shared-status" style="margin:0">Upload a looping WebM or MP4 (recommended), or animated GIF/WebP. Maximum 25 MB.</p>
@@ -1899,7 +1940,7 @@
         <input
           id="search"
           type="search"
-          placeholder="Search games"
+          placeholder="Search games…"
           autocomplete="off"
           aria-label="Search games"
           aria-keyshortcuts="/"
@@ -1947,7 +1988,7 @@
         <span id="result-label">Loading your collection…</span>
       </div>
       <nav id="game-category-filters" class="game-category-filters" aria-label="Filter games by category"></nav>
-      <div id="games"></div>
+      <div id="games" tabindex="-1"></div>
     </section>
 
     <footer>
@@ -1984,11 +2025,11 @@
     <form id="add-game-form" class="add-game-panel">
       <h2 id="add-game-heading">Add a game</h2>
       <p>Add a direct game URL or paste the complete embed HTML/code. The game and artwork are saved to the Apps Script catalog.</p>
-      <label for="add-game-name">Game name</label><input id="add-game-name" required maxlength="100" placeholder="Game title">
+      <label for="add-game-name">Game name</label><input id="add-game-name" name="game-title" required maxlength="100" autocomplete="off" placeholder="Game title…">
       <label for="add-game-source">Game URL or embed code (optional when uploading a file)</label><textarea id="add-game-source" placeholder="https://example.com/game/ or paste the game's iframe/embed HTML"></textarea>
       <label for="add-game-html-file">Or upload an HTML game file (.html or .htm, max 50 MB)</label><input id="add-game-html-file" type="file" accept=".html,.htm,text/html">
       <label for="add-game-swf">Or upload a Flash game (.swf, max 20 MB)</label><input id="add-game-swf" type="file" accept=".swf,application/x-shockwave-flash">
-      <label for="add-game-image">Image URL (optional)</label><input id="add-game-image" type="url" placeholder="https://example.com/game-cover.jpg">
+      <label for="add-game-image">Image URL (optional)</label><input id="add-game-image" name="cover-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/game-cover.jpg">
       <label for="add-game-image-file">Or upload an image</label><input id="add-game-image-file" type="file" accept="image/*">
       <div class="add-game-actions"><button id="add-game-preview" class="preview" type="button">Preview</button><button id="add-game-cancel" type="button">Cancel</button><button id="add-game-save" class="primary" type="submit">Save game</button></div>
     </form>
@@ -2015,7 +2056,7 @@
         </div>
       </div>
       <label for="edit-game-name">Game name</label>
-      <input id="edit-game-name" type="text" required autocomplete="off">
+      <input id="edit-game-name" name="game-title" type="text" required autocomplete="off">
       <label for="edit-game-source">Game URL or embed code</label>
       <textarea id="edit-game-source" spellcheck="false"></textarea>
       <p id="edit-game-source-kind" class="edit-game-hint" aria-live="polite"></p>
@@ -2161,7 +2202,7 @@
       gamePreviousOverflow = document.body.style.overflow || "";
       activeGame = game;
       setGameLink(game);
-      gamePlayerTitle.textContent = game.title || "InABox Games";
+      gamePlayerTitle.textContent = game.title || "InABox Games"; gamePlayerTitle.title = gamePlayerTitle.textContent;
       if (randomImageTimer) { clearInterval(randomImageTimer); randomImageTimer = null; }
       gamePlayerFrame.src = "about:blank";
       gamePlayerFrame.removeAttribute("srcdoc");
@@ -2258,14 +2299,14 @@
             for(var j=0;j<chunks.length;j++){if(!chunks[j]){fail('A part of the SWF download is missing. Please try again.');return;}all.set(chunks[j],pos);pos+=chunks[j].length;}
             if(!total){fail('The SWF file is empty.');return;}
             if(!player){fail('Ruffle did not start. Reload the page and try again.');return;}
-            status.textContent='Starting game...';
+            status.textContent='Starting game…';
             player.load({data:all}).then(function(){status.remove();}).catch(function(e){fail('Ruffle could not play this SWF: '+(e&&e.message||'unsupported Flash content'));});
           }catch(e){fail('The SWF could not be started: '+e.message);}}
         });
         function start(){try{
           if(!window.RufflePlayer){fail('Ruffle could not be downloaded from unpkg.com. Check your connection or content blocker.');return;}
           var r=window.RufflePlayer.newest(); player=r.createPlayer(); player.style.width='100%';player.style.height='100%';document.body.appendChild(player);
-          status.textContent='Downloading Flash game...'; window.parent.postMessage({type:'inabox-swf-ready'}, '*');
+          status.textContent='Downloading Flash game…'; window.parent.postMessage({type:'inabox-swf-ready'}, '*');
         }catch(e){fail('Ruffle could not start: '+e.message);}}
         if(document.readyState==='complete') start(); else window.addEventListener('load',start,{once:true});
         setTimeout(function(){if(!player)fail('Ruffle is taking too long to start. Check whether unpkg.com is blocked.');},12000);
@@ -2276,7 +2317,7 @@
     // Large embedded games are stored on the server and loaded only when played.
     function loadGameEmbedFromServer(game, fallbackUrl) {
       const note = text => '<!doctype html><body style="margin:0;background:#000;color:#fff;font:16px system-ui,sans-serif;display:grid;place-items:center;height:100vh">' + text + '</body>';
-      gamePlayerFrame.srcdoc = note("Loading game...");
+      gamePlayerFrame.srcdoc = note("Loading game…");
       if (!(window.google && google.script && google.script.run)) { gamePlayerFrame.srcdoc = note("This game could not be loaded."); return; }
       google.script.run
         .withSuccessHandler(result => {
@@ -2536,7 +2577,7 @@
         if (gameOpen()) {
           // The game gets the controller. Select + Start (or the Home button) held for half a second leaves it.
           if ((pressed(PAD.SELECT) && pressed(PAD.START)) || pressed(PAD.HOME)) {
-            if (!exitHeldSince) { exitHeldSince = now; showHint("Keep holding to leave the game...", 900); }
+            if (!exitHeldSince) { exitHeldSince = now; showHint("Keep holding to leave the game…", 900); }
             else if (now - exitHeldSince > 500) { exitHeldSince = 0; closeGame(); showHint("Left the game", 1200); }
           } else exitHeldSince = 0;
           lastDir = "";
@@ -2618,7 +2659,7 @@
       if (!game) return;
       const kind = (reportPop.querySelector("input[name=report-kind]:checked") || {}).value || "other";
       const note = document.getElementById("game-report-note").value;
-      reportSend.disabled = true; reportSend.textContent = "Sending...";
+      reportSend.disabled = true; reportSend.textContent = "Sending…";
       reportStatus.textContent = "";
       const done = message => { reportStatus.textContent = message; reportSend.textContent = "Sent"; reportedThisVisit.add(game); setTimeout(closeReportPop, 1600); };
       if (!(window.google && google.script && google.script.run)) { window.open(REPORT_FORM_URL, "_blank", "noopener"); done("Opened the report form in a new tab."); return; }
@@ -2728,7 +2769,7 @@
       if (htmlFile && htmlFile.size > 50 * 1024 * 1024) { alert("HTML files must be 50 MB or smaller."); return; }
       if (swfFile && !/\.swf$/i.test(swfFile.name)) { alert("Choose a .swf file."); return; }
       if (swfFile && swfFile.size > 20 * 1024 * 1024) { alert("SWF files must be 20 MB or smaller."); return; }
-      save.disabled = true; save.textContent = "Saving...";
+      save.disabled = true; save.textContent = "Saving…";
       const readFile = (file, asText) => new Promise((resolve, reject) => {
         if (!file) return resolve("");
         const reader = new FileReader();
@@ -2782,7 +2823,7 @@
       event.preventDefault();
       if (!gamePendingDeletion || deleteGameConfirmation.value.trim() !== "CONFIRM") return;
       deleteGameSubmit.disabled = true;
-      deleteGameSubmit.textContent = "Deleting...";
+      deleteGameSubmit.textContent = "Deleting…";
       google.script.run
         .withSuccessHandler(result => {
           if (result && result.success && Array.isArray(result.games)) {
@@ -2852,7 +2893,7 @@
       return { text:"This doesn't look like a link or embed code. Links start with https://.", warn:true };
     }
     function updateEditGameKind() {
-      if (editGameSource.getAttribute("aria-busy") === "true") { editGameKind.textContent = "Loading saved embed code..."; editGameKind.classList.remove("warn"); return; }
+      if (editGameSource.getAttribute("aria-busy") === "true") { editGameKind.textContent = "Loading saved embed code…"; editGameKind.classList.remove("warn"); return; }
       const file = editGameHtmlFile.files && editGameHtmlFile.files[0];
       const d = file ? { text:"HTML file " + file.name + " (" + Math.max(1, Math.round(file.size / 1024)) + " KB) will replace the link or code." } : describeGameSource(editGameSource.value);
       editGameKind.textContent = d.text; editGameKind.classList.toggle("warn", !!d.warn);
@@ -2966,7 +3007,7 @@
         }
         closeEditGameDialog(true);
         renderGames(); collectRandomImages(); updateImageCounts();
-        adminToast("Saving " + values.title + "...", "saving");
+        adminToast("Saving " + values.title + "…", "saving");
         const previous = pendingGameSaves.get(game) || Promise.resolve();
         const save = previous.catch(() => {}).then(() => new Promise((resolve, reject) => {
           google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)
@@ -3105,7 +3146,7 @@
         if (pack.description) { const p = document.createElement("p"); p.textContent = pack.description; box.appendChild(p); }
         const actions = document.createElement("div"); actions.className = "offline-pack-actions";
         const main = document.createElement("button"); main.type = "button"; main.className = "primary";
-        main.textContent = busy ? "Downloading..." : paused ? "Resume" : !saved ? "Download" : saved.version !== String(pack.version || "") ? "Update" : "Re-download";
+        main.textContent = busy ? "Downloading…" : paused ? "Resume" : !saved ? "Download" : saved.version !== String(pack.version || "") ? "Update" : "Re-download";
         main.disabled = busy || !pack.files.length || !navigator.onLine;
         main.addEventListener("click", () => downloadOfflinePack(pack));
         actions.appendChild(main);
@@ -3404,7 +3445,7 @@
         const progress = file => {
           done += Number(file.bytes) || 1;
           // Downloads still finishing after Pause or Cancel don't overwrite that message.
-          if (!controller.signal.aborted) show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...");
+          if (!controller.signal.aborted) show(done, total, "Downloading " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "…");
         };
         const saved = resuming ? await savedPaths(cache) : null;
         const need = [];
@@ -3509,7 +3550,7 @@
     // Each picked game's progress while downloading: id -> { state, done, total }.
     const offlinePickProgress = new Map();
     function pickRowText(info) {
-      if (info.state === "waiting") return "Waiting...";
+      if (info.state === "waiting") return "Waiting…";
       if (info.state === "paused") return "Paused";
       return (info.total ? Math.min(100, Math.floor(info.done / info.total * 100)) : 0) + "%";
     }
@@ -3627,8 +3668,8 @@
           return;
         }
         const bytes = uniqueFileBytes(picked);
-        count.textContent = busy ? "Downloading your games..." : picked.length + (picked.length === 1 ? " game picked · " : " games picked · ") + formatBytes(bytes);
-        go.textContent = busy ? "Downloading..." : "Download " + picked.length + (picked.length === 1 ? " game" : " games");
+        count.textContent = busy ? "Downloading your games…" : picked.length + (picked.length === 1 ? " game picked · " : " games picked · ") + formatBytes(bytes);
+        go.textContent = busy ? "Downloading…" : "Download " + picked.length + (picked.length === 1 ? " game" : " games");
         go.disabled = busy || !picked.length || !navigator.onLine;
       }
       updateBar();
@@ -3691,7 +3732,7 @@
             queue.push(file);
           }
           showPickProgress(game.id);
-          const label = () => "Downloading " + game.title + " (" + (finished + 1) + " of " + games.length + ") · " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "...";
+          const label = () => "Downloading " + game.title + " (" + (finished + 1) + " of " + games.length + ") · " + formatBytes(Math.min(done, total)) + " of " + formatBytes(total) + "…";
           show(done, total, label());
           await downloadFileSet(queue, controller.signal,
             (file, response) => (file.path.startsWith("/offline/_shared/") ? shared : cache).put(file.path, response),
@@ -3711,7 +3752,7 @@
           finished++;
         }
         current = null;
-        show(total, total, "Saving the site for offline use...");
+        show(total, total, "Saving the site for offline use…");
         await saveOfflineShell().catch(() => {});
         offlinePickBusy = null;
         offlinePickProgress.clear();
@@ -3861,7 +3902,7 @@
       const tick = () => {
         if (step < delays.length) {
           let i = randomIndex(frames.length); if (frames.length > 1 && i === last) i = (i + 1) % frames.length; last = i;
-          cover.replaceChildren(frames[i](), label("Picking a game..."));
+          cover.replaceChildren(frames[i](), label("Picking a game…"));
           setTimeout(tick, delays[step++]);
           return;
         }
@@ -3997,7 +4038,7 @@
       countPill.textContent = offlineOnlyMode() ? downloadedCount + " downloaded" : (Array.isArray(lastSearchResults) && lastSearchResults.length !== allGames.length ? lastSearchResults.length + " of " + allGames.length + " games" : allGames.length + " games");
 
       resultLabel.textContent = finished < covers.length
-        ? loaded + " images loaded · checking artwork..."
+        ? loaded + " images loaded · checking artwork…"
         : loaded + " images loaded";
     }
 
@@ -4115,7 +4156,7 @@
       <div class="artwork-picker" role="dialog" aria-modal="true" aria-labelledby="artwork-picker-title">
         <h3 id="artwork-picker-title">Set game artwork</h3>
         <p id="artwork-picker-game"></p>
-        <input id="artwork-image-url" type="url" placeholder="Paste an image URL (https://...)" autocomplete="off">
+        <input id="artwork-image-url" name="artwork-url" type="url" spellcheck="false" placeholder="Paste an image URL (https://...)" autocomplete="off">
         <input id="artwork-image-file" type="file" accept="image/*">
         <div class="artwork-picker-actions">
           <button type="button" id="artwork-picker-cancel">Cancel</button>
@@ -4140,7 +4181,7 @@
       const url = urlInput.value.trim();
       const file = fileInput.files && fileInput.files[0];
       const saveButton = artworkPickerBackdrop.querySelector("#artwork-picker-save");
-      saveButton.disabled = true; saveButton.textContent = "Saving...";
+      saveButton.disabled = true; saveButton.textContent = "Saving…";
       try {
         if (url) {
           if (!/^https?:\/\//i.test(url)) throw new Error("Please use a valid http or https image URL.");
@@ -4272,7 +4313,7 @@
             const clear = document.createElement("button"); clear.type = "button"; clear.textContent = "Clear";
             clear.title = "Mark these reports as handled";
             clear.addEventListener("click", () => {
-              clear.disabled = true; clear.textContent = "Clearing...";
+              clear.disabled = true; clear.textContent = "Clearing…";
               google.script.run.withSuccessHandler(() => li.remove()).withFailureHandler(e => { clear.disabled = false; clear.textContent = "Clear"; alert(e && e.message ? e.message : String(e)); })
                 .clearPlayerReports(adminDeviceToken, r.url);
             });
@@ -4304,7 +4345,7 @@
         if (playUrl) toCheck.push({ game, playUrl });
       });
       let done = 0, failed = false;
-      const show = () => { brokenStatus.textContent = (done < toCheck.length ? "Checking " + done + " of " + toCheck.length + " games..." : "Checked " + toCheck.length + " games.") + " " + (found ? found + (found === 1 ? " problem" : " problems") + " found." : "No problems found so far."); };
+      const show = () => { brokenStatus.textContent = (done < toCheck.length ? "Checking " + done + " of " + toCheck.length + " games…" : "Checked " + toCheck.length + " games.") + " " + (found ? found + (found === 1 ? " problem" : " problems") + " found." : "No problems found so far."); };
       show();
       const batches = [];
       for (let i = 0; i < toCheck.length; i += 25) batches.push(toCheck.slice(i, i + 25));
@@ -4407,7 +4448,7 @@
           description.textContent = "The Apps Script connection is unavailable. Open the deployed /exec page inside its embed and try again.";
           return;
         }
-        submit.disabled = true; submit.textContent = "Verifying...";
+        submit.disabled = true; submit.textContent = "Verifying…";
         description.textContent = "Checking your password…";
         let completed = false;
         const timeoutId = setTimeout(() => {
@@ -4535,7 +4576,7 @@
       const current = cover.dataset.currentImage || (cover.querySelector("img") || {}).src || "";
       const localOptions = candidatesFor(game).filter(url => url && url !== current);
       button.disabled = true;
-      button.textContent = "Checking saved images...";
+      button.textContent = "Checking saved images…";
 
       // Ask Apps Script for the shared saved candidates as well. The local card
       // may only have received its currently selected thumbnail from the server.
@@ -4563,7 +4604,7 @@
         return;
       }
 
-      button.textContent = "Switching...";
+      button.textContent = "Switching…";
       for (const url of options) {
         if (await applyArtwork(game, cover, url, button)) {
           button.disabled = false;
@@ -4584,7 +4625,7 @@
         return;
       }
       button.disabled = true;
-      button.textContent = "Searching title...";
+      button.textContent = "Searching title…";
       google.script.run
         .withFailureHandler(error => {
           console.warn("New artwork search failed:", error);
