@@ -1849,20 +1849,9 @@
     }
     /* Let the browser skip rendering game cards that are off screen */
     html body:not(#_) #games > .card:not(#random-game-card) { content-visibility:auto; contain-intrinsic-size:auto 300px auto 220px; }
-    /* Signature: the Random pick card is the one loud element on the page */
-    html body:not(#_) #games .random-game-card { box-shadow:0 0 0 2px var(--home-accent,#19b8b0) !important; }
-    html body:not(#_) #games .random-game-card .cover::after { content:"Surprise me"; position:absolute; top:0; left:0; right:auto; bottom:auto; z-index:2; padding:10px 20px 11px 16px; border-radius:0 0 16px 0; background:var(--home-accent,#19b8b0); color:#04110f; font-family:var(--font-display); font-size:19px; font-weight:700; letter-spacing:-.01em; line-height:1.1; pointer-events:none; opacity:1 !important; transform:none !important; transition:padding .25s var(--ease-out,ease-out); }
-    html body:not(#_) #games .random-game-card:hover .cover::after, html body:not(#_) #games .random-game-card:focus-visible .cover::after { padding-right:28px; }
-    html body:not(#_) #games .random-game-card.random-spinning .cover::after { content:"Picking…"; }
-    html body:not(#_) #games .random-game-card.random-landed .cover::after { content:"Play this one"; }
-    html body:not(#_) #games .random-game-card .cover::before { content:none; }
+    /* Random pick card looks like every other card; its hover title reads Random Game */
+    html body:not(#_) #games .random-game-card .cover::after { content:"Random Game"; }
     html body:not(#_) #games .random-game-card .random-tag:not(.random-tag-landed) { display:none; }
-    html body:not(#_) #games .random-game-card .random-tag.random-tag-landed { top:auto; bottom:10px; left:10px; background:rgba(5,7,11,.86) !important; color:var(--paper); }
-    @media (max-width:640px) {
-      html body:not(#_) #games .random-game-card .cover::after { font-size:12.5px; padding:5px 10px 6px 8px; border-radius:0 0 10px 0; }
-      html body:not(#_) #games .random-game-card .random-tag.random-tag-landed { bottom:6px; left:6px; }
-    }
-    @media (prefers-reduced-motion:reduce) { html body:not(#_) #games .random-game-card .cover::after { transition:none; } }
     /* Web Interface Guidelines pass */
     html { color-scheme:dark; -webkit-tap-highlight-color:transparent; }
     :is(button, a, [role="button"], .card, .category-chip, summary, label, select, input[type="color"]) { touch-action:manipulation; }
