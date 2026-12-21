@@ -6,6 +6,8 @@
   "/app/icon-192.png",
   "/app/icon-512.png",
   "/app/icon-maskable-512.png",
+  "/fonts/bricolage-grotesque.woff2",
+  "/fonts/inter.woff2",
   "/game-covers/x-astray.webp",
   "/game-covers/x-black-hole-square.webp",
   "/game-covers/x-hexgl.webp",
@@ -23,6 +25,8 @@
   "/game-covers/x-trimps.webp",
   "/game-covers/x-untrusted.webp",
   "/games/how-to-fish.html",
+  "/theme-engine.js",
+  "/theme-maker.js",
   "/theme-tex/aurMtnBack.webp",
   "/theme-tex/aurMtnFront.webp",
   "/theme-tex/aurPines.webp",
@@ -75,8 +79,6 @@
   "/theme-thumbs/rainycity.webp",
   "/theme-thumbs/starfield.webp",
   "/theme-thumbs/sunset.webp",
-  "/theme-thumbs/winter.webp",
-  "/theme-engine.js",
-  "/theme-maker.js"
+  "/theme-thumbs/winter.webp"
  ]
 }

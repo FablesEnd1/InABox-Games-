@@ -2,12 +2,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="utf-8">
+  <title>InABox Games</title>
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0f16">
   <meta name="application-name" content="InABox Games">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="InABox">
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="/app/favicon-32.png">
   <link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
@@ -1743,17 +1747,92 @@
       html body:not(#_) #site-settings-backdrop .settings-hover-preview { position:static; grid-template-columns:120px minmax(0,1fr); align-items:center; }
       html body:not(#_) #site-settings-backdrop .settings-hover-preview-label { display:none; }
     }
+    /* ===== InABox redesign (impeccable + taste + Emil Kowalski design-engineering passes) =====
+       World: a shelf of game boxes at night. Cover art carries the colour; the frame is ink, hairlines and one accent.
+       Fonts: Bricolage Grotesque and Inter, self-hosted under the SIL Open Font License (public/fonts/OFL-*.txt). */
+    @font-face { font-family:"Bricolage Grotesque"; src:url("/fonts/bricolage-grotesque.woff2") format("woff2"); font-weight:500 800; font-stretch:75% 100%; font-display:swap; }
+    @font-face { font-family:"Inter"; src:url("/fonts/inter.woff2") format("woff2"); font-weight:400 700; font-display:swap; }
+    :root {
+      --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+      --ease-out: cubic-bezier(.23,1,.32,1);
+      --ease-in-out: cubic-bezier(.77,0,.175,1);
+      --ink: #0b0f16; --ink-raise: #131a26; --line: rgba(148,163,184,.16); --line-strong: rgba(148,163,184,.3);
+      --text-1: #e8edf4; --text-2: #a7b2c3; --text-3: #7d8aa0;
+      --accent: var(--user-outline, #19b8b0);
+      accent-color: var(--accent);
+    }
+    html body:not(#_) { font-family:var(--font-ui); -webkit-font-smoothing:antialiased; font-feature-settings:"cv11","ss01"; }
+    html body:not(#_) :is(button, input, select, textarea) { font-family:inherit; }
+    ::selection { background:color-mix(in srgb, var(--accent) 38%, transparent); color:#fff; }
+    html body:not(#_) input, html body:not(#_) textarea { caret-color:var(--accent); }
+    html { scrollbar-color:#2a3446 transparent; }
+    /* Wordmark and headings in the display face */
+    html body:not(#_) .hero-title { font-family:var(--font-display); font-size:26px !important; font-weight:700 !important; letter-spacing:-.02em !important; font-variation-settings:"opsz" 48; }
+    html body:not(#_) .hero-title > span { color:var(--text-1) !important; }
+    html body:not(#_) #site-settings-backdrop .site-settings-panel h2, html body:not(#_) .set-section > h3, html body:not(#_) .empty strong,
+    html body:not(#_) .add-game-panel h2, html body:not(#_) .edit-game-panel h2, html body:not(#_) .delete-game-panel h2, html body:not(#_) .artwork-picker h3,
+    html body:not(#_) #game-report-pop h3, html body:not(#_) .game-help-head h3 { font-family:var(--font-display); letter-spacing:-.015em; font-variation-settings:"opsz" 32; }
+    html body:not(#_) #site-settings-backdrop .site-settings-panel h2 { font-size:22px; font-weight:700; }
+    html body:not(#_) .set-section > h3 { font-size:18px; font-weight:650; margin-bottom:8px; }
+    html body:not(#_) .count-pill { font-variant-numeric:tabular-nums; color:var(--text-2) !important; }
+    /* Press feedback: everything you can press answers immediately */
+    html body:not(#_) :is(.category-chip, .site-settings-button, .feature-request-button, .game-player-action, .set-tab, .set-seg button, .pick-tile, .empty-action, .favorite-toggle, #site-settings-backdrop .site-settings-actions button, .site-settings-field button) { transition:background-color .15s ease, border-color .15s ease, color .15s ease, transform .16s var(--ease-out); }
+    html body:not(#_) :is(.category-chip, .site-settings-button, .feature-request-button, .game-player-action, .set-tab, .set-seg button, .pick-tile, .empty-action, .favorite-toggle, #site-settings-backdrop .site-settings-actions button, .site-settings-field button):active:not(:disabled) { transform:scale(.97); }
+    html body:not(#_) #games .card:active { scale:.985; transition:scale .16s var(--ease-out); }
+    @media (hover:none) { html body:not(#_) #games .card:active { scale:.98; } }
+    /* Empty results */
+    html body:not(#_) .empty { display:grid; justify-items:center; gap:8px; padding:56px 24px !important; border:1px dashed var(--line-strong) !important; border-radius:14px; background:rgba(11,15,22,.5) !important; }
+    html body:not(#_) .empty strong { margin:0; color:var(--text-1); font-size:20px; font-weight:650; }
+    html body:not(#_) .empty span { max-width:46ch; color:var(--text-2); font-size:14px; line-height:1.5; }
+    html body:not(#_) .empty-action { margin-top:8px; height:36px; padding:0 16px; border:1px solid var(--line-strong); border-radius:9px; background:var(--ink-raise); color:var(--text-1); font-size:13.5px; font-weight:600; cursor:pointer; }
+    html body:not(#_) .empty-action:hover { background:#1c2433; }
+    html body:not(#_) .empty-action:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    /* Game player bar: back on the left, tools with icons on the right */
+    html body:not(#_) .game-player-bar { gap:6px; padding:7px 10px; background:#090c12; }
+    html body:not(#_) #game-player-close { order:-2; margin:0 4px 0 0 !important; padding:0 12px 0 8px; }
+    html body:not(#_) #game-player-title { order:-1; font-family:var(--font-display); font-size:15px; font-weight:650; letter-spacing:-.01em; }
+    html body:not(#_) .game-player-action { display:inline-flex; align-items:center; gap:7px; }
+    html body:not(#_) .game-player-action::before { content:""; flex:none; width:16px; height:16px; background:currentColor; -webkit-mask:no-repeat center / contain; mask:no-repeat center / contain; opacity:.9; }
+    html body:not(#_) #game-player-refresh::before { -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 5.7'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E"); mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 5.7'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E"); }
+    html body:not(#_) #game-player-fullscreen::before { -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E"); mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E"); }
+    html body:not(#_) #game-player-copy-link::before { -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'/%3E%3Cpath d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/svg%3E"); mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'/%3E%3Cpath d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/svg%3E"); }
+    html body:not(#_) #game-player-report::before { -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4h11l-1.5 4L16 12H5'/%3E%3C/svg%3E"); mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4h11l-1.5 4L16 12H5'/%3E%3C/svg%3E"); }
+    html body:not(#_) #game-player-download::before { -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E"); mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E"); }
+    html body:not(#_) #game-player-close::before { -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E"); mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E"); }
+    html body:not(#_) .game-player-action[id^="game-player-"]:not([id$="close"]):not([id$="refresh"]):not([id$="fullscreen"]):not([id$="copy-link"]):not([id$="report"]):not([id$="download"])::before { display:none; }
+    @media (max-width:900px) {
+      html body:not(#_) .game-player-bar .game-player-action:not(#game-player-close) { width:34px; padding:0 !important; justify-content:center; font-size:0 !important; gap:0; }
+      html body:not(#_) .game-player-bar .game-player-action::before { width:17px; height:17px; }
+    }
+    @media (max-width:700px) {
+      html body:not(#_) .game-player-bar #game-player-title { display:block; flex:1; min-width:0; font-size:14px; }
+      html body:not(#_) .game-player-bar { overflow:hidden; }
+    }
+    /* Dialogs arrive instead of popping */
+    html body:not(#_) #site-settings-backdrop.open { animation:inaboxFade .2s ease both; }
+    html body:not(#_) #site-settings-backdrop.open .site-settings-panel { animation:inaboxRise .26s var(--ease-out) both; }
+    html body:not(#_) #game-report-pop.open { animation:inaboxRise .18s var(--ease-out) both; transform-origin:top right; }
+    @keyframes inaboxFade { from { opacity:0; } }
+    @keyframes inaboxRise { from { opacity:0; transform:translateY(6px) scale(.98); } }
+    html body:not(#_) .set-section:not([hidden]) { animation:inaboxFade .18s ease both; }
+    /* Focus rings use the accent everywhere */
+    html body:not(#_) :is(button, a, input, select, [tabindex]):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    @media (prefers-reduced-motion:reduce) {
+      html body:not(#_) #site-settings-backdrop.open, html body:not(#_) #site-settings-backdrop.open .site-settings-panel, html body:not(#_) #game-report-pop.open, html body:not(#_) .set-section:not([hidden]) { animation:none; }
+      html body:not(#_) :is(button, .card):active { transform:none !important; scale:1 !important; }
+    }
   </style>
 </head>
 
 <body>
   <div id="personal-background-layer" aria-hidden="true"></div>
   <div id="theme-fx" aria-hidden="true"><i class="fx1"></i><i class="fx2"></i><i class="fx3"></i><i class="fx4"></i><i class="fx5"></i><i class="fx6"></i><i class="fx7"></i><i class="fx8"></i><i class="fx9"></i><i class="fx10"></i></div>
-  <div class="public-settings-row">
-    <button id="install-app-button" class="feature-request-button install-app-button" type="button" hidden aria-label="Install InABox Games as an app"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="btn-text">Install app</span></button>
-    <a class="feature-request-button" href="https://docs.google.com/forms/d/e/1FAIpQLSfppjuvoYni2FG8db0xzoSarxbCKARlgSuodX_xw-voDir8SA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer" aria-label="Request a feature or game, or report a broken or blocked game"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5.1A8 8 0 1 1 21 12z"/></svg><span class="btn-text">Request / Report</span></a>
+  <nav class="public-settings-row" aria-label="Site">
+    <button id="install-app-button" class="feature-request-button install-app-button" type="button" hidden aria-label="Install app"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="btn-text">Install app</span></button>
+    <a class="feature-request-button" href="https://docs.google.com/forms/d/e/1FAIpQLSfppjuvoYni2FG8db0xzoSarxbCKARlgSuodX_xw-voDir8SA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer" aria-label="Request / Report a game or feature"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5.1A8 8 0 1 1 21 12z"/></svg><span class="btn-text">Request / Report</span></a>
     <button id="site-settings-open" class="site-settings-button" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="btn-text">Settings</span></button>
-  </div>
+  </nav>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand"><strong>InABox Games Admin</strong></div>
@@ -3903,7 +3982,7 @@
       ).length;
 
       const downloadedCount = offlineOnlyMode() ? allGames.filter(game => availableNow(game)).length : 0;
-      countPill.textContent = offlineOnlyMode() ? downloadedCount + " downloaded" : allGames.length + " games";
+      countPill.textContent = offlineOnlyMode() ? downloadedCount + " downloaded" : (Array.isArray(lastSearchResults) && lastSearchResults.length !== allGames.length ? lastSearchResults.length + " of " + allGames.length + " games" : allGames.length + " games");
 
       resultLabel.textContent = finished < covers.length
         ? loaded + " images loaded · checking artwork..."
@@ -4788,7 +4867,7 @@
       randomCard.type = "button";
       randomCard.id = "random-game-card";
       randomCard.className = "card random-game-card";
-      randomCard.setAttribute("aria-label", "Open a randomly selected game");
+      randomCard.setAttribute("aria-label", "Random pick: open a random game");
       const randomCover = document.createElement("div");
       randomCover.className = "cover";
       randomCover.dataset.imageStatus = "loading";
@@ -4804,7 +4883,7 @@
       randomInfo.append(randomTitle, randomPlay);
       randomCard.append(randomCover, randomInfo);
       randomCard.addEventListener("click", openRandomGame);
-      container.appendChild(randomCard);
+      if (filtered.length) container.appendChild(randomCard);
       if (randomShownImg && randomShownItem && randomShownImg.complete && randomShownImg.naturalWidth) paintRandomCover(randomCover, randomShownImg, randomShownItem);
 
       resultLabel.textContent =
@@ -4821,10 +4900,21 @@
 
         const message = document.createElement("span");
         message.textContent = noDownloads ? "You're offline. Connect to the internet, then download a pack in Settings → Offline games." :
-          noFavorites ? "Tap the ♡ on any game to add it here, or choose All Games above." :
-          offlineKeys ? "You're offline, so only downloaded games show. Try another search or letter." : "Try another search or letter.";
+          noFavorites ? "Tap the heart on any game to keep it here." :
+          offlineKeys ? "You're offline, so only downloaded games show. Try another name." : "Nothing matches that name. Try fewer letters or another category.";
 
         empty.append(heading, message);
+        if (!noDownloads) {
+          const way = document.createElement("button"); way.type = "button"; way.className = "empty-action";
+          const clearSearch = !!query;
+          way.textContent = clearSearch ? "Clear search" : "Show all games";
+          way.addEventListener("click", () => {
+            if (clearSearch) { searchInput.value = ""; searchInput.dispatchEvent(new Event("input", { bubbles:true })); searchInput.focus(); return; }
+            const all = [...document.querySelectorAll(".category-chip")].find(c => c.textContent.trim() === "All Games"); if (all) all.click();
+            const letter = document.querySelector('.letter-btn[data-letter="all"]'); if (selectedLetter !== "all" && letter) letter.click();
+          });
+          if (clearSearch || selectedCategory !== "all" || selectedLetter !== "all") empty.append(way);
+        }
         container.appendChild(empty);
         updateImageCounts();
         return;
