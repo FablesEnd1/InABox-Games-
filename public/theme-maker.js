@@ -307,6 +307,9 @@
       .tm-stage-label { position:static !important; transform:none !important; display:block; margin:0 0 8px; text-align:center; }
       .tm-stage-wrap { display:flex !important; flex-direction:column; align-items:center; padding-bottom:68px !important; }
       .tm-hint { white-space:normal !important; text-align:center; font-size:11.5px !important; border-radius:10px !important; bottom:8px !important; }
+      .tm-rail { -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent); padding-right:32px !important; scrollbar-width:none; }
+      .tm-hint { position:static !important; transform:none !important; width:max-content; max-width:100%; margin:8px auto 0; }
+      .tm-stage-wrap { padding-bottom:12px !important; }
     }`;
     // Scope every .tm- rule under #theme-maker so the site's own styles can't override them.
     const scoped = css.replace(/(^|[{}])(\s*)([^{}@]+)\{/g, (all, brace, ws, sel) => brace + ws + sel.split(",").map(x => /^\s*\.tm-/.test(x) ? x.replace(/^(\s*)/, "$1html body #theme-maker ") : x).join(",") + "{");
@@ -374,12 +377,15 @@
     if (!S) return;
     const t = S.toastEl; t.replaceChildren();
     if (extra && extra.image) t.append(h("img", { src: extra.image, alt: "" }));
-    t.append(h("div", {}, msg, extra && extra.sub ? h("small", {}, extra.sub) : ""));
+    t.append(h("div", {}, say(msg), extra && extra.sub ? h("small", {}, extra.sub) : ""));
     (extra && extra.actions || []).forEach(a => t.append(h("button", { class: "tm-btn sm" + (a.primary ? " primary" : ""), type: "button", onclick: () => { t.classList.remove("show"); a.run(); } }, a.label)));
     t.classList.toggle("error", kind === "error"); t.classList.add("show");
     clearTimeout(S.toastTimer); S.toastTimer = setTimeout(() => S && t.classList.remove("show"), extra && extra.actions && extra.actions.length ? 9000 : kind === "error" ? 6000 : 2400);
   }
-  function hint(html) { if (S) S.hintEl.innerHTML = html; }
+  // On touch screens "click" reads as "tap".
+  const TOUCH = typeof matchMedia === "function" && matchMedia("(hover: none) and (pointer: coarse)").matches;
+  const say = text => TOUCH ? String(text).replace(/\bClick\b/g, "Tap").replace(/\bclick\b/g, "tap") : text;
+  function hint(html) { if (S) S.hintEl.innerHTML = say(html); }
   function now() { return S.playing ? (performance.now() - S.t0) / 1000 : S.pausedAt; }
   function selLayer() { return S.doc.layers.find(l => l.id === S.selected) || null; }
   function refreshAssets() { E.loadAssets(S.doc).then(m => { if (S) S.images = m; }); }
@@ -449,7 +455,7 @@
       h("div", { class: "tm-row" },
         h("button", { class: "tm-btn primary", type: "button", onclick: () => selectPanel("templates") }, icon("starters"), "Browse starters"),
         h("button", { class: "tm-btn", type: "button", onclick: () => surprise() }, icon("dice"), "Surprise me"))));
-    const wrap = h("div", { class: "tm-stage-wrap" }, h("div", { class: "tm-stage-label" }, "Preview · fills your screen like this"), S.canvas, S.floatEl, S.emptyEl, S.hintEl, h("div", { class: "tm-drop" }, "Drop a picture or theme file"));
+    const wrap = h("div", { class: "tm-stage-wrap" }, h("div", { class: "tm-stage-label" }, "Preview of your whole screen"), S.canvas, S.floatEl, S.emptyEl, S.hintEl, h("div", { class: "tm-drop" }, "Drop a picture or theme file"));
     S.wrap = wrap;
     S.propsEl = h("div", { class: "tm-props" });
     S.layersEl = h("div", { class: "tm-layers" });
@@ -779,9 +785,9 @@
     updateRail();
     const [title, sub] = PANELS[id] || PANELS.select;
     const body = h("div", { class: "tm-panel-body" });
-    S.panelEl.replaceChildren(h("div", { class: "tm-panel-head" }, h("h2", {}, title), h("p", {}, sub)), body);
+    S.panelEl.replaceChildren(h("div", { class: "tm-panel-head" }, h("h2", {}, title), h("p", {}, say(sub))), body);
     ({ select: panelSelect, draw: panelDraw, shapes: b => panelShapes(b, E.SHAPES), scenery: b => panelShapes(b, E.SCENERY), stickers: panelStickers, effects: panelEffects, text: panelText, images: panelImages, background: panelBackground, templates: panelTemplates, mine: panelMine }[id] || panelSelect)(body);
-    hint(id === "draw" ? (S.brush.tool === "eraser" ? "<b>Eraser</b> · rubs out the selected drawing" : "<b>Draw</b> · click and drag on the canvas") : "<b>Click</b> to select · <b>Drag</b> to move · <b>Corners</b> resize · <b>Top dot</b> spins");
+    hint(id === "draw" ? (S.brush.tool === "eraser" ? "<b>Eraser</b> rubs out the selected drawing" : "<b>Draw</b>: click and drag on the canvas") : "<b>Click</b> to select, <b>drag</b> to move, <b>corners</b> resize, the <b>top dot</b> spins");
   }
   function field(text, control, out) { return h("label", { class: "tm-field" }, h("span", { class: "tm-field-head" }, text, out || ""), control); }
   function range(text, min, max, step, get, set, fmt) {

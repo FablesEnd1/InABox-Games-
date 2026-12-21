@@ -1847,6 +1847,11 @@
     @media (max-width:340px) {
       html body:not(#_) .hero-title { font-size:18px !important; }
     }
+    @media (max-width:400px) {
+      html body:not(#_) #site-settings-backdrop .set-v2 > .site-settings-actions { gap:6px; padding:10px 12px !important; }
+      html body:not(#_) #site-settings-backdrop .set-v2 > .site-settings-actions .reset { white-space:nowrap; padding-left:4px; padding-right:4px; font-size:13px; flex:0 1 auto; min-width:0; }
+      html body:not(#_) #site-settings-backdrop .set-v2 > .site-settings-actions button:not(.reset) { padding-left:14px; padding-right:14px; }
+    }
     /* Let the browser skip rendering game cards that are off screen */
     html body:not(#_) #games > .card:not(#random-game-card) { content-visibility:auto; contain-intrinsic-size:auto 300px auto 220px; }
     /* Random pick card looks like every other card; its hover title reads Random Game */
@@ -4109,20 +4114,45 @@
       return promise;
     }
 
-    // Every cover starts loading straight away. Covers on the first screen start
-    // first; the rest follow right behind them in page order.
-    let coverQueue = [], coverQueueTimer = 0, firstScreenLoads = [];
+    // Covers on the first screen load first. Covers you scroll near load right
+    // away; the rest load a few at a time while the browser is idle, so every
+    // cover still arrives (the Random card and image counts use them) without
+    // all of them competing with the first screen.
+    let coverQueue = [], coverQueueTimer = 0, firstScreenLoads = [], coverDrainStarted = false;
+    const coverNear = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        coverNear.unobserve(entry.target);
+        const at = coverQueue.findIndex(job => job.cover === entry.target);
+        if (at >= 0) { const [job] = coverQueue.splice(at, 1); if (job.cover.isConnected) loadImage(job.cover, job.title, job.urls, 0); }
+      });
+    }, { rootMargin: "800px 0px" }) : null;
+    const whenIdle = fn => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 600 }) : setTimeout(fn, 120));
+    function drainCovers() {
+      const batch = coverQueue.splice(0, 6);
+      if (!batch.length) { coverDrainStarted = false; return; }
+      Promise.all(batch.map(job => {
+        if (coverNear) coverNear.unobserve(job.cover);
+        if (!job.cover.isConnected) return null;
+        loadImage(job.cover, job.title, job.urls, 0);
+        return probeCover(smallerCoverUrl(job.urls[0] || "")).catch(() => false);
+      })).then(() => whenIdle(drainCovers));
+    }
     function loadCoverWhenNear(cover, title, urls) {
       const rect = cover.getBoundingClientRect();
       if (rect.top < innerHeight * 1.5) {
         loadImage(cover, title, urls, 0);
         firstScreenLoads.push(probeCover(smallerCoverUrl(urls[0] || "")).catch(() => false));
-      } else coverQueue.push({ cover, title, urls });
+      } else {
+        coverQueue.push({ cover, title, urls });
+        if (coverNear) coverNear.observe(cover);
+      }
       if (!coverQueueTimer) coverQueueTimer = setTimeout(() => {
         const waitFor = firstScreenLoads; firstScreenLoads = [];
         Promise.race([Promise.all(waitFor), new Promise(r => setTimeout(r, 1500))]).then(() => {
-          const jobs = coverQueue; coverQueue = []; coverQueueTimer = 0;
-          jobs.forEach(job => { if (job.cover.isConnected) loadImage(job.cover, job.title, job.urls, 0); });
+          coverQueueTimer = 0;
+          const start = () => { if (!coverDrainStarted) { coverDrainStarted = true; whenIdle(drainCovers); } };
+          if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
         });
       }, 0);
     }
@@ -4576,7 +4606,7 @@
             google.script.run
               .withSuccessHandler(resolve)
               .withFailureHandler(reject)
-              .getSavedArtworkAlternativesForGame(game.url, current);
+              .getSavedArtworkAlternativesForGame(game.url, /\/covers\/[0-9a-f]+\.webp$/.test(current) && game.originalThumbnail ? game.originalThumbnail : current);
           });
           if (result && Array.isArray(result.alternatives)) serverOptions = result.alternatives;
         }
@@ -4584,8 +4614,10 @@
         console.warn("Could not load shared alternate artwork:", error);
       }
 
+      // The site's small copy and its original are the same picture, so neither counts as an alternate.
+      const sameCover = url => url === current || /\/covers\/[0-9a-f]+\.webp$/.test(url) || (game.originalThumbnail && url === game.originalThumbnail && /\/covers\//.test(current));
       const options = [...new Set([...localOptions, ...serverOptions])]
-        .filter(url => url && url !== current);
+        .filter(url => url && !sameCover(url));
       if (!options.length) {
         button.disabled = false;
         button.textContent = "No saved alternate";

@@ -1,5 +1,6 @@
 import CODE_GAMES from "./code-games.js";
 import EXTRA_GAMES from "./extra-games.js";
+import COVER_MAP from "./cover-map.js";
 
 // Extra games (open-source, loaded from CDNs such as jsDelivr) run at /g/<id>
 // like the converted link games, and are added to the end of the game list.
@@ -363,6 +364,23 @@ function addExtraGames(list) {
   });
 }
 
+// Points each game at the site's own small copy of its cover, keeping the
+// original address next in line in case the copy can't be shown.
+function useLocalCover(game) {
+  if (!game) return;
+  const original = game.preferredThumbnail || game.thumbnail;
+  // A few games have a saved "cover" that isn't a picture (a script file); those
+  // use the copy made for that game, until a real cover is saved for it.
+  const notAPicture = !original || /\.js(\?|$)/i.test(original);
+  const id = (original && COVER_MAP[original]) || (notAPicture ? COVER_MAP["title:" + simpleTitle(game.title)] : "");
+  if (!id) return;
+  const local = SITE_ORIGIN + "/covers/" + id + ".webp";
+  const rest = Array.isArray(game.imageCandidates) ? game.imageCandidates.filter(url => url !== local && url !== original) : [];
+  game.originalThumbnail = original;
+  game.preferredThumbnail = local;
+  game.thumbnail = local;
+  game.imageCandidates = [local, original].concat(rest);
+}
 function refreshCatalog(env) {
   if (catalogRefresh) return catalogRefresh;
   const generation = catalogGeneration;
@@ -377,6 +395,7 @@ function refreshCatalog(env) {
           data.result.forEach(slimGameLinks);
           data.result.forEach(game => { if (game && game.playUrl) game.playUrl = gameAddress(game.playUrl); });
           data.result.forEach(useOwnCopy);
+          data.result.forEach(useLocalCover);
           addExtraGames(data.result);
           const { entries } = await offlineInfo(env);
           data.result.forEach(game => {
