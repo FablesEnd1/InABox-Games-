@@ -1079,18 +1079,18 @@
     body::before, body::after { display:none !important; }
     html body:not(#_) > .public-settings-row { position:absolute !important; z-index:20 !important; top:0; left:0; right:0; max-width:1600px; margin:0 auto; padding:24px 5.2% 0; gap:8px; pointer-events:none; }
     .public-settings-row > * { pointer-events:auto; }
-    html body:not(#_) .site-settings-button, html body:not(#_) .feature-request-button { gap:7px; height:38px; padding:0 13px; border:1px solid var(--home-line-strong) !important; border-radius:9px; background:rgba(12,17,26,.72); color:var(--home-text); font-size:13.5px; font-weight:600; transition:background-color .15s,border-color .15s; backdrop-filter:blur(8px); }
+    html body:not(#_) .site-settings-button, html body:not(#_) .feature-request-button { gap:8px; height:40px; padding:0 12px; border:1px solid var(--home-line-strong) !important; border-radius:8px; background:rgba(12,17,26,.72); color:var(--home-text); font-size:13.5px; font-weight:600; transition:background-color .15s,border-color .15s; backdrop-filter:blur(8px); }
     html body:not(#_) .site-settings-button:hover, html body:not(#_) .feature-request-button:hover { background:rgba(30,39,55,.85); border-color:rgba(148,163,184,.5) !important; }
     .site-settings-button svg, .feature-request-button svg { flex:0 0 auto; color:var(--home-muted); }
     html body:not(#_) main { padding-top:24px !important; }
     html body.hide-home-title:not(#_) main { padding-top:84px !important; }
     html body:not(#_) .hero { min-height:38px !important; margin:0 0 24px !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; justify-content:flex-start !important; overflow:visible !important; }
     html body:not(#_) .hero-decoration { display:none !important; }
-    html body:not(#_) .hero-title { justify-content:flex-start; gap:10px; font-size:24px !important; font-weight:700 !important; letter-spacing:-.025em !important; text-shadow:none !important; }
+    html body:not(#_) .hero-title { justify-content:flex-start; gap:12px; font-size:24px !important; font-weight:650 !important; letter-spacing:-.025em !important; text-shadow:none !important; }
     html body:not(#_) .hero-logo { width:30px !important; height:30px !important; }
     html body:not(#_) .hero-title span span { color:var(--home-accent) !important; }
     /* Search and count */
-    html body:not(#_) .toolbar { align-items:center; gap:14px; margin:0 0 16px !important; }
+    html body:not(#_) .toolbar { align-items:center; gap:16px; margin:0 0 16px !important; }
     html body:not(#_) .search-wrap { position:relative; }
     html body:not(#_) .search-icon { display:grid; place-items:center; color:var(--home-muted); }
     html body:not(#_) #search { height:44px !important; border:1px solid var(--home-line-strong) !important; border-radius:10px !important; background:rgba(14,19,28,.88) !important; color:var(--home-text) !important; font-size:14.5px; box-shadow:none !important; transition:border-color .15s, box-shadow .15s; }
@@ -1099,8 +1099,8 @@
     html body:not(#_) #search:focus { outline:none; border-color:var(--home-accent) !important; box-shadow:0 0 0 3px color-mix(in srgb,var(--home-accent) 22%,transparent) !important; }
     html body:not(#_) .count-pill { min-width:0; padding:0 2px !important; border:0 !important; background:none !important; color:var(--home-muted) !important; font-size:13px !important; font-weight:500 !important; white-space:nowrap; font-variant-numeric:tabular-nums; }
     /* Category filters */
-    html body:not(#_) .game-category-filters { gap:6px; margin:0 0 22px; }
-    html body:not(#_) .category-chip { padding:7px 12px; border:1px solid var(--home-line) !important; border-radius:999px; background:var(--home-raise); color:#c3cddb; font-size:13px; font-weight:500; transform:none !important; transition:background-color .15s,border-color .15s,color .15s; }
+    html body:not(#_) .game-category-filters { gap:8px; margin:0 0 24px; }
+    html body:not(#_) .category-chip { padding:8px 12px; border:1px solid var(--home-line) !important; border-radius:999px; background:var(--home-raise); color:#c3cddb; font-size:13px; font-weight:500; transform:none !important; transition:background-color .15s,border-color .15s,color .15s; }
     html body:not(#_) .category-chip:hover { border-color:var(--home-line-strong) !important; background:rgba(255,255,255,.07); color:#fff; }
     html body:not(#_) .category-chip.active { border-color:var(--home-accent) !important; background:var(--home-accent); color:#04110f; font-weight:600; }
     html body:not(#_) .category-chip:focus-visible, html body:not(#_) .site-settings-button:focus-visible, html body:not(#_) .feature-request-button:focus-visible, html body:not(#_) #games .card:focus-visible, html body:not(#_) .favorite-toggle:focus-visible { outline:2px solid var(--home-accent); outline-offset:2px; }
@@ -1109,7 +1109,7 @@
     html body:not(#_) #games .card, html body:not(#_) #games .random-game-card { border:1px solid rgba(255,255,255,.08) !important; border-radius:10px; }
     html body:not(#_) #games .card:not(:hover) { box-shadow:0 1px 2px rgba(0,0,0,.4) !important; }
     html body:not(#_) #games .card:hover { border-color:var(--home-accent) !important; }
-    html body:not(#_) .cover::after { padding:36px 14px 12px; font-size:15px; font-weight:650; letter-spacing:-.005em; background:linear-gradient(transparent, rgba(4,7,12,.9)); }
+    html body:not(#_) .cover::after { padding:36px 16px 12px; font-size:15px; font-weight:650; letter-spacing:-.005em; background:linear-gradient(transparent, rgba(4,7,12,.9)); }
     html body:not(#_) .random-game-card .random-tag { top:10px; left:10px; padding:4px 8px; border-radius:6px; background:rgba(6,10,16,.78) !important; color:#e6ebf2; font-size:11.5px; font-weight:600; letter-spacing:0; backdrop-filter:blur(6px); }
     html body:not(#_) .favorite-toggle { top:10px; right:10px; width:32px; height:32px; border:0 !important; background:rgba(6,10,16,.7); color:#e6ebf2; font-size:0; transition:background-color .15s,color .15s; }
     html body:not(#_) .favorite-toggle:hover { background:rgba(6,10,16,.9); }
@@ -1193,8 +1193,8 @@
     html body.secret-artwork-mode:not(#_) > .public-settings-row { top:var(--admin-bar-h,57px); }
     html body:not(#_) .random-game-card .random-tag.random-tag-landed { max-width:calc(100% - 20px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:var(--home-accent) !important; color:#04110f; font-size:12.5px; }
     html body:not(#_) .random-game-card.random-spinning { pointer-events:none; }
-    html body:not(#_) #games .random-game-card.random-landed { box-shadow:0 0 0 2px var(--home-accent,#19b8b0), 0 0 28px rgba(25,184,176,.45) !important; animation:inaboxRandomLand .45s cubic-bezier(.3,1.6,.5,1); }
-    @keyframes inaboxRandomLand { 0% { scale:1 } 45% { scale:1.06 } 100% { scale:1 } }
+    html body:not(#_) #games .random-game-card.random-landed { box-shadow:0 0 0 2px var(--home-accent,#19b8b0) !important; animation:inaboxRandomLand .3s cubic-bezier(.2,.8,.2,1); }
+    @keyframes inaboxRandomLand { 0% { scale:.98 } 100% { scale:1 } }
     html body:not(#_) .admin-tool-button { margin-left:auto; padding:8px 14px; border:1px solid var(--ui-line-strong) !important; border-radius:8px; background:var(--ui-raise); color:var(--ui-text); font-size:13.5px; font-weight:600; cursor:pointer; }
     html body:not(#_) .admin-tool-button:hover { background:#1e2737; }
     html body:not(#_) .admin-tool-button + .admin-add-button { margin-left:8px; }
@@ -1665,6 +1665,16 @@
     html body.user-theme-active.theme-sunset:not(#_) #theme-fx .fx9 { animation:inaboxFogSlide 40s linear infinite; }
     @keyframes inaboxSunBars { from { -webkit-mask-position:0 0,0 0; mask-position:0 0,0 0 } to { -webkit-mask-position:0 0,0 -22px; mask-position:0 0,0 -22px } }
     @keyframes inaboxDustTurn { from { transform:rotate(-22deg) } to { transform:rotate(338deg) } }
+    /* ===== unslop polish pass =====
+       Design pass follows unslop by Damir Sokolovsky (@heydamir), https://github.com/heydamir/unslop, CC BY 4.0.
+       Default look only: themes, Theme Maker, outline colour and hover effects keep working on top. */
+    html body:not(#_) .search-key { position:absolute; top:50%; right:12px; transform:translateY(-50%); min-width:20px; height:20px; padding:0 4px; display:grid; place-items:center; border:1px solid var(--home-line-strong); border-radius:4px; color:var(--home-muted); font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; pointer-events:none; transition:opacity .15s; }
+    html body:not(#_) #search:focus ~ .search-key, html body:not(#_) #search:not(:placeholder-shown) ~ .search-key { opacity:0; }
+    @media (pointer:coarse) and (not (pointer:fine)) { html body:not(#_) .search-key { display:none; } }
+    html body:not(#_) .settings-hover-preview-label { font-size:12px; font-weight:600; letter-spacing:0; text-transform:none; }
+    html body:not(#_) .site-settings-field input[type=file]::file-selector-button, html body .theme-maker-cta button#theme-maker-open { font-weight:600; }
+    html.using-pad:not(#_) :focus { box-shadow:none !important; }
+    @media (prefers-reduced-motion:reduce) { html body:not(#_) #games .random-game-card.random-landed { animation:none; } }
   </style>
 </head>
 
@@ -1730,10 +1740,12 @@
         <input
           id="search"
           type="search"
-          placeholder="Search games...  ( / )"
+          placeholder="Search games"
           autocomplete="off"
           aria-label="Search games"
+          aria-keyshortcuts="/"
         >
+        <kbd class="search-key" aria-hidden="true">/</kbd>
       </div>
       <div class="count-pill" id="count-pill">Loading...</div>
     </section>
@@ -1902,7 +1914,7 @@
     const container = document.getElementById("games");
     const searchInput = document.getElementById("search");
     let lastSearchResults = [];
-    if (matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches) searchInput.placeholder = "Search games...";
+    if (matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches) searchInput.placeholder = "Search games";
     const countPill = document.getElementById("count-pill");
     const resultLabel = document.getElementById("result-label");
 
@@ -3397,7 +3409,7 @@
       size.textContent = games.length + " games" + (doneCount ? " · " + doneCount + " downloaded" : "");
       head.append(name, size); offlinePickBox.appendChild(head);
       const p = document.createElement("p"); p.textContent = "Tick the box next to each game you want, then press Download."; offlinePickBox.appendChild(p);
-      const search = document.createElement("input"); search.type = "search"; search.className = "offline-pick-search"; search.placeholder = "Search games..."; search.value = query; search.setAttribute("aria-label", "Search games to download");
+      const search = document.createElement("input"); search.type = "search"; search.className = "offline-pick-search"; search.placeholder = "Search games"; search.value = query; search.setAttribute("aria-label", "Search games to download");
       offlinePickBox.appendChild(search);
       const list = document.createElement("div"); list.className = "offline-pick-list";
       games.forEach(game => {
@@ -4396,7 +4408,7 @@
       for (const url of options) {
         if (await applyArtwork(game, cover, url, button)) {
           button.disabled = false;
-          button.textContent = "Image changed!";
+          button.textContent = "Image changed";
           setTimeout(() => { if (button.isConnected) button.textContent = "Switch Img"; }, 1500);
           return;
         }
@@ -4434,7 +4446,7 @@
           for (const url of options) {
             if (await applyArtwork(game, cover, url, button)) {
               button.disabled = false;
-              button.textContent = "Found an image!";
+              button.textContent = "Found an image";
               setTimeout(() => { if (button.isConnected) button.textContent = "Search for a new image"; }, 1800);
               return;
             }
@@ -5162,7 +5174,7 @@
         try {
           const dataUrl = await new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
           await new Promise((resolve,reject) => google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).uploadSharedBackground(adminDeviceToken,name,dataUrl,file.name));
-          sharedStatus.textContent = "Added! Everyone can now select “" + name + "” in Background."; sharedNameInput.value = ""; sharedFileInput.value = ""; refreshSharedBackgrounds();
+          sharedStatus.textContent = "Added. Everyone can now select “" + name + "” in Background."; sharedNameInput.value = ""; sharedFileInput.value = ""; refreshSharedBackgrounds();
         } catch (error) { sharedStatus.textContent = error && error.message ? error.message : "Upload failed."; }
         finally { sharedUploadButton.disabled = false; }
       });
