@@ -141,7 +141,7 @@
     .tm-panel-head h2 { margin:0; font-size:15px; font-weight:700; color:var(--text); }
     .tm-panel-head p { margin:4px 0 0; color:var(--muted); font-size:12.5px; }
     .tm-panel-body { flex:1; overflow-y:auto; padding:4px 16px 20px; }
-    .tm-label { margin:16px 0 8px; font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
+    .tm-label { margin:16px 0 8px; font-size:11px; font-weight:700; color:var(--muted); }
     .tm-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
     .tm-grid.two { grid-template-columns:repeat(2,1fr); }
     .tm-grid.emoji { grid-template-columns:repeat(6,1fr); gap:2px; }
@@ -214,14 +214,14 @@
     #theme-maker .tm-props-head input.tm-name-in:focus { background:var(--bg); border-color:var(--accent) !important; }
     .tm-props-head small { display:block; color:var(--muted); font-size:11px; padding-left:8px; }
     .tm-sec { border-bottom:1px solid var(--line); }
-    .tm-sec > summary { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; cursor:pointer; list-style:none; font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); user-select:none; }
+    .tm-sec > summary { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; cursor:pointer; list-style:none; font-size:11px; font-weight:700; color:var(--muted); user-select:none; }
     .tm-sec > summary::-webkit-details-marker { display:none; }
     .tm-sec > summary .tm-ic { width:14px; height:14px; transition:transform .15s; }
     .tm-sec:not([open]) > summary .tm-ic { transform:rotate(-90deg); }
     .tm-sec > summary:hover { color:var(--text); }
     .tm-sec-body { padding:0 16px 6px; }
     .tm-layers { flex:none; border-top:1px solid var(--line); max-height:min(30vh,260px); display:flex; flex-direction:column; min-height:0; }
-    .tm-layers-head { display:flex; align-items:center; justify-content:space-between; padding:10px 12px 6px 16px; font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
+    .tm-layers-head { display:flex; align-items:center; justify-content:space-between; padding:10px 12px 6px 16px; font-size:11px; font-weight:700; color:var(--muted); }
     .tm-layers-head span + span { text-transform:none; letter-spacing:0; font-weight:500; }
     .tm-layers-list { overflow-y:auto; padding:0 8px 10px; min-height:0; }
     .tm-layer { display:flex; align-items:center; gap:7px; height:34px; padding:0 4px; border-radius:7px; border:1px solid transparent !important; cursor:pointer; font-size:12.5px; }
@@ -258,7 +258,7 @@
     html body .tm-tour button { height:30px; padding:0 12px; border-radius:7px; border:0; font:600 12.5px/1 Inter,system-ui,sans-serif; cursor:pointer; box-shadow:none; }
     html body .tm-tour .skip { background:transparent; color:#5b6576; }
     html body .tm-tour .next { background:#0b0f17; color:#fff; }
-    html body .tm-tour-ring { position:fixed !important; z-index:100790 !important; border-radius:10px; box-shadow:0 0 0 3px #2dd4bf, 0 0 0 9999px rgba(3,6,12,.55); pointer-events:none; transition:all .2s; }
+    html body .tm-tour-ring { position:fixed !important; z-index:100790 !important; border-radius:10px; box-shadow:0 0 0 3px #2dd4bf, 0 0 0 9999px rgba(3,6,12,.55); pointer-events:none; transition:opacity .2s; }
     html body #tm-site-preview { position:fixed !important; inset:0; z-index:0 !important; pointer-events:none; }
     html body #tm-site-back { position:fixed !important; z-index:100650 !important; left:50%; bottom:22px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; height:44px; padding:0 18px; border-radius:99px; border:0; background:#14b8a6; color:#032420; font:700 14px/1 Inter,system-ui,sans-serif; box-shadow:0 10px 30px rgba(0,0,0,.5); cursor:pointer; }
     body.tm-previewing #site-settings-backdrop { visibility:hidden !important; }
@@ -294,7 +294,7 @@
     .tm-drop { background:color-mix(in srgb,var(--accent) 10%,transparent) !important; font-weight:600 !important; }
     .tm-btn, .tm-ibtn, .tm-rail button, .tm-tile, .tm-grid > button { transition:background-color .15s ease, border-color .15s ease, color .15s ease, transform .16s var(--ease-out); }
     .tm-btn:active:not(:disabled), .tm-ibtn:active:not(:disabled), .tm-rail button:active, .tm-grid > button:active { transform:scale(.97); }
-    html body .tm-tour-ring { transition:top .2s var(--ease-out), left .2s var(--ease-out), width .2s var(--ease-out), height .2s var(--ease-out) !important; box-shadow:0 0 0 3px var(--user-outline,#2dd4bf), 0 0 0 9999px rgba(3,6,12,.55) !important; }
+    html body .tm-tour-ring { transition:opacity .2s var(--ease-out) !important; box-shadow:0 0 0 3px var(--user-outline,#2dd4bf), 0 0 0 9999px rgba(3,6,12,.55) !important; }
     html body .tm-tour .tm-dots i.on { background:var(--user-outline,#14b8a6) !important; }
     html body .tm-tour, html body .tm-tour button, html body #tm-site-back { font-family:var(--font-ui,Inter,system-ui,sans-serif) !important; }
     html body #tm-site-back { background:var(--user-outline,#14b8a6) !important; font-weight:600 !important; }
@@ -921,12 +921,12 @@
     }
   }
   async function addPicture(file, fillBg) {
-    if (!/^image\//.test(file.type) && !/\.(png|jpe?g|webp|gif|avif|bmp|svg)$/i.test(file.name)) { toast("That file isn't a picture.", "error"); return; }
+    if (!/^image\//.test(file.type) && !/\.(png|jpe?g|webp|gif|avif|bmp|svg)$/i.test(file.name)) { toast("That file isn’t a picture.", "error"); return; }
     if (file.size > 25 * 1024 * 1024) { toast("That picture is over 25 MB. Choose a smaller one.", "error"); return; }
     toast("Adding picture…");
     try {
       const raw = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
-      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("This picture couldn't be opened.")); i.src = raw; });
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("This picture couldn’t be opened.")); i.src = raw; });
       let w = img.naturalWidth || 1200, hh = img.naturalHeight || 900;
       const k = Math.min(1, 1920 / Math.max(w, hh));
       const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(hh * k));
@@ -941,7 +941,7 @@
       if (fillBg) { const s = Math.max(SW / w, SH / hh); addLayer(E.makeImage(id, Math.round(w * s), Math.round(hh * s), { name: "Background picture" }), true); }
       else { const s = Math.min(1, 600 / w, 420 / hh); addLayer(E.makeImage(id, Math.round(w * s), Math.round(hh * s), { name: file.name.replace(/\.[^.]+$/, "").slice(0, 30) || "Picture" })); }
       if (S.panel === "images") selectPanel("images");
-    } catch (err) { toast((err && err.message) || "This picture couldn't be added.", "error"); }
+    } catch (err) { toast((err && err.message) || "This picture couldn’t be added.", "error"); }
   }
   function backgroundControls(p, compact) {
     const bg = S.doc.bg;
@@ -970,7 +970,7 @@
       const draw = t => E.renderFrame(ctx, d, t, { width: 240, height: 135, fit: "cover", images: new Map() });
       draw(3);
       const tile = h("button", { type: "button", class: "tm-tile", onclick: () => {
-        if (S.dirty && S.doc.layers.length && !confirm("Start from “" + name + "”? This replaces what's on the canvas now.")) return;
+        if (S.dirty && S.doc.layers.length && !confirm("Start from “" + name + "”? This replaces what’s on the canvas now.")) return;
         const fresh = build();
         S.doc.bg = fresh.bg; S.doc.panel = fresh.panel; S.doc.layers = fresh.layers;
         if (!S.nameInput.value.trim() && fresh.name) S.nameInput.value = fresh.name;
@@ -989,7 +989,7 @@
   async function panelMine(p) {
     const box = h("div", {}, h("p", { style: "color:var(--muted)" }, "Loading…")); p.append(box);
     let list = [];
-    try { list = await E.db.list(); } catch (_) { box.replaceChildren(h("p", {}, "Your saved themes couldn't be opened in this browser.")); return; }
+    try { list = await E.db.list(); } catch (_) { box.replaceChildren(h("p", {}, "Your saved themes couldn’t be opened in this browser.")); return; }
     if (!S || S.panel !== "mine") return;
     box.replaceChildren();
     if (!list.length) { box.append(h("div", { class: "tm-note" }, "No saved themes yet. Make one and press ", h("b", {}, "Save"), ".")); return; }
@@ -1009,7 +1009,7 @@
 
   // Builds a random but tidy theme: sky, light, a far and near layer of scenery, then weather.
   function surprise() {
-    if (S.dirty && S.doc.layers.length && !confirm("Make a surprise theme? This replaces what's on the canvas now.")) return;
+    if (S.dirty && S.doc.layers.length && !confirm("Make a surprise theme? This replaces what’s on the canvas now.")) return;
     const pick = a => a[Math.floor(Math.random() * a.length)], R = (a, b) => a + Math.random() * (b - a);
     const sky = pick(GRADIENTS.filter(g => g[0] !== "#0b0f17")), d = E.blankDoc();
     d.bg = { type: pick(["linear", "linear", "radial"]), colors: sky.slice(), angle: 180, animate: pick(["none", "none", "breathe", "hue"]), speed: 0.4 };
@@ -1031,7 +1031,7 @@
     if (weather !== "none" && E.EFFECTS.some(e => e[0] === weather)) L.push(E.makeEffect(weather, { density: R(0.6, 1.1) }));
     L.forEach((x, i) => { x.depth = +(0.05 + i / Math.max(1, L.length - 1) * 0.35).toFixed(2); });
     S.doc.bg = d.bg; S.doc.panel = d.panel; S.doc.layers = L; S.selected = null;
-    commit(); renderSide(); toast("Here's a surprise theme. Press Surprise me again for another.");
+    commit(); renderSide(); toast("Here’s a surprise theme. Press Surprise me again for another.");
   }
 
   // ---------- Right side: properties and layers ----------
@@ -1199,10 +1199,10 @@
     try {
       if (file.size > 40 * 1024 * 1024) throw new Error("That file is too big.");
       const d = E.sanitizeDoc(JSON.parse(await file.text()));
-      if (S.dirty && S.doc.layers.length && !confirm("Open “" + (d.name || file.name) + "”? This replaces what's on the canvas now.")) return;
+      if (S.dirty && S.doc.layers.length && !confirm("Open “" + (d.name || file.name) + "”? This replaces what’s on the canvas now.")) return;
       loadDoc(d, null);
       toast("Opened " + (d.name || "the theme") + ". Press Save to keep it.");
-    } catch (err) { toast(err && err.message && !/JSON/.test(err.message) ? err.message : "That file isn't a theme file.", "error"); }
+    } catch (err) { toast(err && err.message && !/JSON/.test(err.message) ? err.message : "That file isn’t a theme file.", "error"); }
   }
   function loadDoc(d, id) {
     S.doc = d; S.editingId = id; S.selected = null; S.nameInput.value = d.name || "";
@@ -1211,7 +1211,7 @@
   async function loadSaved(id) {
     if (S.dirty && S.doc.layers.length && !confirm("Open this saved theme? Changes you haven't saved will be lost.")) return;
     try { const rec = await E.db.get(id); if (!rec) throw new Error(); loadDoc(E.sanitizeDoc(rec.doc), rec.id); toast("Editing " + rec.name + "."); }
-    catch (_) { toast("That theme couldn't be opened.", "error"); }
+    catch (_) { toast("That theme couldn’t be opened.", "error"); }
   }
   async function save(asCopy) {
     const name = S.nameInput.value.trim();
@@ -1229,9 +1229,9 @@
       S.editingId = rec.id; S.dirty = false;
       if (rec.name !== name) S.nameInput.value = rec.name;
       if (S.opts.onSaved) await S.opts.onSaved(rec);
-      toast("Saved “" + rec.name + "”", "", { image: rec.cover, sub: "It's in your list of themes now.", actions: S.opts.onUse ? [{ label: "Use it now", primary: true, run: () => { S.opts.onUse(rec.id); close(true); } }] : [] });
+      toast("Saved “" + rec.name + "”", "", { image: rec.cover, sub: "It’s in your list of themes now.", actions: S.opts.onUse ? [{ label: "Use it now", primary: true, run: () => { S.opts.onUse(rec.id); close(true); } }] : [] });
     } catch (err) {
-      toast(/quota|space/i.test(String(err && (err.name + err.message))) ? "Not enough space on this device. Try smaller pictures." : "Your theme couldn't be saved in this browser.", "error");
+      toast(/quota|space/i.test(String(err && (err.name + err.message))) ? "Not enough space on this device. Try smaller pictures." : "Your theme couldn’t be saved in this browser.", "error");
     } finally { if (S) S.saveBtn.disabled = false; }
   }
 
