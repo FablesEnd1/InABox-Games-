@@ -278,6 +278,35 @@
       .tm-grid, .tm-grid.two { grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); }
       .tm-grid.emoji { grid-template-columns:repeat(auto-fill,minmax(42px,1fr)); }
       .tm-top [data-tip]:hover::after, .tm-float [data-tip]:hover::after { display:none; }
+    }
+    /* Redesign pass (unslop, impeccable, taste, Emil Kowalski): site fonts and accent, the real box mark,
+       sentence-case section labels, press feedback, interruptible transitions and a tidier phone layout. */
+    html body #theme-maker { --accent:var(--user-outline,#2dd4bf); --accent2:color-mix(in srgb,var(--accent) 86%,#000); font-family:var(--font-ui,Inter,system-ui,sans-serif); --ease-out:cubic-bezier(.23,1,.32,1); }
+    .tm-logo { background:url("/app/favicon-32.png") center/contain no-repeat !important; box-shadow:none !important; border-radius:0 !important; }
+    .tm-brand { font-family:var(--font-display,Inter,system-ui,sans-serif); font-size:15px !important; font-weight:650 !important; letter-spacing:-.01em; }
+    .tm-panel-head h2, .tm-empty-card h3, html body .tm-tour h4 { font-family:var(--font-display,Inter,system-ui,sans-serif); font-weight:650 !important; letter-spacing:-.01em; }
+    .tm-panel-head h2 { font-size:16px !important; }
+    .tm-label, .tm-sec > summary, .tm-layers-head { font-size:12.5px !important; font-weight:600 !important; letter-spacing:0 !important; text-transform:none !important; }
+    .tm-sec > summary { color:var(--text) !important; }
+    .tm-label { color:var(--muted) !important; }
+    .tm-rail button.on { background:color-mix(in srgb,var(--accent) 14%,transparent) !important; }
+    .tm-layer.on { background:color-mix(in srgb,var(--accent) 12%,transparent) !important; border-color:color-mix(in srgb,var(--accent) 45%,transparent) !important; }
+    .tm-drop { background:color-mix(in srgb,var(--accent) 10%,transparent) !important; font-weight:600 !important; }
+    .tm-btn, .tm-ibtn, .tm-rail button, .tm-tile, .tm-grid > button { transition:background-color .15s ease, border-color .15s ease, color .15s ease, transform .16s var(--ease-out); }
+    .tm-btn:active:not(:disabled), .tm-ibtn:active:not(:disabled), .tm-rail button:active, .tm-grid > button:active { transform:scale(.97); }
+    html body .tm-tour-ring { transition:top .2s var(--ease-out), left .2s var(--ease-out), width .2s var(--ease-out), height .2s var(--ease-out) !important; box-shadow:0 0 0 3px var(--user-outline,#2dd4bf), 0 0 0 9999px rgba(3,6,12,.55) !important; }
+    html body .tm-tour .tm-dots i.on { background:var(--user-outline,#14b8a6) !important; }
+    html body .tm-tour, html body .tm-tour button, html body #tm-site-back { font-family:var(--font-ui,Inter,system-ui,sans-serif) !important; }
+    html body #tm-site-back { background:var(--user-outline,#14b8a6) !important; font-weight:600 !important; }
+    @media (prefers-reduced-motion:reduce) { .tm-btn:active, .tm-ibtn:active, .tm-rail button:active, .tm-grid > button:active { transform:none; } }
+    @media (max-width:980px) {
+      .tm-top { row-gap:4px; }
+      .tm-name { flex:1 1 60px !important; width:auto !important; min-width:0 !important; }
+      .tm-top > .tm-grow { display:none; }
+      .tm-top .tm-btn.primary { margin-left:auto; }
+      .tm-stage-label { position:static !important; transform:none !important; display:block; margin:0 0 8px; text-align:center; }
+      .tm-stage-wrap { display:flex !important; flex-direction:column; align-items:center; padding-bottom:68px !important; }
+      .tm-hint { white-space:normal !important; text-align:center; font-size:11.5px !important; border-radius:10px !important; bottom:8px !important; }
     }`;
     // Scope every .tm- rule under #theme-maker so the site's own styles can't override them.
     const scoped = css.replace(/(^|[{}])(\s*)([^{}@]+)\{/g, (all, brace, ws, sel) => brace + ws + sel.split(",").map(x => /^\s*\.tm-/.test(x) ? x.replace(/^(\s*)/, "$1html body #theme-maker ") : x).join(",") + "{");
