@@ -17,6 +17,10 @@
 // of them. Each game's other files still exist on their own, so the app falls back to
 // them if a bundle is missing or out of date.
 //
+// It also writes public/offline-bundles.json, just each game's bundle files
+// ({ "<game entry>": ["<bundle path>", ...] }), which the app's service worker reads
+// so games played online also load their small files from a few bundles.
+//
 // SITE (default: the live site) is where the files are read from.
 "use strict";
 const fs = require("fs");
@@ -26,6 +30,7 @@ const { put, remoteSize } = require("./offline-r2.js");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const MANIFEST = path.join(ROOT_DIR, "public", "offline-packs.json");
+const BUNDLE_INDEX = path.join(ROOT_DIR, "public", "offline-bundles.json");
 const SITE = (process.env.SITE || "https://inabox-games.fables-end.workers.dev").replace(/\/+$/, "");
 const MAX_FILE = 1024 * 1024;        // files up to 1 MiB are bundled
 const MAX_BUNDLE = 16 * 1024 * 1024; // each bundle stays under the 25 MiB piece size
@@ -113,5 +118,8 @@ async function pool(items, limit, task) {
 
   manifest.bundles = bundles;
   fs.writeFileSync(MANIFEST, JSON.stringify(manifest));
+  const index = {};
+  for (const entry of Object.keys(bundles).sort()) index[entry] = bundles[entry].list.map(b => b.path);
+  fs.writeFileSync(BUNDLE_INDEX, JSON.stringify(index));
   console.log("built " + built + ", kept " + kept + "; manifest updated");
 })().catch(e => { console.error(e.message); process.exit(1); });

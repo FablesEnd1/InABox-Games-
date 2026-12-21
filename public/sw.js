@@ -40,6 +40,98 @@ async function fromPacks(request) {
   return null;
 }
 
+// Games played online (not downloaded) load their small files from the game's
+// bundle files (see tools/offline-bundle.js and /offline-bundles.json): a few
+// requests instead of hundreds, which made games with many files load slowly.
+// Bundles are held in memory for the last few games played; anything not in a
+// bundle, or any trouble reading one, goes to the network as before.
+const BUNDLE_INDEX_URL = "/offline-bundles.json";
+const BUNDLE_BIG = 4 * 1024 * 1024;   // bundles over this start in the background
+const BUNDLE_GAMES = 3;               // games whose bundles stay in memory
+let bundleIndex = null;               // Promise<{ entry: [bundle paths] }>
+const playGames = new Map();          // entry -> Promise<Map(path key -> { bundle, at, bytes, type })>
+const playBundles = new Map();        // bundle path -> { promise, buf, size }
+const pathKey = p => { try { return p.split("/").map(decodeURIComponent).join("/"); } catch (_) { return p; } };
+
+function loadBundleIndex() {
+  if (!bundleIndex) {
+    bundleIndex = fetch(BUNDLE_INDEX_URL).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    bundleIndex.then(i => { if (!i || !Object.keys(i).length) setTimeout(() => { bundleIndex = null; }, 60000); });
+  }
+  return bundleIndex;
+}
+// Reads the list of files in a bundle from its start, with a range request.
+async function bundleHead(path) {
+  let size = 65536;
+  for (let tries = 0; tries < 3; tries++) {
+    const r = await fetch(path, { headers: { Range: "bytes=0-" + (size - 1) } });
+    if (r.status !== 206 && r.status !== 200) return null;
+    const buf = await r.arrayBuffer();
+    if (buf.byteLength < 8 || new TextDecoder().decode(new Uint8Array(buf, 0, 4)) !== "IBX1") return null;
+    const length = new DataView(buf).getUint32(4, true);
+    if (8 + length > buf.byteLength) {
+      if (r.status === 200) return null;
+      size = 8 + length; continue;
+    }
+    const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, length)));
+    return { files: Array.isArray(head && head.files) ? head.files : [], start: 8 + length };
+  }
+  return null;
+}
+function playGame(entry, paths) {
+  let game = playGames.get(entry);
+  if (game) { playGames.delete(entry); playGames.set(entry, game); return game; }
+  game = (async () => {
+    const map = new Map();
+    await Promise.all(paths.map(async (bundle, order) => {
+      const head = await bundleHead(bundle).catch(() => null);
+      if (!head) return;
+      let at = head.start;
+      for (const [rel, bytes, type] of head.files) {
+        const key = pathKey(entry + rel);
+        if (!map.has(key)) map.set(key, { bundle, at, bytes, type, end: 0 });
+        at += bytes;
+      }
+      playBundles.set(bundle, playBundles.get(bundle) || { promise: null, size: at });
+    }));
+    return map;
+  })();
+  playGames.set(entry, game);
+  // Forget the bundles of games played longest ago.
+  while (playGames.size > BUNDLE_GAMES) {
+    const old = playGames.keys().next().value;
+    playGames.delete(old);
+    for (const b of playBundles.keys()) if (b.startsWith(old)) playBundles.delete(b);
+  }
+  return game;
+}
+function bundleBytes(bundle) {
+  const b = playBundles.get(bundle);
+  if (!b) return null;
+  if (!b.promise) {
+    b.promise = fetch(bundle).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
+      .then(buf => { b.buf = buf; if (!buf) b.promise = null; return buf; });
+  }
+  return b;
+}
+async function fromPlayBundle(request, url) {
+  if (request.headers.has("range")) return null;
+  const index = await loadBundleIndex();
+  const entry = Object.keys(index).find(e => url.pathname.startsWith(e) || pathKey(url.pathname).startsWith(pathKey(e)));
+  if (!entry || !Array.isArray(index[entry]) || !index[entry].length) return null;
+  const file = (await playGame(entry, index[entry])).get(pathKey(url.pathname));
+  if (!file) return null;
+  const b = bundleBytes(file.bundle);
+  if (!b) return null;
+  // The first file wanted from a big bundle doesn't wait for all of it.
+  if (!b.buf && (b.size || 0) > BUNDLE_BIG && !b.waited) { b.waited = true; return null; }
+  const buf = b.buf || await b.promise;
+  if (!buf || file.at + file.bytes > buf.byteLength) return null;
+  return new Response(buf.slice(file.at, file.at + file.bytes), {
+    headers: { "Content-Type": String(file.type || "application/octet-stream"), "Content-Length": String(file.bytes), "Cache-Control": "public, max-age=86400" },
+  });
+}
+
 async function fetchWithTimeout(request, ms) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
@@ -195,6 +287,10 @@ self.addEventListener("fetch", event => {
       if (hit) hit = await clean(hit);
       if (!hit) hit = await fromParts(url.pathname);
       if (hit) return guarded(hit);
+      if (!isOffline()) {
+        const bundled = await fromPlayBundle(request, url).catch(() => null);
+        if (bundled) return bundled;
+      }
       try { return await fetch(request); }
       catch (_) { return new Response("This game is not downloaded in any pack on this device.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } }); }
     })());
