@@ -1039,7 +1039,7 @@
   function barData() {
     const FX = window.InaboxBarFx;
     if (!S.doc.bar) S.doc.bar = FX.cleanBar({});
-    if (!S.doc.hover) S.doc.hover = Object.assign(FX.hoverDef("flowers"), { on: false });
+    if (!S.doc.hover) S.doc.hover = Object.assign(FX.hoverDef("electric"), { on: false });
     while (S.doc.hover.colors.length < 3) S.doc.hover.colors.push(["#ff7eb6", "#ffffff", "#b18cff"][S.doc.hover.colors.length]);
     return [S.doc.bar, S.doc.hover];
   }
@@ -1119,7 +1119,7 @@
       p.append(selectBox("Start from", [["", "Pick a ready-made effect…"]].concat(FX.HOVERS.filter(x => x[0] !== "none").map(x => [x[0], x[1]])), () => "", v => { if (!v) return; const d = FX.hoverDef(v); Object.assign(hover, d, { on: true }); while (hover.colors.length < 3) hover.colors.push(hover.colors[0]); re(); }));
       p.append(h("p", { class: "tm-note" }, "Pick what pops out. Choose up to six."));
       const chips = h("div", { class: "tm-grid", style: "margin-bottom:14px" });
-      Object.entries(FX.SHAPES).forEach(([id, [name, body]]) => {
+      Object.entries(FX.SHAPES).filter(([id]) => !(FX.HIDDEN_SHAPES || {})[id]).forEach(([id, [name, body]]) => {
         const on = hover.shapes.includes(id);
         const b = h("button", { type: "button", class: "tm-tile tm-chip" + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => {
           if (on) hover.shapes = hover.shapes.filter(x => x !== id);
@@ -1189,7 +1189,7 @@
         } }, img, name));
       };
       C.CURSOR_IDS.forEach(id => add(id, C.CURSORS[id][0], true));
-      if (FX) Object.entries(FX.SHAPES).forEach(([id, [name]]) => { if (!C.CURSORS[id]) add(id, name, false); });
+      if (FX) Object.entries(FX.SHAPES).filter(([id]) => !(FX.HIDDEN_SHAPES || {})[id]).forEach(([id, [name]]) => { if (!C.CURSORS[id]) add(id, name, false); });
       p.append(g);
       refreshArt();
       p.append(colorPick("Fill", G(cur, "fill"), Cs("fill"), 6));
@@ -1206,7 +1206,7 @@
       p.append(selectBox("Start from", [["", "Pick a ready-made trail…"]].concat(C.TRAIL_IDS.filter(x => x !== "none").map(x => [x, C.TRAILS[x][0]])), () => "", v => { if (!v) return; Object.assign(trail, C.trailDef(v)); while (trail.colors.length < 3) trail.colors.push(trail.colors[0]); re(); }));
       p.append(h("p", { class: "tm-note" }, "Pick what it leaves behind. Choose up to six."));
       const chips = h("div", { class: "tm-grid", style: "margin-bottom:14px" });
-      if (FX) Object.entries(FX.SHAPES).forEach(([id, [name, body]]) => {
+      if (FX) Object.entries(FX.SHAPES).filter(([id]) => !(FX.HIDDEN_SHAPES || {})[id]).forEach(([id, [name, body]]) => {
         const on = trail.shapes.includes(id);
         const b = h("button", { type: "button", class: "tm-tile tm-chip" + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => {
           if (on) { if (trail.shapes.length === 1) { toast("A trail needs at least one thing. Turn the trail off instead.", "error"); return; } trail.shapes = trail.shapes.filter(x => x !== id); }

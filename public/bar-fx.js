@@ -383,11 +383,6 @@
     ["notes", "Music notes", P(["note"], ["#c9a6ff", "#7ee7ff", "#ff9ad0"], 4, "rise", "wiggle")],
     ["leaves", "Falling leaves", P(["leaf"], ["#f08a24", "#c2371b", "#ffc93c"], 5, "fall", "wiggle")],
     ["confetti", "Confetti", P(["confetti", "pixel"], ["#ff5c8a", "#3ee0c8", "#ffe14d", "#7a5cff", "#4ddc6a"], 14, "burst", "jelly")],
-    ["bubbles", "Bubbles", P(["bubble"], ["#bdf3ff", "#7ee7ff", "#ffffff"], 6, "rise", "bounce")],
-    ["flowers", "Flowers", P(["flower"], ["#ff7eb6", "#ffffff", "#b18cff"], 7, "pop", "grow")],
-    ["garden", "Garden", P(["flower", "butterfly", "leaf"], ["#ff9ad0", "#ffe066", "#7ee08a"], 8, "pop", "lift", { c2: "#ffb703" })],
-    ["hearts", "Hearts", P(["heart"], ["#ff5c8a", "#ff9ab8", "#ff2e63"], 5, "rise", "jelly")],
-    ["smiles", "Smileys", P(["smile"], ["#ffd23f"], 5, "rise", "jelly")],
     ["lift", "Just lift", P([], ["#ffffff"], 0, "pop", "lift")],
     ["glow", "Just glow", P([], ["#7cf3ff"], 0, "pop", "glow")],
     ["wiggle", "Just wiggle", P([], ["#ffffff"], 0, "pop", "wiggle")],
@@ -429,6 +424,8 @@
     return l;
   }
   // Plays the effect around element el. def comes from hoverDef() or a made theme.
+  // Kept so older saved themes still draw, but not offered in the pickers any more.
+  const HIDDEN_SHAPES = { flower: 1, butterfly: 1, heart: 1, petal: 1, smile: 1, bubble: 1 };
   const GLOWY = { ember: 1, sparkle: 1, streak: 1, ring: 1, bolt: 1, plus: 1 }, AIMED = { streak: 1, shard: 1, chevron: 1 };
   function play(el, def) {
     if (!el || !def || !def.count || !def.shapes.length || reduced()) return;
@@ -560,5 +557,5 @@
   }
 
   ensureCss();
-  window.InaboxBarFx = { SCENES, STYLE_SCENES, SHAPES, MOTIONS, MOVES, HOVERS, HOVER_IDS, PATTERNS, BTN_STYLES, SHADOWS, cleanHover, cleanBar, hoverDef, play, bind, sceneEl, setScene, barVars, applyBarVars, clearBarVars, contrast, ensureCss };
+  window.InaboxBarFx = { SCENES, STYLE_SCENES, SHAPES, HIDDEN_SHAPES, MOTIONS, MOVES, HOVERS, HOVER_IDS, PATTERNS, BTN_STYLES, SHADOWS, cleanHover, cleanBar, hoverDef, play, bind, sceneEl, setScene, barVars, applyBarVars, clearBarVars, contrast, ensureCss };
 })();
