@@ -1129,6 +1129,12 @@ async function serveOfflineFile(request, env, url) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
+  // Game files live in R2, so ask there first: checking this site's own files under
+  // four spellings before every R2 request added a delay to each file of a download.
+  if (r2Ready(env)) {
+    const fromR2 = await serveFromR2(request, env, url);
+    if (fromR2) return fromR2;
+  }
   const spellings = [...new Set([
     canonicalAssetPath(url.pathname),
     url.pathname,
@@ -1152,11 +1158,6 @@ async function serveOfflineFile(request, env, url) {
       }
       target = new URL(location, target);
     }
-  }
-  // Not in this site's files: big games can be stored in R2.
-  if (r2Ready(env)) {
-    const fromR2 = await serveFromR2(request, env, url);
-    if (fromR2) return fromR2;
   }
   return last && last.status === 404 ? last : notFound();
 }

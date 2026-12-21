@@ -3465,7 +3465,7 @@
           await store(file, response);
           done(file);
         }
-      }), 4);
+      }), 6);
       await runTasks([...left.values()].map(file => async () => {
         const response = await fetchOfflineFile(file.path, signal);
         if (response && !response.ok) throw new Error(failMessage(file, response));
@@ -3481,6 +3481,14 @@
     // Saves the whole site (home page, styles, app icons, every theme picture, the
     // offline pack list, the game list and game covers) so the home page and the
     // downloaded games open with no internet. Runs after each pack download.
+    // After a download, the site copy is refreshed in the background, so the game shows
+    // as ready right away; it is skipped if it was saved in the last 10 minutes.
+    let shellSaving = null;
+    function saveShellSoon() {
+      let last = 0; try { last = Number(localStorage.getItem("inabox_offline_shell_at")) || 0; } catch (_) {}
+      if (shellSaving || Date.now() - last < 10 * 60 * 1000) return;
+      shellSaving = saveOfflineShell().then(() => { try { localStorage.setItem("inabox_offline_shell_at", String(Date.now())); } catch (_) {} }).catch(() => {}).finally(() => { shellSaving = null; });
+    }
     async function saveOfflineShell() {
       const cache = await caches.open("inabox-offline-shell");
       const page = await fetch("/", { cache: "no-store" });
@@ -3496,7 +3504,8 @@
         }
       } catch (_) {}
       await offlinePool(paths, 12, async path => {
-        const response = await fetch(path, { cache: "no-store" });
+        // "no-cache" asks the server whether the file changed; unchanged files aren't sent again.
+        const response = await fetch(path, { cache: "no-cache" });
         if (response.ok) await cache.put(path, await savable(response));
       });
       // Save the game list and game covers so the normal home page works offline too.
@@ -3604,10 +3613,10 @@
         // Swap the finished download in, so a failed update never breaks a working pack.
         const finished = await caches.open(temp);
         const target = await caches.open(cacheName);
-        for (const request of await finished.keys()) await target.put(request, await finished.match(request));
+        await runTasks((await finished.keys()).map(request => async () => target.put(request, await finished.match(request))), 8);
         await caches.delete(temp);
         updatePausedDownloads(p => { delete p.packs[pack.id]; });
-        await saveOfflineShell().catch(() => {});
+        saveShellSoon();
         const state = offlineState();
         state[pack.id] = { version: String(pack.version || ""), bytes: packBytes(pack), at: new Date().toISOString(), pack };
         saveOfflineState(state);
@@ -3656,6 +3665,8 @@
           }
           const id = name.slice(OFFLINE_PACK_PREFIX.length);
           if (id === "shared") continue;
+          // A game downloading straight into its own cache isn't done until it's in the state list.
+          if (!state[id] && id.startsWith("game-") && pausedDownloads().pick.includes(id.slice(5))) continue;
           const cache = await caches.open(name);
           if (state[id]) { if (!(await cache.match(PACK_INFO_KEY))) await rememberPackInCache(name, state[id]); continue; }
           let entry = null;
@@ -3819,7 +3830,12 @@
       if (hadFocus) { search.focus(); }
     }
     async function discardPausedPicks() {
-      for (const id of pausedDownloads().pick) await caches.delete(OFFLINE_PACK_PREFIX + "game-" + id + "-incoming").catch(() => {});
+      const state = offlineState();
+      for (const id of pausedDownloads().pick) {
+        await caches.delete(OFFLINE_PACK_PREFIX + "game-" + id + "-incoming").catch(() => {});
+        // an unfinished new game was saving straight into its own cache
+        if (!state["game-" + id]) await caches.delete(OFFLINE_PACK_PREFIX + "game-" + id).catch(() => {});
+      }
       updatePausedDownloads(p => { p.pick = []; });
       offlinePickProgress.clear();
       renderOfflinePicker();
@@ -3855,8 +3871,15 @@
           const cacheName = OFFLINE_PACK_PREFIX + pack.id;
           const temp = cacheName + "-incoming";
           const resuming = resumable.has(game.id);
-          if (!resuming) await caches.delete(temp);
-          const cache = await caches.open(temp);
+          // A new game downloads straight into its own cache, so its files aren't
+          // copied a second time when it finishes (for a big game that took as long as
+          // a second download). Updating a game that is already saved, or carrying on
+          // an older paused download, still uses the "-incoming" cache, so the copy
+          // that works stays whole until the new one is complete.
+          const viaTemp = !!offlineState()[pack.id] || (resuming && await caches.has(temp));
+          if (!resuming) { await caches.delete(temp); if (!viaTemp) await caches.delete(cacheName); }
+          const cache = await caches.open(viaTemp ? temp : cacheName);
+          current.cacheName = viaTemp ? temp : cacheName;
           // Shared files (the Flash player) are saved once for all picked games.
           const shared = await caches.open(OFFLINE_PACK_PREFIX + "shared");
           const info = offlinePickProgress.get(game.id);
@@ -3880,10 +3903,12 @@
             (file, response) => (file.path.startsWith("/offline/_shared/") ? shared : cache).put(file.path, response),
             file => { count(file); if (!controller.signal.aborted) { showPickProgress(game.id); show(done, total, label()); } },
             (file, response) => "Couldn't download " + game.title + " (" + response.status + ").");
-          const incoming = await caches.open(temp);
-          const target = await caches.open(cacheName);
-          for (const request of await incoming.keys()) await target.put(request, await incoming.match(request));
-          await caches.delete(temp);
+          if (viaTemp) {
+            const incoming = await caches.open(temp);
+            const target = await caches.open(cacheName);
+            await runTasks((await incoming.keys()).map(request => async () => target.put(request, await incoming.match(request))), 8);
+            await caches.delete(temp);
+          }
           const state = offlineState();
           state[pack.id] = { version: pack.version, bytes: packBytes(pack), at: new Date().toISOString(), pack };
           saveOfflineState(state);
@@ -3894,8 +3919,7 @@
           finished++;
         }
         current = null;
-        show(total, total, "Saving the site for offline use…");
-        await saveOfflineShell().catch(() => {});
+        saveShellSoon();
         offlinePickBusy = null;
         offlinePickProgress.clear();
         updatePausedDownloads(p => { p.pick = []; });
@@ -3907,11 +3931,11 @@
         const cancelled = error && error.name === "AbortError" && !controller.pausing;
         if (cancelled) {
           // Cancel throws away the unfinished game; finished games stay downloaded.
-          if (current) await caches.delete(OFFLINE_PACK_PREFIX + "game-" + current.id + "-incoming").catch(() => {});
+          if (current) await caches.delete(current.cacheName || OFFLINE_PACK_PREFIX + "game-" + current.id + "-incoming").catch(() => {});
           updatePausedDownloads(p => { p.pick = []; });
           offlinePickProgress.clear();
         } else offlinePickProgress.forEach(info => { info.state = "paused"; });
-        if (finished) await saveOfflineShell().catch(() => {});
+        if (finished) saveShellSoon();
         renderOfflinePicker();
         const saved = finished ? " " + finished + (finished === 1 ? " game was" : " games were") + " saved before that." : "";
         const message = cancelled ? "Download cancelled." + saved :
