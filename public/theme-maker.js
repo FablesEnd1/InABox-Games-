@@ -1117,7 +1117,8 @@
     p.append(check("Do something when you point at a button", G(hover, "on"), v => { hover.on = v; re(); }));
     if (hover.on) {
       p.append(selectBox("Start from", [["", "Pick a ready-made effect…"]].concat(FX.HOVERS.filter(x => x[0] !== "none").map(x => [x[0], x[1]])), () => "", v => { if (!v) return; const d = FX.hoverDef(v); Object.assign(hover, d, { on: true }); while (hover.colors.length < 3) hover.colors.push(hover.colors[0]); re(); }));
-      p.append(h("p", { class: "tm-note" }, "Pick what pops out. Choose up to six."));
+      p.append(selectBox("Effect around the button", FX.AURAS, () => hover.aura || "none", v => { hover.aura = v; re(); }));
+      p.append(h("p", { class: "tm-note" }, "Pick what pops out, if anything. Choose up to six."));
       const chips = h("div", { class: "tm-grid", style: "margin-bottom:14px" });
       Object.entries(FX.SHAPES).filter(([id]) => !(FX.HIDDEN_SHAPES || {})[id]).forEach(([id, [name, body]]) => {
         const on = hover.shapes.includes(id);
@@ -1133,6 +1134,7 @@
         b.append(sv, name); chips.appendChild(b);
       });
       p.append(chips);
+      if (!hover.shapes.length && hover.aura && hover.aura !== "none") [0, 1].forEach(i => p.append(colorPick(["Main color", "Second color"][i], () => hover.colors[i], v => { hover.colors[i] = v; updateBarPrev(); }, i ? 0 : 6)));
       if (hover.shapes.length) {
         [0, 1, 2].forEach(i => p.append(colorPick(["Main color", "Second color", "Third color"][i], () => hover.colors[i], v => { hover.colors[i] = v; updateBarPrev(); }, i ? 0 : 6)));
         if (hover.shapes.some(x => x === "flower" || x === "butterfly")) p.append(colorPick("Flower middle", G(hover, "c2"), Hs("c2"), 0));

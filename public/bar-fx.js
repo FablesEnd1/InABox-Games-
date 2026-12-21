@@ -362,17 +362,18 @@
   const MOTIONS = [["pop", "Pop out"], ["ring", "Ring around"], ["rise", "Float up"], ["fall", "Fall down"], ["orbit", "Circle around"], ["burst", "Big burst"], ["wave", "Wave out"]];
   const MOVES = [["none", "Stay still"], ["lift", "Lift up"], ["grow", "Grow"], ["wiggle", "Wiggle"], ["jelly", "Jelly"], ["bounce", "Bounce"], ["glow", "Glow"], ["spin", "Spin the icon"], ["press", "Press in"], ["glitch", "Glitch"]];
   const P = (shapes, colors, count, motion, move, extra) => Object.assign({ shapes, colors, count, size: 1, motion, move, c2: "#ffd23f" }, extra || {});
+  // Effects drawn around the button's own shape (they follow its rounded corners).
+  const AURAS = [["none", "None"], ["shine", "Light sweep"], ["trace", "Line around the edge"], ["electric", "Electric edge"], ["ring", "Shockwave"], ["scan", "Scan line"], ["glitch", "Glitch split"]];
   const HOVERS = [
     ["none", "None", P([], ["#ffffff"], 0, "pop", "none")],
-    ["electric", "Electric", P(["bolt", "streak"], ["#7ee7ff", "#ffffff", "#3aa8ff"], 8, "burst", "glow", { size: 1 })],
-    ["shockwave", "Shockwave", P(["ring"], ["#7cf3ff", "#ffffff", "#19b8b0"], 3, "wave", "press", { size: 2 })],
-    ["warp", "Warp speed", P(["streak"], ["#ffffff", "#9fd4ff", "#7cf3ff"], 12, "pop", "lift", { size: 1.1 })],
-    ["shatter", "Shatter", P(["shard"], ["#e8edf4", "#9fb3c8", "#ffffff"], 10, "burst", "press", { size: 0.8 })],
-    ["glitch", "Glitch", P(["glitch", "pixel"], ["#ff2e63", "#19f0e0", "#ffffff"], 8, "pop", "glitch", { size: 0.6 })],
-    ["laser", "Laser", P(["streak"], ["#ff3b3b", "#ff8a8a", "#ffffff"], 8, "ring", "glow", { size: 0.9 })],
-    ["hud", "Scanner", P(["plus", "hex"], ["#4dff9a", "#b8ffd6", "#19b8b0"], 6, "pop", "press", { size: 0.7 })],
-    ["boost", "Boost", P(["chevron"], ["#ffb347", "#ffe14d", "#ff5a1f"], 6, "pop", "lift", { size: 0.8 })],
-    ["smoke", "Smoke", P(["smoke"], ["#9aa4b2", "#c7ced8", "#6b7482"], 8, "pop", "none", { size: 1.2 })],
+    ["shine", "Shine", P([], ["#ffffff"], 0, "pop", "lift", { aura: "shine" })],
+    ["neon", "Neon edge", P([], ["#19f0e0", "#7cf3ff"], 0, "pop", "glow", { aura: "trace" })],
+    ["electric", "Electric", P(["bolt"], ["#7ee7ff", "#ffffff"], 3, "pop", "glow", { aura: "electric", size: 0.7 })],
+    ["shockwave", "Shockwave", P([], ["#7cf3ff", "#ffffff"], 0, "pop", "press", { aura: "ring" })],
+    ["laser", "Laser", P([], ["#ff3b3b", "#ff9a9a"], 0, "pop", "none", { aura: "trace" })],
+    ["scanner", "Scanner", P([], ["#4dff9a", "#b8ffd6"], 0, "pop", "none", { aura: "scan" })],
+    ["glitch", "Glitch", P([], ["#ff2e63", "#19f0e0"], 0, "pop", "glitch", { aura: "glitch" })],
+    ["gold", "Gold shine", P(["sparkle"], ["#ffd76a", "#fff3c4"], 3, "ring", "lift", { aura: "shine", size: 0.6 })],
     ["embers", "Embers", P(["ember"], ["#ff9a3c", "#ffd23f", "#ff5a1f"], 9, "rise", "glow", { size: 0.55 })],
     ["zap", "Zap", P(["bolt"], ["#ffe14d", "#7ee7ff"], 4, "pop", "bounce")],
     ["orbit", "Orbiting stars", P(["star", "sparkle"], ["#ffe066", "#ffffff", "#7ee7ff"], 6, "orbit", "spin", { size: 0.8 })],
@@ -400,6 +401,7 @@
       count: Math.round(num(d.count, 6, 0, 16)), size: num(d.size, 1, 0.4, 2.2),
       motion: MOTIONS.some(m => m[0] === d.motion) ? d.motion : "pop",
       move: MOVES.some(m => m[0] === d.move) ? d.move : "none",
+      aura: AURAS.some(m => m[0] === d.aura) ? d.aura : "none",
       c2: isColor(d.c2) ? d.c2 : "#ffd23f"
     };
   }
@@ -427,12 +429,90 @@
   // Kept so older saved themes still draw, but not offered in the pickers any more.
   const HIDDEN_SHAPES = { flower: 1, butterfly: 1, heart: 1, petal: 1, smile: 1, bubble: 1 };
   const GLOWY = { ember: 1, sparkle: 1, streak: 1, ring: 1, bolt: 1, plus: 1 }, AIMED = { streak: 1, shard: 1, chevron: 1 };
+  const rgba = (hex, a) => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return hex; const n = parseInt(m[1], 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; };
+  // Draws an aura effect over a button: a box the size and shape of the button, animated.
+  function aura(el, def, layer, r) {
+    const rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8, R = Math.min(rad, r.height / 2);
+    const c1 = def.colors[0] || "#7cf3ff", c2 = def.colors[1] || "#ffffff";
+    const box = document.createElement("div");
+    box.className = "pbfx-aura";
+    box.style.cssText = "position:absolute;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;border-radius:" + R + "px;pointer-events:none;";
+    layer.appendChild(box);
+    const done = (anim, extra) => { anim.onfinish = anim.oncancel = () => box.remove(); };
+    const svgRect = (stroke, width, dash, blur) => {
+      const ns = "http://www.w3.org/2000/svg", sv = document.createElementNS(ns, "svg"), rc = document.createElementNS(ns, "rect");
+      sv.setAttribute("width", r.width + 8); sv.setAttribute("height", r.height + 8);
+      sv.style.cssText = "position:absolute;left:-4px;top:-4px;overflow:visible;" + (blur ? "filter:drop-shadow(0 0 " + blur + "px " + stroke + ");" : "");
+      rc.setAttribute("x", 4.5); rc.setAttribute("y", 4.5); rc.setAttribute("width", Math.max(1, r.width - 1)); rc.setAttribute("height", Math.max(1, r.height - 1));
+      rc.setAttribute("rx", Math.max(0, R - 0.5)); rc.setAttribute("fill", "none"); rc.setAttribute("stroke", stroke); rc.setAttribute("stroke-width", width);
+      rc.setAttribute("stroke-linecap", "round"); rc.setAttribute("pathLength", "100"); rc.setAttribute("stroke-dasharray", dash);
+      sv.appendChild(rc); box.appendChild(sv); return rc;
+    };
+    const kind = def.aura;
+    if (kind === "shine") {
+      box.style.overflow = "hidden";
+      const bar = document.createElement("div");
+      bar.style.cssText = "position:absolute;top:-30%;bottom:-30%;left:0;width:" + Math.max(28, r.height * 1.1) + "px;background:linear-gradient(100deg,transparent 0%," + rgba(c1, 0) + " 15%," + rgba(c1, 0.5) + " 40%,rgba(255,255,255,.75) 50%," + rgba(c1, 0.5) + " 60%," + rgba(c1, 0) + " 85%,transparent 100%);mix-blend-mode:screen;";
+      box.appendChild(bar);
+      done(bar.animate([{ transform: "translateX(-60px) skewX(-18deg)" }, { transform: "translateX(" + (r.width + 30) + "px) skewX(-18deg)" }], { duration: 620, easing: "cubic-bezier(.4,0,.2,1)" }));
+    } else if (kind === "trace" || kind === "electric") {
+      const zap = kind === "electric";
+      const a = svgRect(c1, zap ? 1.6 : 2, zap ? "2 1.5 5 2 1 3 6 1.5 2 78" : "26 74", zap ? 3 : 4);
+      const b = svgRect(c2, zap ? 0.9 : 1, zap ? "3 2 1 4 5 1 2 82" : "10 90", 0);
+      const frames = o => zap
+        ? [{ strokeDashoffset: o, opacity: 1 }, { strokeDashoffset: o - 18, opacity: 0.35, offset: 0.2 }, { strokeDashoffset: o - 36, opacity: 1, offset: 0.4 }, { strokeDashoffset: o - 54, opacity: 0.5, offset: 0.6 }, { strokeDashoffset: o - 72, opacity: 1, offset: 0.8 }, { strokeDashoffset: o - 100, opacity: 0 }]
+        : [{ strokeDashoffset: o, opacity: 0 }, { strokeDashoffset: o - 15, opacity: 1, offset: 0.15 }, { strokeDashoffset: o - 85, opacity: 1, offset: 0.8 }, { strokeDashoffset: o - 100, opacity: 0 }];
+      const opts = { duration: zap ? 560 : 820, easing: zap ? "linear" : "cubic-bezier(.45,0,.25,1)", fill: "both" };
+      a.animate(frames(0), opts); done(b.animate(frames(13), opts));
+      if (!zap) { const a2 = svgRect(c1, 2, "26 74", 4); a2.animate(frames(-50), opts); }
+    } else if (kind === "ring") {
+      [0, 140].forEach((delay, i) => {
+        const ring = document.createElement("div");
+        ring.style.cssText = "position:absolute;inset:0;border-radius:inherit;border:" + (i ? 1 : 2) + "px solid " + (i ? c2 : c1) + ";box-shadow:0 0 10px " + rgba(c1, 0.6) + ", inset 0 0 6px " + rgba(c1, 0.35) + ";";
+        box.appendChild(ring);
+        const sx = (r.width + 26) / r.width, sy = (r.height + 26) / r.height;
+        const an = ring.animate([{ transform: "scale(1)", opacity: 0.95 }, { transform: "scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")", opacity: 0 }], { duration: 640, delay, easing: "cubic-bezier(.15,.7,.3,1)", fill: "both" });
+        if (i) done(an);
+      });
+    } else if (kind === "scan") {
+      box.style.overflow = "hidden";
+      box.style.boxShadow = "inset 0 0 0 1px " + rgba(c1, 0.55);
+      const line = document.createElement("div");
+      line.style.cssText = "position:absolute;left:0;right:0;top:0;height:2px;background:" + c2 + ";box-shadow:0 0 6px 1px " + c1 + ",0 0 14px 3px " + rgba(c1, 0.5) + ";";
+      const tint = document.createElement("div");
+      tint.style.cssText = "position:absolute;inset:0;background:linear-gradient(to bottom," + rgba(c1, 0) + "," + rgba(c1, 0.16) + ");";
+      box.append(tint, line);
+      tint.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: 700, fill: "both" });
+      box.animate([{ opacity: 1 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 700, fill: "both" });
+      done(line.animate([{ transform: "translateY(-2px)" }, { transform: "translateY(" + r.height + "px)", offset: 0.5 }, { transform: "translateY(-2px)" }], { duration: 700, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" }));
+    } else if (kind === "glitch") {
+      [[c1, -1], [c2, 1]].forEach(([c, dir], i) => {
+        const sl = document.createElement("div");
+        sl.style.cssText = "position:absolute;inset:0;border-radius:inherit;border:1.5px solid " + c + ";background:" + rgba(c, 0.12) + ";mix-blend-mode:screen;";
+        box.appendChild(sl);
+        const k = [], steps = 7;
+        for (let j = 0; j <= steps; j++) {
+          const y1 = Math.random() * 70, y2 = Math.min(100, y1 + 12 + Math.random() * 30);
+          k.push({ transform: "translate(" + (j === steps ? 0 : dir * (2 + Math.random() * 4)).toFixed(1) + "px," + (j === steps ? 0 : (Math.random() - 0.5) * 2).toFixed(1) + "px)", clipPath: j === steps ? "inset(0 0 0 0)" : "inset(" + y1.toFixed(0) + "% 0 " + (100 - y2).toFixed(0) + "% 0)", opacity: j === steps ? 0 : 1, easing: "steps(1, end)" });
+        }
+        const an = sl.animate(k, { duration: 420, fill: "both" });
+        if (i) done(an);
+      });
+    }
+  }
   function play(el, def) {
-    if (!el || !def || !def.count || !def.shapes.length || reduced()) return;
+    if (!el || !def || reduced()) return;
+    const hasAura = def.aura && def.aura !== "none";
+    if (!hasAura && (!def.count || !def.shapes.length)) return;
     const t = performance.now(); if (el._pbfxT && t - el._pbfxT < 420) return; el._pbfxT = t;
     const r = el.getBoundingClientRect(); if (!r.width) return;
-    const layer = fxLayer(el), cx = r.left + r.width / 2, cy = r.top + r.height / 2, rx = r.width / 2, ry = r.height / 2;
+    const layer = fxLayer(el);
+    if (hasAura) aura(el, def, layer, r);
+    if (!def.count || !def.shapes.length) return;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, rx = r.width / 2, ry = r.height / 2;
     const cols = def.colors.length ? def.colors : ["#ffffff"], n = def.count;
+    // A bar at the top of the screen would cut off anything thrown upward: send it down instead.
+    const nearTop = r.top < 40;
     for (let i = 0; i < n; i++) {
       const shape = def.shapes[i % def.shapes.length], s = document.createElement("span");
       s.className = "pbfx-p" + (GLOWY[shape] ? " glowy" : "") + (shape === "smoke" ? " soft" : "");
@@ -440,7 +520,9 @@
       const size = (14 + Math.random() * 8) * def.size; s.style.width = s.style.height = size.toFixed(1) + "px"; s.style.margin = (-size / 2).toFixed(1) + "px 0 0 " + (-size / 2).toFixed(1) + "px";
       s.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'>" + SHAPES[shape][1] + "</svg>";
       layer.appendChild(s);
-      const a = (i / n) * Math.PI * 2 + Math.random() * 0.6, spin = (Math.random() - 0.5) * 220;
+      let a = (i / n) * Math.PI * 2 + Math.random() * 0.6;
+      if (nearTop && Math.sin(a) < -0.1) a = -a;
+      const spin = (Math.random() - 0.5) * 220;
       const edge = ang => [cx + Math.cos(ang) * (rx + 2), cy + Math.sin(ang) * (ry + 2)];
       let frames, dur = 760 + Math.random() * 260, delay = 0, easing = "cubic-bezier(.2,.8,.2,1)";
       // Streaks, shards and chevrons point away from the button instead of tumbling.
@@ -460,7 +542,7 @@
         delay = i * 35; dur = 620;
         frames = [{ transform: tf(x0, y0, 0, 0), opacity: 1 }, { transform: tf(x1, y1, 1, 45), opacity: 1, offset: 0.45 }, { transform: tf(x1, y1, 0, 90), opacity: 0 }];
       } else if (def.motion === "rise") {
-        const x0 = r.left + Math.random() * r.width, y0 = r.bottom + 6, sway = (Math.random() - 0.5) * 26, up = r.height + 14 + Math.random() * 18;
+        const x0 = r.left + Math.random() * r.width, y0 = r.bottom + 6, sway = (Math.random() - 0.5) * 26, up = Math.min(r.height + 14 + Math.random() * 18, y0 - 6);
         delay = i * 60; dur = 1000 + Math.random() * 400; easing = "ease-out";
         frames = [{ transform: tf(x0, y0, 0.3, 0), opacity: 0 }, { transform: tf(x0 + sway * 0.3, y0 - up * 0.3, 1, spin * 0.2), opacity: 1, offset: 0.25 }, { transform: tf(x0 + sway, y0 - up, 0.8, spin * 0.4), opacity: 0 }];
       } else if (def.motion === "fall") {
@@ -557,5 +639,5 @@
   }
 
   ensureCss();
-  window.InaboxBarFx = { SCENES, STYLE_SCENES, SHAPES, HIDDEN_SHAPES, MOTIONS, MOVES, HOVERS, HOVER_IDS, PATTERNS, BTN_STYLES, SHADOWS, cleanHover, cleanBar, hoverDef, play, bind, sceneEl, setScene, barVars, applyBarVars, clearBarVars, contrast, ensureCss };
+  window.InaboxBarFx = { SCENES, STYLE_SCENES, SHAPES, HIDDEN_SHAPES, MOTIONS, MOVES, AURAS, HOVERS, HOVER_IDS, PATTERNS, BTN_STYLES, SHADOWS, cleanHover, cleanBar, hoverDef, play, bind, sceneEl, setScene, barVars, applyBarVars, clearBarVars, contrast, ensureCss };
 })();
