@@ -35,8 +35,18 @@
   const SCENERY = [
     ["glow", "Soft glow"], ["orb", "Glowing orb"], ["retrosun", "Retro sun"], ["fullmoon", "Full moon"],
     ["mountains", "Mountains"], ["hills", "Hills"], ["city", "City skyline"], ["pines", "Pine forest"], ["waves", "Ocean waves"],
-    ["sun", "Sun"], ["planet", "Planet"], ["rainbow", "Rainbow"], ["castle", "Castle"], ["island", "Island"]
+    ["sun", "Sun"], ["planet", "Planet"], ["rainbow", "Rainbow"], ["castle", "Castle"], ["island", "Island"],
+    ["mountain", "One mountain"], ["hill", "One hill"], ["tree", "One tree"]
   ];
+  // Shape choices for scenery. The first one is the default.
+  const VARIANTS = {
+    mountain: [["peak", "Pointy"], ["round", "Rounded"], ["jagged", "Jagged"], ["twin", "Two peaks"], ["mesa", "Flat top"], ["volcano", "Volcano"]],
+    mountains: [["natural", "Natural"], ["sharp", "Sharp peaks"], ["rounded", "Rounded"], ["jagged", "Jagged"], ["mesas", "Flat tops"]],
+    hill: [["round", "Round"], ["steep", "Steep"], ["bumpy", "Bumpy"]],
+    tree: [["pine", "Pine"], ["snowy", "Snowy pine"], ["round", "Leafy"], ["palm", "Palm"], ["bush", "Bush"], ["bare", "Bare"]],
+    pines: [["pine", "Pines"], ["round", "Leafy trees"], ["mixed", "Mixed"]]
+  };
+  const FADES = [["down", "Top to bottom"], ["up", "Bottom to top"], ["right", "Left to right"], ["left", "Right to left"], ["center", "From the middle"]];
   const EFFECTS = [
     ["snow", "Snow", "#ffffff", "#cfe8ff"], ["rain", "Rain", "#9ec9ff", "#5f8fd8"], ["stars", "Twinkling stars", "#ffffff", "#ffe9a8"],
     ["sparkles", "Sparkles", "#fff6b0", "#ffffff"], ["fireflies", "Fireflies", "#d8ff6a", "#ffd23f"], ["bubbles", "Bubbles", "#bdf3ff", "#ffffff"],
@@ -94,9 +104,13 @@
       planet: { w: 260, h: 260, x: 1180, y: 260, fill: "#ff9a5a", fill2: "#7a3cff", fillMode: "gradient" },
       rainbow: { w: 900, h: 450, y: 560 },
       castle: { w: 520, h: 420, y: 650, fill: "#2b2f45", fill2: "#ffd56a", fillMode: "solid" },
-      island: { w: 600, h: 260, y: 700, fill: "#e8c77a", fill2: "#2f8a4a", fillMode: "solid" }
+      island: { w: 600, h: 260, y: 700, fill: "#e8c77a", fill2: "#2f8a4a", fillMode: "solid" },
+      mountain: { w: 560, h: 440, y: 640, fill: "#7088b4", fill2: "#2a3456", fillMode: "gradient", seed: 4, caps: true, shade: true },
+      hill: { w: 640, h: 220, y: 830, fill: "#4c9a5e", fill2: "#1f4a2e", fillMode: "gradient", seed: 2 },
+      tree: { w: 200, h: 340, y: 760, fill: "#2f7a45", fill2: "#5a3a22", fillMode: "solid", seed: 3 }
     }[shape] || {};
-    return baseLayer("shape", Object.assign({ name: (SHAPES.concat(SCENERY).find(s => s[0] === shape) || [0, shape])[1], shape, w: 260, h: 260, fill: "#3ee0c8", fill2: "#7a5cff", fillMode: "solid", stroke: "#ffffff", strokeWidth: 0, radius: 16, points: 5, seed: 1, caps: false }, defaults, extra || {}, { scenery }));
+    if (VARIANTS[shape]) defaults.variant = VARIANTS[shape][0][0];
+    return baseLayer("shape", Object.assign({ name: (SHAPES.concat(SCENERY).find(s => s[0] === shape) || [0, shape])[1], shape, w: 260, h: 260, fill: "#3ee0c8", fill2: "#7a5cff", fillMode: "solid", stroke: "#ffffff", strokeWidth: 0, radius: 16, points: 5, seed: 1, caps: false, variant: "", detail: 0, snow: 0.5, shade: false, fadeDir: "down" }, defaults, extra || {}, { scenery }));
   }
   function makeText(text, extra) {
     return baseLayer("text", Object.assign({ name: String(text || "Hello!").split("\n")[0].slice(0, 30), text: text || "Hello!", font: FONTS[0][0], size: 110, weight: 800, color: "#ffffff", color2: "", stroke: "#000000", strokeWidth: 0, italic: false, letter: 0 }, extra || {}));
@@ -133,7 +147,8 @@
         anim: { type: animKinds.has(L.anim && L.anim.type) ? L.anim.type : "none", speed: num(L.anim && L.anim.speed, 1, 0, 6), amount: num(L.anim && L.anim.amount, 1, 0, 6) }
       };
       let layer = null;
-      if (L.type === "shape" && shapeKinds.has(L.shape)) layer = makeShape(L.shape, { w: num(L.w, 200, 1, 8000), h: num(L.h, 200, 1, 8000), fill: col(L.fill, "#3ee0c8"), fill2: col(L.fill2, "#7a5cff"), fillMode: ["solid", "gradient", "none"].includes(L.fillMode) ? L.fillMode : "solid", stroke: col(L.stroke, "#ffffff"), strokeWidth: num(L.strokeWidth, 0, 0, 200), radius: num(L.radius, 16, 0, 2000), points: Math.round(num(L.points, 5, 3, 24)), seed: Math.round(num(L.seed, 1, 0, 1e6)), caps: L.caps === true });
+      if (L.type === "shape" && shapeKinds.has(L.shape)) layer = makeShape(L.shape, { w: num(L.w, 200, 1, 8000), h: num(L.h, 200, 1, 8000), fill: col(L.fill, "#3ee0c8"), fill2: col(L.fill2, "#7a5cff"), fillMode: ["solid", "gradient", "none"].includes(L.fillMode) ? L.fillMode : "solid", stroke: col(L.stroke, "#ffffff"), strokeWidth: num(L.strokeWidth, 0, 0, 200), radius: num(L.radius, 16, 0, 2000), points: Math.round(num(L.points, 5, 3, 24)), seed: Math.round(num(L.seed, 1, 0, 1e6)), caps: L.caps === true, detail: Math.round(num(L.detail, 0, 0, 40)), snow: num(L.snow, 0.5, 0, 1), shade: L.shade === true, fadeDir: FADES.some(f => f[0] === L.fadeDir) ? L.fadeDir : "down" });
+      if (layer && VARIANTS[L.shape]) layer.variant = VARIANTS[L.shape].some(v => v[0] === L.variant) ? L.variant : VARIANTS[L.shape][0][0];
       else if (L.type === "text") layer = makeText(String(L.text || "").slice(0, 400), { font: FONTS.some(f => f[0] === L.font) ? L.font : FONTS[0][0], size: num(L.size, 100, 4, 2000), weight: [400, 600, 800, 900].includes(L.weight) ? L.weight : 800, color: col(L.color, "#ffffff"), color2: isColor(L.color2) ? L.color2 : "", stroke: col(L.stroke, "#000000"), strokeWidth: num(L.strokeWidth, 0, 0, 100), italic: L.italic === true, letter: num(L.letter, 0, -20, 100) });
       else if (L.type === "sticker") layer = makeSticker(String(L.emoji || "⭐").slice(0, 16), { size: num(L.size, 150, 4, 3000) });
       else if (L.type === "effect" && effectKinds.has(L.effect)) layer = makeEffect(L.effect, { color: col(L.color, "#ffffff"), color2: col(L.color2, "#ffffff"), density: num(L.density, 1, 0.05, 4), speed: num(L.speed, 1, 0, 5), size: num(L.size, 1, 0.1, 5), seed: Math.round(num(L.seed, 1, 0, 1e7)) });
@@ -149,6 +164,10 @@
       }
       if (layer) { Object.assign(layer, common, { type: layer.type }); d.layers.push(layer); }
     });
+    // The game bar and button effect made in the Theme Maker (checked by bar-fx.js).
+    const FX = typeof window !== "undefined" && window.InaboxBarFx;
+    if (FX && raw.bar && typeof raw.bar === "object") d.bar = FX.cleanBar(raw.bar);
+    if (FX && raw.hover && typeof raw.hover === "object") d.hover = FX.cleanHover(raw.hover);
     return d;
   }
 
@@ -234,7 +253,11 @@
     ctx.closePath();
   }
   function shapeFill(ctx, L, hw, hh) {
-    if (L.fillMode === "gradient") { const g = ctx.createLinearGradient(0, -hh, 0, hh); g.addColorStop(0, L.fill); g.addColorStop(1, L.fill2); return g; }
+    if (L.fillMode === "gradient") {
+      const d = L.fadeDir || "down";
+      const g = d === "center" ? ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(hw, hh)) : d === "up" ? ctx.createLinearGradient(0, hh, 0, -hh) : d === "right" ? ctx.createLinearGradient(-hw, 0, hw, 0) : d === "left" ? ctx.createLinearGradient(hw, 0, -hw, 0) : ctx.createLinearGradient(0, -hh, 0, hh);
+      g.addColorStop(0, L.fill); g.addColorStop(1, L.fill2); return g;
+    }
     return L.fill;
   }
   function paint(ctx, L, hw, hh, rule) {
@@ -310,39 +333,155 @@
         const g = ctx.createLinearGradient(0, -r, 0, r); g.addColorStop(0, L.fill); g.addColorStop(1, L.fillMode === "gradient" ? L.fill2 : L.fill);
         ctx.fillStyle = g; ctx.fill("evenodd"); ctx.restore(); break;
       }
-      case "mountains": case "hills": case "pines": case "city": case "waves": case "castle": case "island":
+      case "mountains": case "hills": case "pines": case "city": case "waves": case "castle": case "island": case "mountain": case "hill": case "tree":
         drawScenery(ctx, L, t, hw, hh); break;
+    }
+  }
+  // Snow on the high parts of the current path. Snow amount sets how far down it reaches.
+  function snowCap(ctx, L, hw, hh, topY) {
+    const r = rng((L.seed || 1) * 7 + 3), top = topY == null ? -hh : topY, amt = L.snow == null ? 0.5 : L.snow;
+    const line = top + (hh - top) * amt * 0.85;
+    ctx.save(); ctx.clip(); ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.moveTo(-hw - 2, top - 4); ctx.lineTo(hw + 2, top - 4);
+    const N = 36; for (let i = N; i >= 0; i--) ctx.lineTo(-hw + i / N * hw * 2, line + (r() - 0.35) * (hh - top) * 0.09 * (i % 2 ? 1 : -0.6));
+    ctx.closePath();
+    const g = ctx.createLinearGradient(0, top, 0, line); g.addColorStop(0, "rgba(250,252,255,.96)"); g.addColorStop(1, "rgba(220,232,250,.8)");
+    ctx.fillStyle = g; ctx.fill(); ctx.restore();
+  }
+  // One mountain in its box, in one of several shapes.
+  function drawMountain(ctx, L, hw, hh, r) {
+    const v = L.variant || "peak", pts = [[-hw, hh]];
+    const side = (x0, y0, x1, y1, n, j) => { for (let k = 1; k < n; k++) { const t = k / n; pts.push([x0 + (x1 - x0) * t + (r() - 0.5) * hw * 0.05, y0 + (y1 - y0) * t + (r() - 0.5) * hh * j]); } pts.push([x1, y1]); };
+    let px = 0, py = -hh;
+    if (v === "round") {
+      ctx.moveTo(-hw, hh); ctx.bezierCurveTo(-hw * 0.55, hh * 0.1, -hw * 0.38, -hh, 0, -hh); ctx.bezierCurveTo(hw * 0.38, -hh, hw * 0.55, hh * 0.1, hw, hh); ctx.closePath();
+    } else {
+      if (v === "peak") { px = (r() - 0.5) * hw * 0.3; side(-hw, hh, px, -hh, 4, 0.12); side(px, -hh, hw, hh, 4, 0.12); }
+      else if (v === "jagged") { px = (r() - 0.5) * hw * 0.2; side(-hw, hh, px, -hh, 8, 0.24); side(px, -hh, hw, hh, 8, 0.24); }
+      else if (v === "twin") { px = -hw * 0.3; side(-hw, hh, px, -hh, 3, 0.1); side(px, -hh, hw * 0.04, -hh * 0.38, 2, 0.06); side(hw * 0.04, -hh * 0.38, hw * 0.36, -hh * 0.72, 2, 0.06); side(hw * 0.36, -hh * 0.72, hw, hh, 3, 0.1); }
+      else if (v === "mesa") { px = 0; pts.push([-hw * 0.7, hh * 0.35], [-hw * 0.55, -hh * 0.55], [-hw * 0.46, -hh]); side(-hw * 0.46, -hh, hw * 0.44, -hh * 0.96, 5, 0.03); pts.push([hw * 0.56, -hh * 0.45], [hw * 0.68, hh * 0.4]); }
+      else { px = 0; side(-hw, hh, -hw * 0.17, -hh * 0.8, 3, 0.06); pts.push([-hw * 0.1, -hh * 0.72], [hw * 0.1, -hh * 0.72], [hw * 0.17, -hh * 0.8]); side(hw * 0.17, -hh * 0.8, hw, hh, 3, 0.06); py = -hh * 0.8; }
+      pts.push([hw, hh]);
+      pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+    }
+    if (L.fillMode !== "none") { ctx.fillStyle = shapeFill(ctx, L, hw, hh); ctx.fill(); }
+    if (L.shade || v === "mesa" || (v === "volcano" && L.caps)) {
+      ctx.save(); ctx.clip(); ctx.shadowBlur = 0;
+      if (L.shade) { ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(hw + 4, hh + 4); ctx.lineTo(px + hw * 0.12, hh + 4); ctx.closePath(); ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fill(); }
+      if (v === "mesa") { ctx.fillStyle = "rgba(0,0,0,.12)"; for (let k = 0; k < 4; k++) ctx.fillRect(-hw, -hh * 0.6 + k * hh * 0.42, hw * 2, hh * 0.08); }
+      if (v === "volcano" && L.caps) {
+        const g = ctx.createRadialGradient(0, -hh * 0.75, 0, 0, -hh * 0.75, hw * 0.45); g.addColorStop(0, "rgba(255,210,80,.95)"); g.addColorStop(0.35, "rgba(255,90,30,.75)"); g.addColorStop(1, "rgba(255,60,20,0)");
+        ctx.fillStyle = g; ctx.fillRect(-hw, -hh, hw * 2, hh * 1.2);
+        ctx.strokeStyle = "rgba(255,120,40,.85)"; ctx.lineWidth = Math.max(2, hw * 0.025); ctx.lineCap = "round";
+        for (let k = 0; k < 3; k++) { const sx = (k - 1) * hw * 0.08; ctx.beginPath(); ctx.moveTo(sx, -hh * 0.74); ctx.quadraticCurveTo(sx + (k - 1) * hw * 0.25, -hh * 0.2, sx + (k - 1) * hw * 0.38 + (r() - 0.5) * hw * 0.1, hh * 0.1 * r()); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+    if (L.caps && v !== "volcano") {
+      ctx.beginPath();
+      if (v === "round") { ctx.moveTo(-hw, hh); ctx.bezierCurveTo(-hw * 0.55, hh * 0.1, -hw * 0.38, -hh, 0, -hh); ctx.bezierCurveTo(hw * 0.38, -hh, hw * 0.55, hh * 0.1, hw, hh); }
+      else pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.closePath(); snowCap(ctx, L, hw, hh, v === "mesa" ? -hh * 0.98 : -hh);
+      ctx.beginPath();
+      if (v === "round") { ctx.moveTo(-hw, hh); ctx.bezierCurveTo(-hw * 0.55, hh * 0.1, -hw * 0.38, -hh, 0, -hh); ctx.bezierCurveTo(hw * 0.38, -hh, hw * 0.55, hh * 0.1, hw, hh); }
+      else pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.closePath();
+    }
+    if (L.strokeWidth > 0) { ctx.shadowBlur = 0; ctx.lineWidth = L.strokeWidth; ctx.strokeStyle = L.stroke; ctx.lineJoin = "round"; ctx.stroke(); }
+  }
+  // One tree. Leaves use the first color, the trunk the second.
+  function drawTree(ctx, L, hw, hh, r, v) {
+    const H = hh * 2, leaf = shapeFill(ctx, L, hw, hh), trunk = L.fill2, outline = () => { if (L.strokeWidth > 0) { ctx.save(); ctx.shadowBlur = 0; ctx.lineWidth = L.strokeWidth; ctx.strokeStyle = L.stroke; ctx.lineJoin = "round"; ctx.stroke(); ctx.restore(); } };
+    const fillPath = (style, build) => { ctx.beginPath(); build(); ctx.fillStyle = style; ctx.fill(); outline(); };
+    if (v === "pine" || v === "snowy") {
+      fillPath(trunk, () => ctx.rect(-hw * 0.09, hh - H * 0.2, hw * 0.18, H * 0.2));
+      const tiers = [];
+      for (let k = 0; k < 3; k++) { const yt = -hh + k * 0.22 * H, yb = yt + 0.4 * H, w2 = hw * (0.5 + 0.25 * k); tiers.push([yt, yb, w2]); }
+      fillPath(leaf, () => tiers.forEach(([yt, yb, w2]) => { ctx.moveTo(0, yt); ctx.lineTo(w2, yb); ctx.lineTo(-w2, yb); ctx.closePath(); }));
+      if (v === "snowy") {
+        ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = "rgba(248,251,255,.95)";
+        tiers.forEach(([yt, yb, w2]) => { const k = 0.38; ctx.beginPath(); ctx.moveTo(0, yt); ctx.lineTo(w2 * k, yt + (yb - yt) * k); ctx.lineTo(w2 * k * 0.4, yt + (yb - yt) * k * 0.82); ctx.lineTo(0, yt + (yb - yt) * k); ctx.lineTo(-w2 * k * 0.5, yt + (yb - yt) * k * 0.85); ctx.lineTo(-w2 * k, yt + (yb - yt) * k); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.ellipse(0, yb, w2 * 0.9, H * 0.018, 0, 0, TAU); ctx.fill(); });
+        ctx.restore();
+      }
+    } else if (v === "round") {
+      fillPath(trunk, () => { ctx.moveTo(-hw * 0.11, hh); ctx.lineTo(-hw * 0.07, hh - H * 0.45); ctx.lineTo(hw * 0.07, hh - H * 0.45); ctx.lineTo(hw * 0.11, hh); ctx.closePath(); });
+      const cr = Math.min(hw * 0.6, H * 0.24), cy = -hh + cr * 1.75;
+      fillPath(leaf, () => [[0, -cr * 0.35, 1], [-cr * 0.7, cr * 0.15, 0.78], [cr * 0.7, cr * 0.15, 0.78], [0, cr * 0.45, 0.8], [-cr * 0.3, -cr * 0.75, 0.6], [cr * 0.4, -cr * 0.65, 0.6]].forEach(([dx, dy, k]) => { ctx.moveTo(dx + cr * k, cy + dy); ctx.arc(dx, cy + dy, cr * k, 0, TAU); }));
+    } else if (v === "palm") {
+      const tx = hw * 0.22, ty = -hh + H * 0.2, Lf = Math.min(hw * 0.95, H * 0.36);
+      ctx.save(); ctx.beginPath(); ctx.moveTo(-hw * 0.12, hh); ctx.quadraticCurveTo(hw * 0.12, hh - H * 0.45, tx, ty); ctx.lineWidth = Math.max(4, hw * 0.13); ctx.strokeStyle = trunk; ctx.lineCap = "round"; ctx.stroke();
+      ctx.globalAlpha *= 0.25; ctx.setLineDash([2, Math.max(4, H * 0.03)]); ctx.strokeStyle = "#000"; ctx.lineWidth = Math.max(4, hw * 0.13); ctx.stroke(); ctx.restore();
+      fillPath(leaf, () => { for (let i = 0; i < 8; i++) {
+        const a = -Math.PI * 0.98 + i * (Math.PI * 0.96 / 7), ca = Math.cos(a), sa = Math.sin(a);
+        const ex = tx + ca * Lf, ey = ty + sa * Lf * 0.42 + Math.abs(ca) * Lf * 0.42, mx = tx + ca * Lf * 0.55, my = ty + sa * Lf * 0.55 - Lf * 0.16, wv = Lf * 0.13;
+        ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my - wv, ex, ey); ctx.quadraticCurveTo(mx, my + wv, tx, ty);
+      } });
+      fillPath(L.fill2 === "#5a3a22" ? "#4a2e18" : trunk, () => [[-0.05, 0.03], [0.05, 0.04], [0, 0.07]].forEach(([dx, dy]) => { const cr = Math.max(2, hw * 0.06); ctx.moveTo(tx + dx * H + cr, ty + dy * H); ctx.arc(tx + dx * H, ty + dy * H, cr, 0, TAU); }));
+    } else if (v === "bush") {
+      // Bushes fill their box: wide blobs along the ground.
+      const rx = hw * 0.42, ry = hh * 0.62;
+      fillPath(leaf, () => [[-hw * 0.52, 0.72], [0, 1], [hw * 0.52, 0.78], [-hw * 0.24, 0.88], [hw * 0.26, 0.86]].forEach(([dx, k]) => { const y = hh - ry * k; ctx.moveTo(dx + rx * k, y); ctx.ellipse(dx, y, rx * k, ry * k, 0, 0, TAU); }));
+      ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.beginPath(); ctx.ellipse(-hw * 0.12, hh - ry * 1.35, rx * 0.35, ry * 0.18, -0.3, 0, TAU); ctx.fill(); ctx.restore();
+    } else {
+      ctx.save(); ctx.shadowBlur = 0; ctx.strokeStyle = trunk; ctx.lineCap = "round";
+      const branch = (x, y, a, len, w, d) => { const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.lineWidth = w; ctx.stroke(); if (d > 0) { branch(x2, y2, a - 0.35 - r() * 0.3, len * (0.68 + r() * 0.1), w * 0.66, d - 1); branch(x2, y2, a + 0.3 + r() * 0.3, len * (0.64 + r() * 0.12), w * 0.66, d - 1); } };
+      branch(0, hh, -Math.PI / 2, H * 0.34, hw * 0.16, 5);
+      ctx.restore();
     }
   }
   function drawScenery(ctx, L, t, hw, hh) {
     const r = rng(L.seed || 1);
     if (L.shape === "mountains") {
-      // A natural ridge from layered smooth noise, with snow on the high parts.
-      const layers = [[7, 0.62], [15, 0.26], [41, 0.12]].map(([n, w]) => { const v = []; for (let i = 0; i <= n; i++) v.push(r()); return [v, w]; });
-      const noise = u => layers.reduce((sum, [v, w]) => { const f = u * (v.length - 1), i = Math.floor(f), k = f - i, c = (1 - Math.cos(k * Math.PI)) / 2; return sum + (v[i] * (1 - c) + v[Math.min(v.length - 1, i + 1)] * c) * w; }, 0);
-      const N = 140, ys = []; let lo = Infinity, hi = -Infinity;
-      for (let i = 0; i <= N; i++) { const v = noise(i / N); ys.push(v); lo = Math.min(lo, v); hi = Math.max(hi, v); }
-      const Y = ys.map(v => hh - (0.18 + 0.82 * Math.pow((v - lo) / ((hi - lo) || 1), 1.35)) * hh * 2);
+      // A ridge across the width. The ridge style and the number of peaks are up to you.
+      const v = L.variant || "natural", n0 = Math.max(2, Math.round(L.detail || 7));
+      let fn;
+      if (v === "sharp" || v === "rounded") {
+        const pk = []; for (let k = 0; k < n0; k++) pk.push([(k + 0.5) / n0 + (r() - 0.5) * 0.6 / n0, 0.35 + r() * 0.65, (0.7 + r() * 0.8) / n0]);
+        fn = u => pk.reduce((m, [p, h, w]) => { const d = Math.abs(u - p) / w; return Math.max(m, d >= 1 ? 0 : h * (v === "sharp" ? 1 - d : (Math.cos(Math.PI * d) + 1) / 2)); }, 0.1);
+      } else {
+        const wts = v === "jagged" ? [[n0, 0.5], [n0 * 3 + 1, 0.27], [n0 * 9 - 1, 0.23]] : [[n0, 0.62], [n0 * 2 + 1, 0.26], [n0 * 6 - 1, 0.12]];
+        const layers = wts.map(([n, w]) => { const a = []; for (let i = 0; i <= n; i++) a.push(r()); return [a, w]; });
+        const smooth = v === "jagged" ? (k => k) : (k => (1 - Math.cos(k * Math.PI)) / 2);
+        fn = u => layers.reduce((sum, [a, w]) => { const f = u * (a.length - 1), i = Math.floor(f), c = smooth(f - i); return sum + (a[i] * (1 - c) + a[Math.min(a.length - 1, i + 1)] * c) * w; }, 0);
+      }
+      const N = v === "jagged" ? 220 : 140, ys = []; let lo = Infinity, hi = -Infinity;
+      for (let i = 0; i <= N; i++) { const val = fn(i / N); ys.push(val); lo = Math.min(lo, val); hi = Math.max(hi, val); }
+      let norm = ys.map(val => (val - lo) / ((hi - lo) || 1));
+      if (v === "mesas") norm = norm.map(k => Math.min(k, 0.62) / 0.62);
+      const Y = norm.map(k => hh - (0.18 + 0.82 * (v === "natural" || v === "jagged" ? Math.pow(k, 1.35) : k)) * hh * 2);
       const X = i => -hw + i / N * hw * 2;
       ctx.moveTo(-hw, hh); for (let i = 0; i <= N; i++) ctx.lineTo(X(i), Y[i]); ctx.lineTo(hw, hh); ctx.closePath();
       paint(ctx, L, hw, hh);
-      if (L.caps) {
-        const line = -hh + hh * 0.85;
-        ctx.save(); ctx.clip(); ctx.shadowBlur = 0;
-        ctx.beginPath(); ctx.moveTo(X(0), Y[0]);
-        for (let i = 0; i <= N; i++) ctx.lineTo(X(i), Y[i] - 2);
-        for (let i = N; i >= 0; i--) { const depth = Math.max(0, line - Y[i]) * 0.5 * (0.75 + 0.5 * Math.sin(i * 1.7 + L.seed)); ctx.lineTo(X(i), Y[i] + depth); }
-        ctx.closePath();
-        const g = ctx.createLinearGradient(0, -hh, 0, line); g.addColorStop(0, "rgba(250,252,255,.95)"); g.addColorStop(1, "rgba(220,232,250,.75)");
-        ctx.fillStyle = g; ctx.fill(); ctx.restore();
+      if (L.caps) snowCap(ctx, L, hw, hh);
+    } else if (L.shape === "mountain") {
+      drawMountain(ctx, L, hw, hh, r);
+    } else if (L.shape === "hill") {
+      const v = L.variant || "round";
+      if (v === "round") ctx.ellipse(0, hh, hw, hh * 2, 0, Math.PI, TAU);
+      else if (v === "steep") { ctx.moveTo(-hw, hh); ctx.bezierCurveTo(-hw * 0.3, hh * 0.6, -hw * 0.22, -hh, 0, -hh); ctx.bezierCurveTo(hw * 0.22, -hh, hw * 0.3, hh * 0.6, hw, hh); }
+      else {
+        const ph = r() * 6, N = 80; let mx = 0; const f = [];
+        for (let i = 0; i <= N; i++) { const u = i / N, val = Math.pow(Math.sin(Math.PI * u), 0.8) * (0.78 + 0.22 * Math.cos(6 * Math.PI * u + ph)); f.push(val); mx = Math.max(mx, val); }
+        ctx.moveTo(-hw, hh); f.forEach((val, i) => ctx.lineTo(-hw + i / N * hw * 2, hh - val / mx * hh * 2));
       }
+      ctx.closePath(); paint(ctx, L, hw, hh);
+    } else if (L.shape === "tree") {
+      drawTree(ctx, L, hw, hh, r, L.variant || "pine", 0, 0, 1);
     } else if (L.shape === "hills") {
-      ctx.moveTo(-hw, hh); const n = 5, ph = r() * 6;
+      ctx.moveTo(-hw, hh); const n = Math.max(1, L.detail || 5), ph = r() * 6;
       for (let i = 0; i <= 80; i++) { const x = -hw + i / 80 * hw * 2; const y = -hh * 0.2 + Math.sin(i / 80 * Math.PI * n * 0.5 + ph) * hh * 0.45 + Math.sin(i / 80 * Math.PI * 3.3 + ph * 2) * hh * 0.25; ctx.lineTo(x, y); }
       ctx.lineTo(hw, hh); ctx.closePath(); paint(ctx, L, hw, hh);
     } else if (L.shape === "pines") {
-      let x = -hw - 30;
-      while (x < hw + 30) { const th = hh * (0.9 + r() * 1.1), tw = th * 0.42; const base = hh; ctx.moveTo(x, base - th); ctx.lineTo(x + tw / 2, base - th * 0.55); ctx.lineTo(x + tw * 0.28, base - th * 0.55); ctx.lineTo(x + tw * 0.62, base - th * 0.15); ctx.lineTo(x - tw * 0.62, base - th * 0.15); ctx.lineTo(x - tw * 0.28, base - th * 0.55); ctx.lineTo(x - tw / 2, base - th * 0.55); ctx.closePath(); x += tw * (0.45 + r() * 0.5); }
+      let x = -hw - 30; const v = L.variant || "pine", gap = 1 / Math.max(0.3, (L.detail || 10) / 10);
+      if (v === "pine") {
+        while (x < hw + 30) { const th = hh * (0.9 + r() * 1.1), tw = th * 0.42; const base = hh; ctx.moveTo(x, base - th); ctx.lineTo(x + tw / 2, base - th * 0.55); ctx.lineTo(x + tw * 0.28, base - th * 0.55); ctx.lineTo(x + tw * 0.62, base - th * 0.15); ctx.lineTo(x - tw * 0.62, base - th * 0.15); ctx.lineTo(x - tw * 0.28, base - th * 0.55); ctx.lineTo(x - tw / 2, base - th * 0.55); ctx.closePath(); x += tw * (0.45 + r() * 0.5) * gap; }
+      } else {
+        while (x < hw + 30) {
+          const th = hh * (0.8 + r() * 1.1), round = v === "round" || (v === "mixed" && r() < 0.5);
+          if (round) { const cr = th * 0.3; [[0, -th + cr], [-cr * 0.6, -th + cr * 1.5], [cr * 0.6, -th + cr * 1.5]].forEach(([dx, dy]) => { ctx.moveTo(x + dx + cr, hh + dy); ctx.arc(x + dx, hh + dy, cr, 0, TAU); }); ctx.rect(x - th * 0.04, hh - th * 0.4, th * 0.08, th * 0.4); x += cr * (1.4 + r() * 0.9) * gap; }
+          else { const tw = th * 0.42; ctx.moveTo(x, hh - th); ctx.lineTo(x + tw * 0.6, hh - th * 0.12); ctx.lineTo(x - tw * 0.6, hh - th * 0.12); ctx.closePath(); x += tw * (0.45 + r() * 0.5) * gap; }
+        }
+      }
       ctx.rect(-hw - 40, hh * 0.86, hw * 2 + 80, hh * 0.14 + 2);
       paint(ctx, L, hw, hh);
     } else if (L.shape === "city") {
@@ -626,7 +765,7 @@
   // shadow) is slow, so this keeps animated themes smooth.
   const TIME_SHAPES = new Set(["sun", "city", "waves", "island", "retrosun"]);
   const sprites = new Map();
-  function spriteKey(L) { return [L.type, L.shape, L.w, L.h, L.fill, L.fill2, L.fillMode, L.stroke, L.strokeWidth, L.radius, L.points, L.seed, L.caps, L.text, L.font, L.size, L.weight, L.color, L.color2, L.italic, L.letter, L.emoji, L.asset, L.crop, L.glow, L.glowColor].join("|"); }
+  function spriteKey(L) { return [L.type, L.shape, L.w, L.h, L.fill, L.fill2, L.fillMode, L.stroke, L.strokeWidth, L.radius, L.points, L.seed, L.caps, L.variant, L.detail, L.snow, L.shade, L.fadeDir, L.text, L.font, L.size, L.weight, L.color, L.color2, L.italic, L.letter, L.emoji, L.asset, L.crop, L.glow, L.glowColor].join("|"); }
   function drawContent(ctx, L, t, o) {
     if (L.type === "shape") drawShape(ctx, L, t);
     else if (L.type === "text") {
@@ -826,7 +965,7 @@
     } finally { db.close(); }
   }
   const db = {
-    list: async () => ((await dbRun("readonly", s => s.getAll())) || []).map(r => ({ id: r.id, name: r.name, cover: r.cover, updatedAt: r.updatedAt })).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)),
+    list: async () => ((await dbRun("readonly", s => s.getAll())) || []).map(r => ({ id: r.id, name: r.name, cover: r.cover, updatedAt: r.updatedAt, bar: r.doc && r.doc.bar, hover: r.doc && r.doc.hover })).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)),
     get: id => dbRun("readonly", s => s.get(id)),
     save: rec => dbRun("readwrite", s => s.put(rec)),
     remove: id => dbRun("readwrite", s => s.delete(id))
@@ -939,6 +1078,6 @@
   window.InaboxThemeEngine = {
     SW, SH, newId, rng, blankDoc, sanitizeDoc, renderFrame, layerMatrix, layerBox, animState, loadAssets, makeCover, mount, db, pageColors, bgCss, mix,
     makeShape, makeText, makeSticker, makeEffect, makeDrawing, makeImage, renderStroke,
-    SHAPES, SCENERY, EFFECTS, ANIMS, BRUSHES, FONTS, BLENDS, BG_TYPES, BG_ANIMS, TEMPLATES
+    SHAPES, SCENERY, VARIANTS, FADES, EFFECTS, ANIMS, BRUSHES, FONTS, BLENDS, BG_TYPES, BG_ANIMS, TEMPLATES
   };
 })();

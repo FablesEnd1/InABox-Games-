@@ -73,7 +73,8 @@
     effects: '<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
     text: '<path d="M5 5h14M12 5v15M9 20h6"/>', images: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-6-6-9 9"/>',
     background: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15c5-1 9-6 18-7"/>', mine: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>',
-    sparkle: '<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/>'
+    sparkle: '<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/>',
+    bar: '<rect x="3" y="4" width="18" height="7" rx="2"/><path d="M6.5 7.5h3M14 7.5h.5M17 7.5h.5"/><path d="M3 15h18M3 19h11" opacity=".45"/>'
   };
   function icon(name, size) {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -310,7 +311,25 @@
       .tm-rail { -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent); padding-right:32px !important; scrollbar-width:none; }
       .tm-hint { position:static !important; transform:none !important; width:max-content; max-width:100%; margin:8px auto 0; }
       .tm-stage-wrap { padding-bottom:12px !important; }
-    }`;
+    }
+    .tm-barprev { position:absolute; z-index:6; left:0; top:0; width:0; }
+    .tm-barprev .pb-mock { position:relative; isolation:isolate; display:flex; align-items:center; gap:6px; height:50px; padding:7px 10px; box-sizing:border-box; background:var(--pb-bg,#090c12); border-bottom:1px solid var(--pb-line,#253043); border-radius:6px 6px 0 0; overflow:hidden; box-shadow:0 10px 26px rgba(0,0,0,.45); }
+    .tm-barprev .pb-mock .pb-hov { display:inline-flex; align-items:center; gap:7px; flex:none; height:34px; padding:0 12px; margin:0; border:1px solid var(--pb-btn-line,#36445b) !important; background:var(--pb-btn,#161d2a); color:var(--pb-ink,#e6ebf2) !important; border-radius:var(--pb-radius,8px); box-shadow:var(--pb-shadow,none); font:600 13px/1 var(--pb-font,Inter,system-ui,sans-serif) !important; cursor:pointer; white-space:nowrap; }
+    .tm-barprev .pb-mock .pb-hov:hover { background:var(--pb-hover,#1e2737); }
+    .tm-barprev .pb-mock .pb-hov:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .tm-barprev .pb-mock .pb-hov svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:rotate .5s cubic-bezier(.2,.8,.2,1); }
+    .tm-barprev .pb-mock[data-pbm="spin"] .pb-hov:is(:hover,:focus-visible) svg { rotate:360deg; }
+    .tm-barprev .pb-mock .pb-mt { flex:1; min-width:0; color:var(--pb-title,#fff); font:650 15px/1.2 var(--pb-font,var(--font-display,system-ui)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-shadow:0 1px 3px rgba(0,0,0,.55); }
+    .tm-barprev .pb-mock.narrow .pb-hov:not(.pb-exit) { width:34px; padding:0; justify-content:center; font-size:0 !important; gap:0; }
+    .tm-barprev .pb-mock.narrow .pb-hide { display:none; }
+    .tm-chip { height:auto !important; min-height:58px; padding:8px 4px 6px !important; align-content:start; }
+    .tm-chip svg { width:26px; height:26px; display:block; margin:0 auto; }
+    .tm-warn { margin:-4px 0 14px; padding:8px 10px; border-radius:8px; background:rgba(251,191,36,.1); border:1px solid rgba(251,191,36,.35); color:#fde68a; font-size:12px; }
+    .tm-note { margin:0 0 14px; color:var(--muted); font-size:12px; }
+    .tm-pbthumb { position:relative; isolation:isolate; display:flex; align-items:center; gap:3px; width:100%; height:28px; padding:0 6px; border-radius:6px; overflow:hidden; background:var(--pb-bg,#090c12); border:1px solid var(--pb-line,#253043); box-sizing:border-box; }
+    .tm-pbthumb i { display:block; height:13px; width:14px; border-radius:min(var(--pb-radius,8px),4px); background:var(--pb-btn,#161d2a); border:1px solid var(--pb-btn-line,#36445b); box-sizing:border-box; }
+    .tm-pbthumb i:nth-child(2) { width:24px; height:4px; border:0; background:var(--pb-title,#fff); margin-right:auto; }
+    `;
     // Scope every .tm- rule under #theme-maker so the site's own styles can't override them.
     const scoped = css.replace(/(^|[{}])(\s*)([^{}@]+)\{/g, (all, brace, ws, sel) => brace + ws + sel.split(",").map(x => /^\s*\.tm-/.test(x) ? x.replace(/^(\s*)/, "$1html body #theme-maker ") : x).join(",") + "{");
     document.head.appendChild(h("style", { id: "theme-maker-css" }, scoped));
@@ -354,7 +373,7 @@
   }
 
   // ----- History -----
-  function snapshot() { return JSON.stringify({ bg: S.doc.bg, panel: S.doc.panel, layers: S.doc.layers }); }
+  function snapshot() { return JSON.stringify({ bg: S.doc.bg, panel: S.doc.panel, layers: S.doc.layers, bar: S.doc.bar || null, hover: S.doc.hover || null }); }
   function resetHistory() { S.hist = [snapshot()]; S.idx = 0; S.dirty = false; updateUndo(); }
   function commit() {
     const snap = snapshot();
@@ -366,6 +385,9 @@
   function restore(snap) {
     const d = JSON.parse(snap);
     S.doc.bg = d.bg; S.doc.panel = d.panel; S.doc.layers = d.layers;
+    if (d.bar) S.doc.bar = d.bar; else delete S.doc.bar;
+    if (d.hover) S.doc.hover = d.hover; else delete S.doc.hover;
+    if (S.panel === "bar") selectPanel("bar");
     if (S.selected && !S.doc.layers.some(l => l.id === S.selected)) S.selected = null;
     S.dirty = true; renderSide(); if (S.panel === "background") selectPanel("background");
   }
@@ -395,7 +417,7 @@
     const root = h("div", { id: "theme-maker", role: "dialog", "aria-modal": "true", "aria-label": "Theme Maker" });
     S.root = root;
     S.nameInput = h("input", { class: "tm-name", type: "text", maxlength: "40", placeholder: "Untitled theme", "aria-label": "Theme name" });
-    S.nameInput.addEventListener("input", () => { S.nameInput.classList.remove("tm-need"); S.dirty = true; });
+    S.nameInput.addEventListener("input", () => { S.nameInput.classList.remove("tm-need"); S.dirty = true; if (S.barTitle) S.barTitle.textContent = S.nameInput.value.trim() || "Your game"; });
     S.undoBtn = h("button", { class: "tm-ibtn", type: "button", "data-tip": "Undo (Ctrl+Z)", "aria-label": "Undo", onclick: undo }, icon("undo"));
     S.redoBtn = h("button", { class: "tm-ibtn", type: "button", "data-tip": "Redo (Ctrl+Y)", "aria-label": "Redo", onclick: redo }, icon("redo"));
     S.playBtn = h("button", { class: "tm-ibtn", type: "button", "data-tip": "Pause animation (Space)", "aria-label": "Pause animation", onclick: togglePlay }, icon("pause"));
@@ -437,9 +459,9 @@
       [["templates", "Starters", "starters"]],
       [["select", "Select", "select"], ["draw", "Draw", "draw"]],
       [["shapes", "Shapes", "shapes"], ["scenery", "Scenery", "scenery"], ["effects", "Effects", "effects"], ["text", "Text", "text"], ["stickers", "Stickers", "stickers"], ["images", "Pictures", "images"]],
-      [["background", "Colors", "background"], ["mine", "Saved", "mine"]]
+      [["background", "Colors", "background"], ["bar", "Game bar", "bar"], ["mine", "Saved", "mine"]]
     ];
-    const tips = { templates: "Start from a ready-made theme", select: "Select and move (V)", draw: "Draw freehand (B)", shapes: "Add shapes", scenery: "Add mountains, cities, suns and more", effects: "Add moving effects", text: "Add words", stickers: "Add emoji stickers", images: "Upload your own pictures", background: "Background colors", mine: "Your saved themes" };
+    const tips = { templates: "Start from a ready-made theme", select: "Select and move (V)", draw: "Draw freehand (B)", shapes: "Add shapes", scenery: "Add mountains, cities, suns and more", effects: "Add moving effects", text: "Add words", stickers: "Add emoji stickers", images: "Upload your own pictures", background: "Background colors", bar: "Design the bar above a game and its button effects", mine: "Your saved themes" };
     groups.forEach((g, gi) => {
       if (gi) rail.appendChild(h("div", { class: "tm-rail-sep" }));
       g.forEach(([id, text, ic]) => { const b = h("button", { type: "button", title: tips[id], onclick: () => selectPanel(id) }, icon(ic), text); S.railButtons[id] = b; rail.appendChild(b); });
@@ -457,6 +479,17 @@
         h("button", { class: "tm-btn", type: "button", onclick: () => surprise() }, icon("dice"), "Surprise me"))));
     const wrap = h("div", { class: "tm-stage-wrap" }, h("div", { class: "tm-stage-label" }, "Preview of your whole screen"), S.canvas, S.floatEl, S.emptyEl, S.hintEl, h("div", { class: "tm-drop" }, "Drop a picture or theme file"));
     S.wrap = wrap;
+    if (window.InaboxBarFx) {
+      const ico = d => { const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("viewBox", "0 0 24 24"); sv.setAttribute("aria-hidden", "true"); sv.innerHTML = d; return sv; };
+      const mb = (text, d, cls) => h("button", { type: "button", class: "pb-hov" + (cls ? " " + cls : ""), title: text }, ico(d), text);
+      S.barTitle = h("span", { class: "pb-mt" }, "Your game");
+      S.barMock = h("div", { class: "pb-mock" }, mb("Exit", '<path d="M15 6l-6 6 6 6"/>', "pb-exit"), S.barTitle,
+        mb("Refresh", '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'), mb("Fullscreen", '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+        mb("Copy link", '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', "pb-hide"));
+      S.barPrev = h("div", { class: "tm-barprev", hidden: true, role: "group", "aria-label": "Game bar preview" }, S.barMock);
+      wrap.appendChild(S.barPrev);
+      window.InaboxBarFx.bind(S.barMock, () => (S && S.doc.hover && S.doc.hover.on ? S.doc.hover : null), ".pb-hov");
+    }
     S.propsEl = h("div", { class: "tm-props" });
     S.layersEl = h("div", { class: "tm-layers" });
     const insp = h("div", { class: "tm-inspector" }, S.propsEl, S.layersEl);
@@ -493,6 +526,7 @@
     const dpr = Math.min(1.5, window.devicePixelRatio || 1), pw = Math.round(w * dpr), ph = Math.round(hh * dpr);
     if (S.canvas.style.width !== cssW || S.canvas.style.height !== cssH) { S.canvas.style.width = cssW; S.canvas.style.height = cssH; }
     if (S.canvas.width !== pw || S.canvas.height !== ph) { S.canvas.width = pw; S.canvas.height = ph; }
+    placeBarPrev();
   }
 
   // ---------- Stage drawing ----------
@@ -777,6 +811,7 @@
     stickers: ["Stickers", "Click an emoji to add it."],
     images: ["Pictures", "Use your own pictures in your theme."],
     background: ["Background colors", "The colors behind everything else."],
+    bar: ["Game bar", "The bar above a game, and what its buttons do when you point at them. Try it on the bar over the preview."],
     mine: ["Saved themes", "Themes you saved on this device."]
   };
   function selectPanel(id) {
@@ -786,7 +821,8 @@
     const [title, sub] = PANELS[id] || PANELS.select;
     const body = h("div", { class: "tm-panel-body" });
     S.panelEl.replaceChildren(h("div", { class: "tm-panel-head" }, h("h2", {}, title), h("p", {}, say(sub))), body);
-    ({ select: panelSelect, draw: panelDraw, shapes: b => panelShapes(b, E.SHAPES), scenery: b => panelShapes(b, E.SCENERY), stickers: panelStickers, effects: panelEffects, text: panelText, images: panelImages, background: panelBackground, templates: panelTemplates, mine: panelMine }[id] || panelSelect)(body);
+    ({ select: panelSelect, draw: panelDraw, shapes: b => panelShapes(b, E.SHAPES), scenery: b => panelShapes(b, E.SCENERY, SCENERY_GROUPS), stickers: panelStickers, effects: panelEffects, text: panelText, images: panelImages, background: panelBackground, bar: panelBar, templates: panelTemplates, mine: panelMine }[id] || panelSelect)(body);
+    updateBarPrev();
     hint(id === "draw" ? (S.brush.tool === "eraser" ? "<b>Eraser</b> rubs out the selected drawing" : "<b>Draw</b>: click and drag on the canvas") : "<b>Click</b> to select, <b>drag</b> to move, <b>corners</b> resize, the <b>top dot</b> spins");
   }
   function field(text, control, out) { return h("label", { class: "tm-field" }, h("span", { class: "tm-field-head" }, text, out || ""), control); }
@@ -877,10 +913,18 @@
     }
     return tile;
   }
-  function panelShapes(p, list) {
-    const grid = h("div", { class: "tm-grid" });
-    list.forEach(([id, name]) => grid.appendChild(previewTile(E.makeShape(id), name, () => addLayer(E.makeShape(id, { name })), ["waves", "city", "sun", "island", "retrosun"].includes(id))));
-    p.append(grid);
+  const SCENERY_GROUPS = [["Single pieces you can place anywhere", ["mountain", "hill", "tree", "castle", "island"]], ["Rows across the screen", ["mountains", "hills", "pines", "city", "waves"]], ["In the sky", ["sun", "fullmoon", "planet", "orb", "retrosun", "glow", "rainbow"]]];
+  function panelShapes(p, list, groups) {
+    const tile = ([id, name]) => previewTile(E.makeShape(id), name, () => addLayer(E.makeShape(id, { name: name.replace(/^One (\w)/, (m, c) => c.toUpperCase()) })), ["waves", "city", "sun", "island", "retrosun"].includes(id));
+    if (!groups) { const grid = h("div", { class: "tm-grid" }); list.forEach(it => grid.appendChild(tile(it))); p.append(grid); return; }
+    const used = new Set();
+    groups.forEach(([title, ids]) => {
+      const grid = h("div", { class: "tm-grid", style: "margin-bottom:14px" });
+      ids.forEach(id => { const it = list.find(x => x[0] === id); if (it) { used.add(id); grid.appendChild(tile(it)); } });
+      p.append(label(title), grid);
+    });
+    const rest = list.filter(x => !used.has(x[0]));
+    if (rest.length) { const grid = h("div", { class: "tm-grid" }); rest.forEach(it => grid.appendChild(tile(it))); p.append(label("More"), grid); }
   }
   function panelStickers(p) {
     const custom = h("input", { type: "text", maxlength: "8", placeholder: "Type or paste any emoji" });
@@ -967,6 +1011,128 @@
     p.append(colorPick("Site menus and boxes", () => S.doc.panel, v => { S.doc.panel = v; }, 0));
   }
   function panelBackground(p) { backgroundControls(p, false); }
+
+  // ---------- Game bar (the bar above a game) and its button effect ----------
+  const BAR_STARTERS = [
+    ["Night sky", { bg: "fade", c1: "#0b1022", c2: "#1d1640", angle: 90, scene: "space", btn: "glass", ink: "#eef2ff", title: "#ffffff", line: "#2a3060", radius: 10 }],
+    ["Candy", { bg: "fade", c1: "#ff9ad0", c2: "#b18cff", angle: 90, pattern: "dots", patternColor: "#ffffff", patternAlpha: 0.3, btn: "filled", btnColor: "#ffffff", ink: "#5a1a4a", title: "#ffffff", line: "#e07ab8", radius: 18, shadow: "soft" }],
+    ["Deep sea", { bg: "fade", c1: "#0b4a6b", c2: "#04223a", angle: 180, scene: "sea", btn: "glass", ink: "#e0f6ff", title: "#ffffff", line: "#0b4a6b", radius: 12 }],
+    ["Paper", { bg: "solid", c1: "#f4efe4", pattern: "grid", patternColor: "#7a6a4a", patternAlpha: 0.14, btn: "outline", ink: "#3a2f22", title: "#2a2118", line: "#d8ccb4", radius: 4, shadow: "hard", shadowColor: "#3a2f22" }],
+    ["Neon", { bg: "solid", c1: "#07040f", scene: "synth", btn: "outline", ink: "#ff9be3", title: "#ffffff", line: "#ff3ec8", radius: 6, shadow: "glow" }],
+    ["Forest", { bg: "fade", c1: "#0a1a24", c2: "#123a2e", angle: 180, scene: "forest", btn: "filled", btnColor: "#0d2a22", ink: "#eaffd6", title: "#ffffff", line: "#1d4a3a", radius: 10 }],
+    ["Comic", { bg: "solid", c1: "#ffd23f", pattern: "dots", patternColor: "#000000", patternAlpha: 0.18, btn: "filled", btnColor: "#ffffff", ink: "#111111", title: "#111111", line: "#111111", radius: 10, shadow: "hard" }],
+    ["Snow day", { bg: "fade", c1: "#24406b", c2: "#4f73a6", angle: 180, scene: "snow", btn: "glass", ink: "#ffffff", title: "#ffffff", line: "#8fb0dd", radius: 14 }],
+    ["Retro TV", { bg: "solid", c1: "#0b1a12", scene: "tv", btn: "outline", ink: "#8dffb8", title: "#b6ffd0", line: "#1b4d32", radius: 3, font: "'Courier New', monospace" }],
+    ["Sunny", { bg: "fade", c1: "#8fd3ff", c2: "#c8ecff", angle: 180, scene: "meadow", btn: "filled", btnColor: "#ffffff", ink: "#12324a", title: "#0e2a3d", line: "#5fae5a", radius: 18 }]
+  ];
+  function barData() {
+    const FX = window.InaboxBarFx;
+    if (!S.doc.bar) S.doc.bar = FX.cleanBar({});
+    if (!S.doc.hover) S.doc.hover = Object.assign(FX.hoverDef("flowers"), { on: false });
+    while (S.doc.hover.colors.length < 3) S.doc.hover.colors.push(["#ff7eb6", "#ffffff", "#b18cff"][S.doc.hover.colors.length]);
+    return [S.doc.bar, S.doc.hover];
+  }
+  function placeBarPrev() {
+    if (!S || !S.barPrev || S.barPrev.hidden) return;
+    const c = S.canvas;
+    S.barPrev.style.left = c.offsetLeft + "px"; S.barPrev.style.top = c.offsetTop + "px"; S.barPrev.style.width = c.offsetWidth + "px";
+    S.barMock.classList.toggle("narrow", c.offsetWidth < 620);
+  }
+  function updateBarPrev() {
+    if (!S || !S.barPrev) return;
+    S.barPrev.hidden = S.panel !== "bar";
+    if (S.barPrev.hidden) return;
+    const FX = window.InaboxBarFx, [bar, hover] = barData(), m = S.barMock;
+    FX.clearBarVars(m);
+    if (bar.on) { FX.applyBarVars(m, bar); FX.setScene(m, bar.scene, bar.sceneStill); } else FX.setScene(m, "none");
+    m.dataset.pbm = hover.on ? hover.move : "none";
+    m.style.setProperty("--pbh-c", hover.colors[0] || "#7cf3ff");
+    S.barTitle.textContent = S.nameInput.value.trim() || "Your game";
+    placeBarPrev();
+  }
+  function panelBar(p) {
+    const FX = window.InaboxBarFx;
+    if (!FX) { p.append(h("p", { class: "tm-note" }, "The game bar maker couldn't load. Reload the page and try again.")); return; }
+    const [bar, hover] = barData();
+    const keepScroll = () => { const b = S.panelEl.querySelector(".tm-panel-body"); const y = b ? b.scrollTop : 0; selectPanel("bar"); const nb = S.panelEl.querySelector(".tm-panel-body"); if (nb) nb.scrollTop = y; };
+    const re = () => { commit(); keepScroll(); };
+    const B = k => v => { bar[k] = v; updateBarPrev(); };
+    const Hs = k => v => { hover[k] = v; updateBarPrev(); };
+    const G = (o, k) => () => o[k];
+
+    p.append(check("Give this theme its own game bar", G(bar, "on"), v => { bar.on = v; re(); }));
+    if (bar.on) {
+      p.append(label("Start from"));
+      const g = h("div", { class: "tm-grid two", style: "margin-bottom:10px" });
+      BAR_STARTERS.forEach(([name, st]) => {
+        const thumb = h("span", { class: "tm-pbthumb", "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i"));
+        const full = FX.cleanBar(Object.assign({}, st, { on: true }));
+        FX.applyBarVars(thumb, full); FX.setScene(thumb, full.scene, true);
+        const t = h("button", { type: "button", class: "tm-tile", onclick: () => { Object.assign(bar, full); re(); } }, thumb, name);
+        t.addEventListener("mouseenter", () => { const x = thumb.querySelector(".pbx"); if (x) x.removeAttribute("data-still"); });
+        t.addEventListener("mouseleave", () => { const x = thumb.querySelector(".pbx"); if (x) x.setAttribute("data-still", ""); });
+        g.appendChild(t);
+      });
+      p.append(g, h("button", { class: "tm-btn sm", type: "button", style: "margin-bottom:16px", onclick: () => {
+        const cs = S.doc.bg.colors, light = FX.contrast(cs[0], "#000000") > FX.contrast(cs[0], "#ffffff");
+        Object.assign(bar, { bg: "fade", c1: cs[0], c2: cs[2], angle: 90, btn: "filled", btnColor: S.doc.panel, ink: FX.contrast(S.doc.panel, "#ffffff") >= 4.5 ? "#ffffff" : "#111111", title: light ? "#111111" : "#ffffff", line: cs[1] });
+        re();
+      } }, icon("background"), "Use my theme's colors"));
+
+      p.append(label("Background"));
+      p.append(seg("Fill", [["solid", "One color"], ["fade", "Fade"]], G(bar, "bg"), v => { bar.bg = v; re(); }));
+      p.append(colorPick(bar.bg === "fade" ? "First color" : "Color", G(bar, "c1"), B("c1"), 6));
+      if (bar.bg === "fade") p.append(colorPick("Second color", G(bar, "c2"), B("c2"), 6), range("Direction", 0, 360, 1, G(bar, "angle"), B("angle"), v => v + "°"));
+      p.append(selectBox("Pattern", FX.PATTERNS, G(bar, "pattern"), v => { bar.pattern = v; re(); }));
+      if (bar.pattern !== "none") p.append(colorPick("Pattern color", G(bar, "patternColor"), B("patternColor"), 0), range("Pattern strength", 0.03, 0.6, 0.01, G(bar, "patternAlpha"), B("patternAlpha"), v => Math.round(v * 100) + "%"));
+      p.append(selectBox("Scene behind the buttons", FX.SCENES, G(bar, "scene"), v => { bar.scene = v; re(); }));
+      if (bar.scene !== "none") p.append(check("Keep the scene still", G(bar, "sceneStill"), v => { bar.sceneStill = v; updateBarPrev(); }));
+      p.append(colorPick("Bottom edge", G(bar, "line"), B("line"), 0));
+
+      p.append(label("Buttons"));
+      p.append(seg("Style", FX.BTN_STYLES, G(bar, "btn"), v => { bar.btn = v; re(); }));
+      if (bar.btn === "filled") p.append(colorPick("Button color", G(bar, "btnColor"), B("btnColor"), 6));
+      p.append(colorPick("Words and icons", G(bar, "ink"), B("ink"), 6));
+      p.append(colorPick("Game name", G(bar, "title"), B("title"), 0));
+      p.append(range("Roundness", 0, 18, 1, G(bar, "radius"), B("radius"), v => v >= 18 ? "Pill" : v + "px"));
+      p.append(seg("Shadow", FX.SHADOWS, G(bar, "shadow"), v => { bar.shadow = v; re(); }));
+      if (bar.shadow === "hard") p.append(colorPick("Shadow color", G(bar, "shadowColor"), B("shadowColor"), 0));
+      p.append(selectBox("Font", [["", "Same as the site"]].concat(E.FONTS), G(bar, "font"), v => { bar.font = v; updateBarPrev(); }));
+      const behind = bar.btn === "filled" ? bar.btnColor : bar.c1, ratio = FX.contrast(bar.ink, behind);
+      if (ratio < 4.5) p.append(h("p", { class: "tm-warn", role: "note" }, "The button words may be hard to read. Pick colors that are further apart."));
+    }
+
+    p.append(label("Button effect"));
+    p.append(check("Do something when you point at a button", G(hover, "on"), v => { hover.on = v; re(); }));
+    if (hover.on) {
+      p.append(selectBox("Start from", [["", "Pick a ready-made effect…"]].concat(FX.HOVERS.filter(x => x[0] !== "none").map(x => [x[0], x[1]])), () => "", v => { if (!v) return; const d = FX.hoverDef(v); Object.assign(hover, d, { on: true }); while (hover.colors.length < 3) hover.colors.push(hover.colors[0]); re(); }));
+      p.append(h("p", { class: "tm-note" }, "Pick what pops out. Choose up to six."));
+      const chips = h("div", { class: "tm-grid", style: "margin-bottom:14px" });
+      Object.entries(FX.SHAPES).forEach(([id, [name, body]]) => {
+        const on = hover.shapes.includes(id);
+        const b = h("button", { type: "button", class: "tm-tile tm-chip" + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => {
+          if (on) hover.shapes = hover.shapes.filter(x => x !== id);
+          else if (hover.shapes.length < 6) hover.shapes = hover.shapes.concat(id);
+          else { toast("You can mix up to six. Turn one off first.", "error"); return; }
+          if (hover.shapes.length && !hover.count) hover.count = 6;
+          re();
+        } });
+        const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        sv.setAttribute("viewBox", "0 0 24 24"); sv.setAttribute("aria-hidden", "true"); sv.style.color = hover.colors[0]; sv.style.setProperty("--c2", hover.c2); sv.innerHTML = body;
+        b.append(sv, name); chips.appendChild(b);
+      });
+      p.append(chips);
+      if (hover.shapes.length) {
+        [0, 1, 2].forEach(i => p.append(colorPick(["Main color", "Second color", "Third color"][i], () => hover.colors[i], v => { hover.colors[i] = v; updateBarPrev(); }, i ? 0 : 6)));
+        if (hover.shapes.some(x => x === "flower" || x === "butterfly")) p.append(colorPick("Flower middle", G(hover, "c2"), Hs("c2"), 0));
+        p.append(range("How many", 1, 16, 1, G(hover, "count"), Hs("count")), range("Size", 0.4, 2.2, 0.05, G(hover, "size"), Hs("size"), v => Math.round(v * 100) + "%"));
+        p.append(selectBox("How they move", FX.MOTIONS, G(hover, "motion"), v => { hover.motion = v; updateBarPrev(); }));
+      }
+      p.append(selectBox("The button itself", FX.MOVES, G(hover, "move"), v => { hover.move = v; updateBarPrev(); }));
+      p.append(h("button", { class: "tm-btn sm", type: "button", style: "margin-bottom:14px", onclick: () => { const b = S.barMock.querySelectorAll(".pb-hov")[2]; if (b) { b._pbfxT = 0; FX.play(b, hover); } } }, icon("play"), "Play it on the preview"));
+    }
+    p.append(h("p", { class: "tm-note" }, "Save the theme, then pick it in Settings, Appearance, under Game bar style and Game bar button effect. Use it now does that for you."));
+  }
   function panelTemplates(p) {
     p.append(h("button", { class: "tm-btn primary block", type: "button", style: "height:40px;margin:2px 0 14px", onclick: surprise }, icon("dice"), "Surprise me"));
     const g = h("div", { class: "tm-grid two" });
@@ -1082,7 +1248,7 @@
       content.append(range("Outline", 0, 30, 1, get("strokeWidth"), v => { L.strokeWidth = v; }));
       if (L.strokeWidth > 0) content.append(colorPick("Outline color", get("stroke"), set("stroke")));
     } else if (L.type === "shape") {
-      const twoColors = { city: ["Buildings", "Window lights"], castle: ["Walls", "Window lights"], island: ["Sand", "Palm leaves"], planet: ["Planet", "Ring and shade"], retrosun: ["Top color", "Bottom color"], fullmoon: ["Light side", "Shadow"], orb: ["Middle", "Edge"] }[L.shape];
+      const twoColors = { tree: ["Leaves", "Trunk"], city: ["Buildings", "Window lights"], castle: ["Walls", "Window lights"], island: ["Sand", "Palm leaves"], planet: ["Planet", "Ring and shade"], retrosun: ["Top color", "Bottom color"], fullmoon: ["Light side", "Shadow"], orb: ["Middle", "Edge"] }[L.shape];
       if (L.shape === "glow") content.append(colorPick("Glow color", get("fill"), v => { L.fill = v; L.fill2 = v; }));
       else if (L.shape === "rainbow") content.append(h("p", { style: "margin:0 0 12px;color:var(--muted)" }, "Rainbows keep their own colors. Try Opacity and Glow below."));
       else if (twoColors) content.append(colorPick(twoColors[0], get("fill"), set("fill")), colorPick(twoColors[1], get("fill2"), set("fill2")));
@@ -1091,12 +1257,33 @@
         if (L.fillMode !== "none") content.append(colorPick(L.fillMode === "gradient" ? "Top color" : "Color", get("fill"), set("fill")));
         if (L.fillMode === "gradient") content.append(colorPick("Bottom color", get("fill2"), set("fill2")));
       }
-      if (L.shape === "mountains") content.append(check("Snow on the peaks", () => !!L.caps, v => { L.caps = v; }));
+      if (L.fillMode === "gradient" && !twoColors && L.shape !== "glow" && L.shape !== "rainbow") content.append(selectBox("Fade direction", E.FADES, () => L.fadeDir || "down", v => { L.fadeDir = v; }));
+      if (E.VARIANTS[L.shape]) {
+        const vg = h("div", { class: "tm-grid", style: "margin-bottom:14px" });
+        E.VARIANTS[L.shape].forEach(([v, name]) => {
+          // A bush is short and wide, so switching to or from one reshapes the box.
+          const box = l => l.shape === "tree" ? (v === "bush" ? { h: Math.round(l.w * 0.6) } : (l.variant === "bush" ? { h: Math.round(l.w * 1.7) } : {})) : {};
+          const tile = previewTile(Object.assign(clone(L), { variant: v, rotation: 0, flipX: false, glow: 0 }, box(L)), name, () => { Object.assign(L, box(L)); L.variant = v; commit(); renderProps(); });
+          tile.classList.toggle("on", (L.variant || E.VARIANTS[L.shape][0][0]) === v); tile.setAttribute("aria-pressed", String((L.variant || E.VARIANTS[L.shape][0][0]) === v));
+          vg.appendChild(tile);
+        });
+        content.append(h("div", { class: "tm-label" }, L.shape === "tree" ? "Kind of tree" : L.shape === "mountains" ? "Ridge" : "Shape"), vg);
+      }
+      if (L.shape === "mountains") content.append(range("Peaks", 2, 20, 1, () => L.detail || 7, v => { L.detail = v; }));
+      if (L.shape === "hills") content.append(range("Bumps", 1, 12, 1, () => L.detail || 5, v => { L.detail = v; }));
+      if (L.shape === "pines") content.append(range("Trees close together", 3, 30, 1, () => L.detail || 10, v => { L.detail = v; }, v => Math.round(v * 10) + "%"));
+      if (L.shape === "mountains" || L.shape === "mountain") {
+        const lava = L.shape === "mountain" && L.variant === "volcano";
+        content.append(check(lava ? "Glowing lava" : "Snow on the peaks", () => !!L.caps, v => { L.caps = v; renderProps(); }));
+        if (L.caps && !lava) content.append(range("Snow amount", 0.1, 1, 0.01, () => L.snow == null ? 0.5 : L.snow, v => { L.snow = v; }, v => Math.round(v * 100) + "%"));
+        if (L.shape === "mountain") content.append(check("Shadow on one side", () => !!L.shade, v => { L.shade = v; }));
+      }
+      if (L.shape === "mountains") content.append(h("button", { class: "tm-btn sm", type: "button", style: "margin-bottom:14px", title: "Turn this row into separate mountains you can move one by one", onclick: () => splitMountains(L) }, icon("shapes"), "Split into single mountains"));
       if (["star", "burst", "polygon"].includes(L.shape)) content.append(range("Points", 3, 16, 1, get("points"), set("points")));
       if (L.shape === "rect") content.append(range("Round corners", 0, 300, 1, get("radius"), set("radius")));
       content.append(h("div", { class: "tm-two" }, range("Width", 10, 3000, 1, get("w"), set("w")), range("Height", 10, 2000, 1, get("h"), set("h"))));
-      if (["mountains", "hills", "pines", "city", "waves"].includes(L.shape)) content.append(h("button", { class: "tm-btn sm", type: "button", style: "margin-bottom:14px", onclick: () => { L.seed = Math.floor(Math.random() * 1e5); commit(); } }, icon("dice"), "New random shape"));
-      if (!L.scenery) { content.append(range("Outline", 0, 40, 1, get("strokeWidth"), v => { L.strokeWidth = v; })); if (L.strokeWidth > 0) content.append(colorPick("Outline color", get("stroke"), set("stroke"))); }
+      if (["mountains", "hills", "pines", "city", "waves", "mountain", "hill", "tree"].includes(L.shape)) content.append(h("button", { class: "tm-btn sm", type: "button", style: "margin-bottom:14px", onclick: () => { L.seed = Math.floor(Math.random() * 1e5); commit(); renderProps(); } }, icon("dice"), "New random shape"));
+      if (!L.scenery || ["mountains", "mountain", "hills", "hill", "pines", "tree", "city", "castle"].includes(L.shape)) { content.append(range("Outline", 0, 40, 1, get("strokeWidth"), v => { L.strokeWidth = v; })); if (L.strokeWidth > 0) content.append(colorPick("Outline color", get("stroke"), set("stroke"))); }
     } else if (L.type === "sticker") {
       const inp = h("input", { type: "text", maxlength: "8", value: L.emoji });
       inp.addEventListener("change", () => { if (inp.value.trim()) { L.emoji = inp.value.trim(); commit(); renderSide(); } });
@@ -1152,6 +1339,23 @@
       p.append(section("Motion", true, motion));
     }
     if (sameItem) p.scrollTop = scroll;
+  }
+  // A row of mountains becomes separate mountains, each one its own item to move, resize or recolor.
+  function splitMountains(L) {
+    const n = Math.max(2, Math.min(12, Math.round((L.detail || 7) * 0.7)));
+    const vmap = { natural: "peak", sharp: "peak", rounded: "round", jagged: "jagged", mesas: "mesa" };
+    const a = (L.rotation || 0) * Math.PI / 180, sc = L.scale, fx = L.flipX ? -1 : 1, out = [];
+    for (let k = 0; k < n; k++) {
+      const hk = L.h * (0.6 + Math.random() * 0.4), wk = L.w / n * (1.5 + Math.random() * 0.6);
+      const lx = (-L.w / 2 + (k + 0.5) / n * L.w + (Math.random() - 0.5) * L.w / n * 0.3) * fx, ly = L.h / 2 - hk / 2;
+      out.push(E.makeShape("mountain", { name: "Mountain " + (k + 1), x: L.x + (lx * Math.cos(a) - ly * Math.sin(a)) * sc, y: L.y + (lx * Math.sin(a) + ly * Math.cos(a)) * sc, w: Math.round(wk), h: Math.round(hk), scale: sc, rotation: L.rotation,
+        fill: L.fill, fill2: L.fill2, fillMode: L.fillMode, fadeDir: L.fadeDir, caps: L.caps, snow: L.snow, shade: false, variant: vmap[L.variant] || "peak", seed: Math.floor(Math.random() * 1e5),
+        opacity: L.opacity, blend: L.blend, depth: L.depth, glow: L.glow, glowColor: L.glowColor, strokeWidth: L.strokeWidth, stroke: L.stroke, anim: clone(L.anim) }));
+    }
+    out.sort((x, y) => y.h - x.h);
+    S.doc.layers.splice(S.doc.layers.indexOf(L), 1, ...out);
+    S.selected = out[out.length - 1].id; commit(); renderSide();
+    toast("Split into " + n + " mountains. Drag each one where you want it.");
   }
   function depthControl(L) {
     return h("div", {}, range("Moves with the mouse", 0, 1, 0.01, () => L.depth || 0, v => { L.depth = v; }, v => v ? Math.round(v * 100) + "%" : "Off"),

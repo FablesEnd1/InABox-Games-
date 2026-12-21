@@ -1,0 +1,460 @@
+/* InABox game bar extras: little moving scenes behind the bar above a game, and
+   effects that play around a button when you point at it (flowers, hearts and more).
+   Used by the site (index.html), by Settings previews and by the Theme Maker. */
+(function () {
+  "use strict";
+  if (window.InaboxBarFx) return;
+
+  // ---------- Small helpers ----------
+  function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const f1 = n => Math.round(n * 10) / 10;
+  const svg = (w, h, body, keep) => "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + h + "' viewBox='0 0 " + w + " " + h + "'" + (keep ? "" : " preserveAspectRatio='none'") + ">" + body + "</svg>") + "\")";
+
+  // A seamless ridge across a tile: the first and last points match so tiles join.
+  function ridge(w, h, o) {
+    const r = rng(o.seed), n = o.n, ys = [];
+    for (let i = 0; i < n; i++) ys.push(h * (o.lo + r() * (o.hi - o.lo)));
+    ys.push(ys[0]);
+    let d = "M0 " + h + " L0 " + f1(h - ys[0]);
+    for (let i = 1; i <= n; i++) {
+      const x = w * i / n, px = w * (i - 1) / n;
+      if (o.smooth) d += " C" + f1(px + w / n / 2) + " " + f1(h - ys[i - 1]) + " " + f1(x - w / n / 2) + " " + f1(h - ys[i]) + " " + f1(x) + " " + f1(h - ys[i]);
+      else { if (o.jag) { const mx = (px + x) / 2, my = h - (ys[i - 1] + ys[i]) / 2 + (r() - 0.5) * h * o.jag; d += " L" + f1(mx) + " " + f1(my); } d += " L" + f1(x) + " " + f1(h - ys[i]); }
+    }
+    return { d: d + " L" + w + " " + h + " Z", ys };
+  }
+  // Mountains drawn as separate peaks (with optional snow tops).
+  function peaks(w, h, o) {
+    const r = rng(o.seed); let body = "", caps = "";
+    const n = o.n, step = w / n;
+    for (let k = -1; k <= n; k++) {
+      const cx = (k + 0.5) * step + (r() - 0.5) * step * 0.4, ph = h * (o.lo + r() * (o.hi - o.lo)), half = step * (0.7 + r() * 0.5);
+      for (const off of [0, w]) {
+        const x = cx + off - (cx + off > w + half ? w : 0);
+        if (x - half > w || x + half < 0) continue;
+        body += "<path d='M" + f1(x - half) + " " + h + " L" + f1(x - half * 0.35) + " " + f1(h - ph * 0.62) + " L" + f1(x) + " " + f1(h - ph) + " L" + f1(x + half * 0.4) + " " + f1(h - ph * 0.55) + " L" + f1(x + half) + " " + h + " Z'/>";
+        if (o.caps && ph > h * 0.55) { const cy = h - ph, s = 0.26; caps += "<path d='M" + f1(x - half * s * 0.9) + " " + f1(cy + ph * s * 0.9) + " L" + f1(x) + " " + f1(cy) + " L" + f1(x + half * s) + " " + f1(cy + ph * s * 0.8) + " L" + f1(x + half * s * 0.3) + " " + f1(cy + ph * s * 0.6) + " L" + f1(x - half * s * 0.2) + " " + f1(cy + ph * s) + " Z'/>"; }
+      }
+    }
+    return "<g fill='" + o.fill + "'>" + body + "</g>" + (caps ? "<g fill='" + o.caps + "'>" + caps + "</g>" : "");
+  }
+  function pinesTile(w, h, o) {
+    const r = rng(o.seed); let x = -10, s = "";
+    while (x < w + 10) {
+      const th = h * (o.lo + r() * (o.hi - o.lo)), tw = th * 0.5;
+      for (const off of [0, -w, w]) {
+        const X = x + off; if (X < -tw || X > w + tw) continue;
+        s += "<path d='M" + f1(X) + " " + f1(h - th) + " L" + f1(X + tw * 0.32) + " " + f1(h - th * 0.62) + " L" + f1(X + tw * 0.18) + " " + f1(h - th * 0.62) + " L" + f1(X + tw / 2) + " " + f1(h - th * 0.22) + " L" + f1(X + tw * 0.08) + " " + f1(h - th * 0.22) + " L" + f1(X + tw * 0.08) + " " + h + " L" + f1(X - tw * 0.08) + " " + h + " L" + f1(X - tw * 0.08) + " " + f1(h - th * 0.22) + " L" + f1(X - tw / 2) + " " + f1(h - th * 0.22) + " L" + f1(X - tw * 0.18) + " " + f1(h - th * 0.62) + " L" + f1(X - tw * 0.32) + " " + f1(h - th * 0.62) + " Z'/>";
+      }
+      x += tw * (0.55 + r() * 0.6);
+    }
+    return "<g fill='" + o.fill + "'>" + s + "</g>";
+  }
+  function cityTiles(w, h, o) {
+    const r = rng(o.seed); let x = 0, b = "", lit = "", blink = "";
+    while (x < w) {
+      const bw = Math.min(w - x, 10 + Math.round(r() * 18)), bh = Math.round(h * (0.3 + r() * 0.7));
+      b += "<rect x='" + x + "' y='" + (h - bh) + "' width='" + (bw + 0.5) + "' height='" + bh + "'/>";
+      if (r() < 0.25) b += "<rect x='" + (x + bw / 2 - 0.5) + "' y='" + (h - bh - 4) + "' width='1' height='4'/>";
+      for (let wy = h - bh + 3; wy < h - 3; wy += 4) for (let wx = x + 2; wx < x + bw - 2; wx += 3) {
+        const v = r();
+        if (v < 0.22) lit += "<rect x='" + wx + "' y='" + wy + "' width='1.4' height='1.8'/>";
+        else if (v < 0.27) blink += "<rect x='" + wx + "' y='" + wy + "' width='1.4' height='1.8'/>";
+      }
+      x += bw + (r() < 0.2 ? 2 : 0);
+    }
+    return { body: "<g fill='" + o.fill + "'>" + b + "</g><g fill='" + o.win + "'>" + lit + "</g>", blink: "<g fill='" + o.win + "'>" + blink + "</g>" };
+  }
+  function dots(w, h, o) {
+    const r = rng(o.seed); let s = "";
+    for (let i = 0; i < o.n; i++) {
+      const x = r() * w, y = r() * h, rad = o.r0 + r() * (o.r1 - o.r0), a = (o.a0 + r() * (1 - o.a0)).toFixed(2), col = o.cols ? o.cols[Math.floor(r() * o.cols.length)] : o.fill;
+      s += "<circle cx='" + f1(x) + "' cy='" + f1(y) + "' r='" + rad.toFixed(2) + "' fill='" + col + "' opacity='" + a + "'/>";
+      if (o.glint && rad > o.r1 * 0.8) s += "<path d='M" + f1(x - 3) + " " + f1(y) + "h6M" + f1(x) + " " + f1(y - 3) + "v6' stroke='" + col + "' stroke-width='.5' opacity='.7'/>";
+    }
+    return s;
+  }
+  function wave(w, h, amp, fill, top) {
+    const y = top, q = w / 4;
+    return "<path d='M0 " + y + " Q" + q + " " + (y - amp) + " " + (q * 2) + " " + y + " T" + w + " " + y + " V" + h + " H0 Z' fill='" + fill + "'/>";
+  }
+
+  // ---------- Tiles ----------
+  const T = {};
+  T.farStars = svg(300, 50, dots(300, 50, { seed: 3, n: 30, r0: 0.35, r1: 0.8, a0: 0.35, fill: "#fff" }));
+  T.nearStars = svg(220, 50, dots(220, 50, { seed: 8, n: 9, r0: 0.8, r1: 1.4, a0: 0.6, cols: ["#ffffff", "#cfe0ff", "#ffe9b0"], glint: true }));
+  T.planet = svg(64, 64, "<defs><linearGradient id='p' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ffb36b'/><stop offset='1' stop-color='#7a3cff'/></linearGradient><clipPath id='f'><rect x='0' y='32' width='64' height='32'/></clipPath></defs><g transform='rotate(-14 32 32)'><ellipse cx='32' cy='32' rx='29' ry='7' fill='none' stroke='#ffd9a8' stroke-opacity='.4' stroke-width='2.2'/></g><circle cx='32' cy='32' r='15' fill='url(#p)'/><path d='M19 27c8 3 17 3 26-1M18 35c9 3 19 3 28-1' stroke='#fff' stroke-opacity='.18' stroke-width='2' fill='none'/><g transform='rotate(-14 32 32)'><ellipse cx='32' cy='32' rx='29' ry='7' fill='none' stroke='#ffd9a8' stroke-opacity='.85' stroke-width='2.2' clip-path='url(#f)'/></g>", true);
+  T.noise = svg(160, 160, "<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.4'/></filter><rect width='160' height='160' filter='url(#n)'/>", true);
+  T.waveBack = svg(160, 28, wave(160, 28, 7, "rgba(120,220,255,.22)", 12));
+  T.waveFront = svg(120, 18, wave(120, 18, 5, "rgba(3,24,44,.92)", 8));
+  T.bubbles = svg(140, 100, "<g fill='rgba(220,250,255,.08)' stroke='rgba(220,250,255,.55)' stroke-width='.8'><circle cx='20' cy='80' r='2.4'/><circle cx='64' cy='30' r='1.6'/><circle cx='100' cy='70' r='3'/><circle cx='118' cy='14' r='1.8'/><circle cx='44' cy='52' r='1.2'/></g>", true);
+  T.fish = svg(18, 10, "<path d='M0 5c3-4 9-5 13-1l5-4v10l-5-4c-4 4-10 3-13-1z' fill='#03182b' fill-opacity='.75'/>", true);
+  T.duskFar = svg(360, 30, peaks(360, 30, { seed: 5, n: 5, lo: 0.4, hi: 0.95, fill: "#6b2a6e" }));
+  T.duskNear = svg(260, 20, "<path d='" + ridge(260, 20, { seed: 2, n: 4, lo: 0.35, hi: 0.9, smooth: true }).d + "' fill='#2a0f33'/>");
+  T.birds = svg(60, 12, "<path d='M4 6q3-3 6 0q3-3 6 0M26 3q2-2 4 0q2-2 4 0M44 8q2.5-2.5 5 0q2.5-2.5 5 0' fill='none' stroke='#2a0f33' stroke-width='1.2' stroke-linecap='round'/>", true);
+  T.arcticMtn = svg(300, 26, peaks(300, 26, { seed: 11, n: 6, lo: 0.45, hi: 1, fill: "#2a4266", caps: "#dfeaff" }));
+  T.arcticStars = svg(260, 50, dots(260, 50, { seed: 21, n: 22, r0: 0.3, r1: 0.9, a0: 0.4, fill: "#fff" }));
+  T.pxClouds = svg(240, 50, "<g fill='#ffffff' fill-opacity='.16' shape-rendering='crispEdges'><path d='M20 10h16v4h6v4h-30v-4h8z'/><path d='M120 24h12v3h5v4h-24v-4h7z'/><path d='M190 6h10v3h4v3h-20v-3h6z'/></g>", true);
+  T.pxHills = svg(200, 16, "<path d='M0 16V12h20V8h16V4h18v4h14v4h24V6h22V2h20v4h16v6h22V9h28v3h0V16z' fill='#3b2a7a' shape-rendering='crispEdges'/>", false);
+  T.pxGround = svg(16, 6, "<rect width='16' height='6' fill='#5a3aa8'/><path d='M0 0h16M0 3h16M8 0v3M0 3v3M15.5 3v3' stroke='#1b1035' stroke-width='.8' shape-rendering='crispEdges'/>", false);
+  T.pxCoins = svg(180, 50, "<g shape-rendering='crispEdges'><path d='M30 12h4v1h1v6h-1v1h-4v-1h-1v-6h1z' fill='#ffd23f'/><path d='M31 13h1v6h-1z' fill='#fff6b0'/><path d='M110 26h4v1h1v6h-1v1h-4v-1h-1v-6h1z' fill='#ffd23f'/><path d='M111 27h1v6h-1z' fill='#fff6b0'/><path d='M150 8h4v1h1v6h-1v1h-4v-1h-1v-6h1z' fill='#ffd23f'/></g>", true);
+  T.synthSun = svg(60, 60, "<defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffe14d'/><stop offset='1' stop-color='#ff3d81'/></linearGradient></defs><circle cx='30' cy='30' r='28' fill='url(#s)'/><g fill='#000'><rect y='33' width='60' height='2'/><rect y='39' width='60' height='3'/><rect y='46' width='60' height='4'/><rect y='53' width='60' height='5'/></g>", true);
+  T.forestFar = svg(240, 30, pinesTile(240, 30, { seed: 4, lo: 0.5, hi: 0.95, fill: "#1d4a46" }));
+  T.forestNear = svg(200, 26, pinesTile(200, 26, { seed: 9, lo: 0.6, hi: 1, fill: "#05120f" }));
+  T.fireflies = svg(220, 50, dots(220, 50, { seed: 14, n: 7, r0: 0.9, r1: 1.4, a0: 0.7, fill: "#d8ff6a" }));
+  const cityFar = cityTiles(300, 34, { seed: 3, fill: "#2a2d5c", win: "rgba(255,213,106,.35)" });
+  const cityNear = cityTiles(260, 28, { seed: 7, fill: "#0c0e22", win: "#ffd56a" });
+  T.cityFar = svg(300, 34, cityFar.body);
+  T.cityNear = svg(260, 28, cityNear.body);
+  T.cityBlink = svg(260, 28, cityNear.blink);
+  T.snowHills = svg(300, 22, "<path d='" + ridge(300, 22, { seed: 6, n: 3, lo: 0.35, hi: 0.85, smooth: true }).d + "' fill='#e8f1ff'/>" + pinesTile(300, 22, { seed: 2, lo: 0.25, hi: 0.5, fill: "#2b4a75" }).replace(/<path/g, "<path opacity='.85'"));
+  T.snowFar = svg(120, 60, dots(120, 60, { seed: 31, n: 16, r0: 0.5, r1: 0.9, a0: 0.5, fill: "#fff" }), true);
+  T.snowNear = svg(90, 50, dots(90, 50, { seed: 33, n: 6, r0: 1.1, r1: 1.7, a0: 0.75, fill: "#fff" }), true);
+  T.cloudsSoft = svg(280, 30, "<g fill='#fff'><ellipse cx='40' cy='16' rx='22' ry='7' opacity='.9'/><ellipse cx='56' cy='12' rx='12' ry='7' opacity='.9'/><ellipse cx='170' cy='9' rx='18' ry='5' opacity='.75'/><ellipse cx='182' cy='6' rx='9' ry='5' opacity='.75'/><ellipse cx='240' cy='20' rx='14' ry='4' opacity='.6'/></g>", true);
+  T.meadowHills = svg(300, 18, "<path d='" + ridge(300, 18, { seed: 12, n: 3, lo: 0.4, hi: 0.95, smooth: true }).d + "' fill='#79c96f'/>");
+  (function () {
+    const r = rng(40); let g = "", fl = "";
+    for (let x = 0; x < 120; x += 2.2) { const hh = 3 + r() * 5; g += "<path d='M" + f1(x) + " 12 q" + f1((r() - 0.5) * 2) + " " + f1(-hh / 2) + " " + f1((r() - 0.5) * 3) + " " + f1(-hh) + "' />"; }
+    const cols = ["#ff7eb6", "#ffe066", "#ffffff", "#b18cff"];
+    for (let i = 0; i < 9; i++) { const x = r() * 116 + 2, y = 4 + r() * 4; fl += "<circle cx='" + f1(x) + "' cy='" + f1(y) + "' r='1.3' fill='" + cols[i % 4] + "'/><circle cx='" + f1(x) + "' cy='" + f1(y) + "' r='.5' fill='#f5a623'/>"; }
+    T.grass = svg(120, 12, "<g stroke='#3f9a46' stroke-width='1' fill='none' stroke-linecap='round'>" + g + "</g>" + fl + "<rect y='10.5' width='120' height='1.5' fill='#3f9a46'/>");
+  })();
+  T.rainClouds = svg(260, 24, "<path d='" + ridge(260, 24, { seed: 17, n: 7, lo: 0.3, hi: 0.8, smooth: true }).d + "' fill='#3a4656' transform='translate(0 24) scale(1 -1)'/>");
+  T.rainFar = svg(60, 50, (function () { const r = rng(5); let s = ""; for (let i = 0; i < 9; i++) { const x = r() * 60, y = r() * 50; s += "<path d='M" + f1(x) + " " + f1(y) + "l-1.5 7'/>"; } return "<g stroke='rgba(170,200,230,.35)' stroke-width='.7'>" + s + "</g>"; })(), true);
+  T.rainNear = svg(80, 50, (function () { const r = rng(9); let s = ""; for (let i = 0; i < 6; i++) { const x = r() * 80, y = r() * 50; s += "<path d='M" + f1(x) + " " + f1(y) + "l-2 10'/>"; } return "<g stroke='rgba(190,215,240,.55)' stroke-width='1'>" + s + "</g>"; })(), true);
+
+  // ---------- Scenes ----------
+  // Each scene is a .pbx box behind the bar's buttons, holding up to six layers (.l1 … .l6).
+  const SCENES = [
+    ["none", "None"], ["space", "Outer space"], ["tv", "Old TV"], ["sea", "Under the sea"], ["dusk", "Sunset hills"],
+    ["arctic", "Northern lights"], ["pixels", "Pixel world"], ["synth", "Retro grid"], ["forest", "Night forest"],
+    ["city", "City at night"], ["snow", "Snowfall"], ["meadow", "Sunny meadow"], ["rain", "Rainy day"]
+  ];
+  const SCENE_LAYERS = { space: 5, tv: 5, sea: 5, dusk: 5, arctic: 3, pixels: 4, synth: 3, forest: 4, city: 4, snow: 3, meadow: 4, rain: 4 };
+  // Built-in Game bar styles that carry a scene.
+  const STYLE_SCENES = { stars: "space", crt: "tv", ocean: "sea", sunset: "dusk", aurora: "arctic", arcade: "pixels", synth: "synth", forest: "forest", city: "city", snowy: "snow", meadow: "meadow", rainy: "rain" };
+
+  const slide = (tile, tw, h, dur, extra) => "background:" + tile + " repeat-x left bottom / " + tw + "px 100%; --tw:" + tw + "px; width:calc(100% + " + tw + "px); height:" + h + "; bottom:0; top:auto; animation:pbxSlide " + dur + "s linear infinite" + (extra ? ", " + extra : "") + ";";
+  const S = ".pbx[data-scene=";
+  const CSS = `
+  .pbx { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; border-radius:inherit; contain:strict; }
+  .pbx > b { position:absolute; left:0; top:0; width:100%; height:100%; display:block; will-change:transform; }
+  @keyframes pbxSlide { to { transform:translateX(calc(-1 * var(--tw))); } }
+  @keyframes pbxFall { to { transform:translateY(var(--th)); } }
+  @keyframes pbxRise { to { transform:translateY(calc(-1 * var(--th))); } }
+  @keyframes pbxCross { from { transform:translateX(-40px); } to { transform:translateX(100%); } }
+  @keyframes pbxTwinkle { from { opacity:.45; } to { opacity:1; } }
+  @keyframes pbxFloat { 0%,100% { translate:0 0; } 50% { translate:0 -3px; } }
+  @keyframes pbxDrift { 0% { transform:translateX(-8%) scaleY(1); } 50% { transform:translateX(6%) scaleY(1.25); } 100% { transform:translateX(-3%) scaleY(.9); } }
+
+  ${S}space] .l1 { ${slide(T.farStars, 300, "100%", 140)} }
+  ${S}space] .l2 { ${slide(T.nearStars, 220, "100%", 60, "pbxTwinkle 2.6s ease-in-out infinite alternate")} }
+  ${S}space] .l3 { inset:-30% -10%; width:auto; height:auto; background:radial-gradient(30% 90% at 28% 60%, rgba(139,92,246,.32), transparent 70%), radial-gradient(26% 80% at 58% 30%, rgba(45,212,191,.18), transparent 70%); filter:blur(6px); animation:pbxDrift 26s ease-in-out infinite alternate; }
+  ${S}space] .l4 { left:44%; right:auto; top:auto; bottom:-22px; width:64px; height:64px; background:${T.planet} center / contain no-repeat; animation:pbxFloat 7s ease-in-out infinite; }
+  ${S}space] .l5 { left:18%; top:6px; width:64px; height:1.5px; border-radius:2px; background:linear-gradient(270deg, #fff, rgba(255,255,255,0)); opacity:0; rotate:20deg; animation:pbxShoot 9s ease-in infinite 2s; }
+  @keyframes pbxShoot { 0%, 86% { opacity:0; transform:translateX(0); } 88% { opacity:1; } 96% { opacity:0; transform:translateX(240px); } 100% { opacity:0; transform:translateX(240px); } }
+  .pb-thumb ${S}space] .l4 { width:30px; height:30px; bottom:-10px; }
+
+  ${S}tv] { animation:pbxFlicker 6s steps(1) infinite; }
+  @keyframes pbxFlicker { 0%,100% { opacity:1; } 91% { opacity:.6; } 93% { opacity:1; } 95% { opacity:.75; } }
+  ${S}tv] .l1 { background:repeating-linear-gradient(90deg, rgba(255,70,70,.07) 0 1px, rgba(70,255,140,.07) 1px 2px, rgba(80,130,255,.07) 2px 3px); }
+  ${S}tv] .l2 { top:-8px; height:calc(100% + 16px); background:repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px); animation:pbxScan 1.2s linear infinite; }
+  @keyframes pbxScan { to { transform:translateY(3px); } }
+  ${S}tv] .l3 { inset:-80px; width:auto; height:auto; background:${T.noise}; opacity:.13; mix-blend-mode:screen; animation:pbxNoise .6s steps(1) infinite; }
+  @keyframes pbxNoise { 0% { transform:translate(0,0); } 20% { transform:translate(-31px,17px); } 40% { transform:translate(23px,-41px); } 60% { transform:translate(-47px,-9px); } 80% { transform:translate(11px,37px); } }
+  ${S}tv] .l4 { height:45%; background:linear-gradient(180deg, transparent, rgba(190,255,215,.12), transparent); animation:pbxBand 5.5s linear infinite; }
+  @keyframes pbxBand { from { transform:translateY(-110%); } to { transform:translateY(240%); } }
+  ${S}tv] .l5 { box-shadow:inset 0 0 22px 6px rgba(0,0,0,.75); border-radius:inherit; }
+  ${S}tv] .l5::after { content:""; position:absolute; left:0; right:0; bottom:0; height:3px; opacity:.55; background:linear-gradient(90deg, #c0c0c0 0 14.3%, #c0c000 0 28.6%, #00c0c0 0 42.9%, #00c000 0 57.2%, #c000c0 0 71.5%, #c00000 0 85.8%, #0000c0 0); }
+
+  ${S}sea] .l1 { left:-30px; width:calc(100% + 60px); background:repeating-linear-gradient(105deg, rgba(180,240,255,.10) 0 14px, transparent 14px 46px); -webkit-mask-image:linear-gradient(180deg,#000,transparent 85%); mask-image:linear-gradient(180deg,#000,transparent 85%); animation:pbxSway 9s ease-in-out infinite alternate; }
+  @keyframes pbxSway { from { transform:translateX(-18px); } to { transform:translateX(18px); } }
+  ${S}sea] .l2 { ${slide(T.waveBack, 160, "58%", 26)} }
+  ${S}sea] .l3 { ${slide(T.waveFront, 120, "32%", 15)} animation-direction:reverse; }
+  ${S}sea] .l4 { --th:100px; height:calc(100% + 100px); background:${T.bubbles} 0 0 / 140px 100px repeat; animation:pbxRise 10s linear infinite; }
+  ${S}sea] .l5 { top:48%; height:10px; background:${T.fish} 0 center / 18px 10px no-repeat; animation:pbxCross 24s linear infinite; }
+
+  ${S}dusk] .l5 { background:radial-gradient(34% 120% at 48% 110%, rgba(255,170,90,.5), transparent 70%); }
+  ${S}dusk] .l1 { left:46%; right:auto; top:auto; bottom:-24px; width:58px; height:58px; border-radius:50%; background:linear-gradient(#ffe36e, #ff7a59); -webkit-mask-image:linear-gradient(180deg,#000 0 50%, transparent 50% 55%, #000 55% 63%, transparent 63% 68%, #000 68% 76%, transparent 76% 81%, #000 81%); mask-image:linear-gradient(180deg,#000 0 50%, transparent 50% 55%, #000 55% 63%, transparent 63% 68%, #000 68% 76%, transparent 76% 81%, #000 81%); }
+  ${S}dusk] .l2 { ${slide(T.duskFar, 360, "62%", 160)} opacity:.9; }
+  ${S}dusk] .l3 { ${slide(T.duskNear, 260, "36%", 80)} }
+  ${S}dusk] .l4 { top:16%; height:12px; background:${T.birds} 0 center / 60px 12px no-repeat; animation:pbxCross 34s linear infinite; }
+  .pb-thumb ${S}dusk] .l1 { width:30px; height:30px; bottom:-12px; }
+
+  ${S}arctic] .l1 { background:${T.arcticStars} 0 0 / 260px 50px repeat-x; animation:pbxTwinkle 3s ease-in-out infinite alternate; }
+  ${S}arctic] .l2 { inset:-60% -10%; width:auto; height:auto; background:radial-gradient(40% 120% at 20% 50%, rgba(45,212,191,.55), transparent 70%), radial-gradient(35% 120% at 55% 50%, rgba(139,92,246,.5), transparent 70%), radial-gradient(35% 120% at 85% 50%, rgba(34,197,94,.45), transparent 70%); -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 3px, rgba(0,0,0,.55) 3px 7px); mask-image:repeating-linear-gradient(90deg,#000 0 3px, rgba(0,0,0,.55) 3px 7px); filter:blur(5px); animation:pbxDrift 14s ease-in-out infinite alternate; }
+  ${S}arctic] .l3 { ${slide(T.arcticMtn, 300, "54%", 180)} }
+
+  ${S}pixels] .l1 { ${slide(T.pxClouds, 240, "100%", 70)} image-rendering:pixelated; }
+  ${S}pixels] .l2 { ${slide(T.pxHills, 200, "34%", 45)} bottom:6px; }
+  ${S}pixels] .l3 { ${slide(T.pxGround, 16, "6px", 1.4)} }
+  ${S}pixels] .l4 { ${slide(T.pxCoins, 180, "100%", 30, "pbxFloat 1.6s steps(2) infinite")} }
+  .pb-thumb ${S}pixels] .l3 { height:3px; } .pb-thumb ${S}pixels] .l2 { bottom:3px; }
+
+  ${S}synth] .l1 { left:45%; right:auto; top:auto; bottom:28%; width:46px; height:46px; background:${T.synthSun} center / contain no-repeat; filter:drop-shadow(0 0 10px rgba(255,61,129,.6)); }
+  ${S}synth] .l2 { top:auto; bottom:0; height:30%; perspective:30px; overflow:hidden; background:linear-gradient(180deg, #2a0640, #14002b); border-top:1px solid #ff3ec8; box-shadow:0 -2px 12px rgba(255,62,200,.6); }
+  ${S}synth] .l2::before { content:""; position:absolute; left:-50%; right:-50%; top:-100%; bottom:0; transform-origin:50% 100%; transform:rotateX(55deg); background:linear-gradient(90deg, rgba(62,232,255,.8) 1px, transparent 1px) 0 0 / 22px 100%, linear-gradient(0deg, rgba(62,232,255,.8) 1px, transparent 1px) 0 0 / 100% 10px; animation:pbxGrid 1s linear infinite; }
+  @keyframes pbxGrid { from { background-position:0 0, 0 0; } to { background-position:0 0, 0 10px; } }
+  ${S}synth] .l3 { background:${T.farStars} 0 0 / 300px 50px repeat-x; opacity:.6; height:70%; }
+  .pb-thumb ${S}synth] .l1 { width:24px; height:24px; }
+
+  ${S}forest] .l1 { left:40%; right:auto; top:6px; width:13px; height:13px; border-radius:50%; background:#f4f1d0; box-shadow:0 0 14px 3px rgba(244,241,208,.35); }
+  ${S}forest] .l2 { ${slide(T.forestFar, 240, "72%", 170)} opacity:.85; }
+  ${S}forest] .l3 { ${slide(T.forestNear, 200, "56%", 90)} }
+  ${S}forest] .l4 { ${slide(T.fireflies, 220, "100%", 60, "pbxTwinkle 1.8s ease-in-out infinite alternate")} filter:drop-shadow(0 0 3px #d8ff6a); }
+
+  ${S}city] .l1 { left:38%; right:auto; top:5px; width:12px; height:12px; border-radius:50%; background:#fffbea; box-shadow:0 0 12px 3px rgba(255,251,234,.3); }
+  ${S}city] .l2 { ${slide(T.cityFar, 300, "78%", 220)} }
+  ${S}city] .l3 { ${slide(T.cityNear, 260, "62%", 120)} }
+  ${S}city] .l4 { ${slide(T.cityBlink, 260, "62%", 120, "pbxTwinkle 1.3s steps(2) infinite alternate")} }
+
+  ${S}snow] .l1 { ${slide(T.snowHills, 300, "42%", 200)} }
+  ${S}snow] .l2 { --th:60px; top:-60px; height:calc(100% + 60px); background:${T.snowFar} 0 0 / 120px 60px repeat; animation:pbxFall 6s linear infinite; }
+  ${S}snow] .l3 { --th:50px; top:-50px; height:calc(100% + 50px); background:${T.snowNear} 0 0 / 90px 50px repeat; animation:pbxFall 3.4s linear infinite; }
+
+  ${S}meadow] .l1 { left:46%; right:auto; top:-16px; width:38px; height:38px; border-radius:50%; background:#ffe066; box-shadow:0 0 18px 6px rgba(255,224,102,.55); }
+  ${S}meadow] .l2 { ${slide(T.cloudsSoft, 280, "70%", 90)} top:0; bottom:auto; }
+  ${S}meadow] .l3 { ${slide(T.meadowHills, 300, "34%", 260)} }
+  ${S}meadow] .l4 { ${slide(T.grass, 120, "12px", 200)} }
+  .pb-thumb ${S}meadow] .l4 { height:7px; } .pb-thumb ${S}meadow] .l1 { width:20px; height:20px; top:-8px; }
+
+  ${S}rain] .l1 { ${slide(T.rainClouds, 260, "48%", 90)} top:0; bottom:auto; }
+  ${S}rain] .l2 { --th:50px; top:-50px; height:calc(100% + 50px); background:${T.rainFar} 0 0 / 60px 50px repeat; animation:pbxFall .5s linear infinite; }
+  ${S}rain] .l3 { --th:50px; top:-50px; height:calc(100% + 50px); background:${T.rainNear} 0 0 / 80px 50px repeat; animation:pbxFall .34s linear infinite; }
+  ${S}rain] .l4 { background:rgba(220,235,255,.9); opacity:0; animation:pbxFlash 11s linear infinite 3s; }
+  @keyframes pbxFlash { 0%, 93% { opacity:0; } 94% { opacity:.32; } 95% { opacity:0; } 96.5% { opacity:.2; } 98% { opacity:0; } }
+
+  .pbx[data-still] *, .pbx[data-still] { animation-play-state:paused !important; }
+
+  /* Effects around a button */
+  #pbfx-layer { position:fixed; inset:0; z-index:2147483000; pointer-events:none; overflow:hidden; contain:strict; }
+  .pbfx-p { position:absolute; left:0; top:0; width:16px; height:16px; margin:-8px 0 0 -8px; display:block; will-change:transform, opacity; }
+  .pbfx-p svg { display:block; width:100%; height:100%; overflow:visible; }
+  .pbfx-p.glowy { filter:drop-shadow(0 0 4px currentColor); }
+  [data-pbm] .game-player-action, [data-pbm] > .pb-hov { transition:translate .2s cubic-bezier(.2,.8,.2,1), scale .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, background-color .15s ease; }
+  [data-pbm="lift"] .game-player-action:is(:hover, :focus-visible), [data-pbm="lift"] > .pb-hov:is(:hover, :focus-visible) { translate:0 -2px; }
+  [data-pbm="grow"] .game-player-action:is(:hover, :focus-visible), [data-pbm="grow"] > .pb-hov:is(:hover, :focus-visible) { scale:1.07; }
+  [data-pbm="glow"] .game-player-action:is(:hover, :focus-visible), [data-pbm="glow"] > .pb-hov:is(:hover, :focus-visible) { box-shadow:0 0 0 1px var(--pbh-c, #7cf3ff), 0 0 16px var(--pbh-c, #7cf3ff) !important; }
+  [data-pbm="wiggle"] .game-player-action:is(:hover, :focus-visible), [data-pbm="wiggle"] > .pb-hov:is(:hover, :focus-visible) { animation:pbmWiggle .5s ease-in-out; }
+  [data-pbm="jelly"] .game-player-action:is(:hover, :focus-visible), [data-pbm="jelly"] > .pb-hov:is(:hover, :focus-visible) { animation:pbmJelly .55s ease-out; }
+  [data-pbm="bounce"] .game-player-action:is(:hover, :focus-visible), [data-pbm="bounce"] > .pb-hov:is(:hover, :focus-visible) { animation:pbmBounce .6s ease-out; }
+  [data-pbm="spin"] .game-player-action::before, [data-pbm="spin"] > .pb-hov::before { transition:rotate .5s cubic-bezier(.2,.8,.2,1); }
+  [data-pbm="spin"] .game-player-action:is(:hover, :focus-visible)::before, [data-pbm="spin"] > .pb-hov:is(:hover, :focus-visible)::before { rotate:360deg; }
+  [data-pbm="spin"] > .pb-hov:is(:hover, :focus-visible) { animation:pbmSpinIn .5s ease-out; }
+  @keyframes pbmWiggle { 20% { rotate:-6deg; } 40% { rotate:5deg; } 60% { rotate:-3deg; } 80% { rotate:2deg; } 100% { rotate:0deg; } }
+  @keyframes pbmJelly { 30% { scale:1.14 .86; } 50% { scale:.92 1.08; } 70% { scale:1.04 .97; } 100% { scale:1 1; } }
+  @keyframes pbmBounce { 30% { translate:0 -5px; } 55% { translate:0 0; } 75% { translate:0 -2px; } 100% { translate:0 0; } }
+  @keyframes pbmSpinIn { from { rotate:-12deg; } to { rotate:0deg; } }
+
+  @media (prefers-reduced-motion:reduce) {
+    .pbx, .pbx * { animation:none !important; }
+    .pbx > b { will-change:auto; }
+    [data-pbm] .game-player-action:is(:hover, :focus-visible), [data-pbm] > .pb-hov:is(:hover, :focus-visible) { animation:none !important; translate:none !important; scale:none !important; rotate:none !important; }
+    [data-pbm] .game-player-action::before, [data-pbm] > .pb-hov::before { rotate:none !important; }
+  }`;
+
+  // ---------- Hover effects ----------
+  const SHAPES = {
+    flower: ["Flower", "<g fill='currentColor'>" + [0, 72, 144, 216, 288].map(a => "<ellipse cx='12' cy='6.3' rx='3.7' ry='5.2' transform='rotate(" + a + " 12 12)'/>").join("") + "</g><circle cx='12' cy='12' r='3.3' style='fill:var(--c2,#ffd23f)'/>"],
+    butterfly: ["Butterfly", "<path fill='currentColor' d='M12 12C9 5 3 2.5 3 8s4 5.2 9 4zM12 12c3-7 9-9.5 9-4s-4 5.2-9 4zM12 12c-3 2.5-7.5 4.5-6.5 7.5S10.5 18.5 12 12zM12 12c3 2.5 7.5 4.5 6.5 7.5S13.5 18.5 12 12z'/><rect x='11.3' y='7' width='1.4' height='11' rx='.7' style='fill:var(--c2,#3a2a1a)'/>"],
+    heart: ["Heart", "<path fill='currentColor' d='M12 21s-7.6-4.6-9.6-9.2C.9 8.4 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.3 1.8-2.1 3.3-3.3 5.4-3.3 3.6 0 5.7 3.9 4.2 7.3C19.6 16.4 12 21 12 21z'/>"],
+    star: ["Star", "<path fill='currentColor' d='M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.2 1.3-6.6-4.9-4.5 6.6-.8z'/>"],
+    sparkle: ["Sparkle", "<path fill='currentColor' d='M12 2C12.8 8 16 11.2 22 12 16 12.8 12.8 16 12 22 11.2 16 8 12.8 2 12 8 11.2 11.2 8 12 2z'/>"],
+    bubble: ["Bubble", "<circle cx='12' cy='12' r='9' fill='currentColor' fill-opacity='.12' stroke='currentColor' stroke-width='1.6'/><circle cx='8.6' cy='8.6' r='2.1' fill='currentColor' fill-opacity='.85'/>"],
+    leaf: ["Leaf", "<path fill='currentColor' d='M20 4C9 4 4 9 4 20c11 0 16-5 16-16z'/><path d='M5 19L15.5 8.5' stroke='rgba(0,0,0,.28)' stroke-width='1.3' fill='none'/>"],
+    petal: ["Petal", "<path fill='currentColor' d='M12 3c4.5 4 5.5 9.5 0 18-5.5-8.5-4.5-14 0-18z'/>"],
+    snow: ["Snowflake", "<g stroke='currentColor' stroke-width='1.9' stroke-linecap='round' fill='none'><path d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10'/><path d='M9.5 3.8L12 6.3l2.5-2.5M9.5 20.2L12 17.7l2.5 2.5'/></g>"],
+    note: ["Music note", "<path fill='currentColor' d='M9 18.5a3 3 0 1 1-2-2.8V4.8l12-2.3v12.2a3 3 0 1 1-2-2.8V7l-8 1.5z'/>"],
+    coin: ["Coin", "<circle cx='12' cy='12' r='9.5' fill='currentColor'/><circle cx='12' cy='12' r='6.3' fill='none' stroke='rgba(0,0,0,.25)' stroke-width='1.6'/><path d='M12 8.5v7' stroke='rgba(255,255,255,.7)' stroke-width='1.8' stroke-linecap='round'/>"],
+    confetti: ["Confetti", "<rect x='8' y='3' width='8' height='18' rx='1.5' fill='currentColor'/>"],
+    ember: ["Spark", "<circle cx='12' cy='12' r='5' fill='currentColor'/>"],
+    bolt: ["Lightning", "<path fill='currentColor' d='M13.5 2L4 14h7l-1.5 8L19 10h-7z'/>"],
+    pixel: ["Pixel", "<rect x='5' y='5' width='14' height='14' fill='currentColor'/>"],
+    smile: ["Smiley", "<circle cx='12' cy='12' r='10' fill='currentColor'/><circle cx='8.6' cy='10' r='1.4' fill='#1b1b1b'/><circle cx='15.4' cy='10' r='1.4' fill='#1b1b1b'/><path d='M7.8 14c2.3 2.8 6.1 2.8 8.4 0' stroke='#1b1b1b' stroke-width='1.6' fill='none' stroke-linecap='round'/>"]
+  };
+  const MOTIONS = [["pop", "Pop out"], ["ring", "Ring around"], ["rise", "Float up"], ["fall", "Fall down"], ["orbit", "Circle around"], ["burst", "Big burst"]];
+  const MOVES = [["none", "Stay still"], ["lift", "Lift up"], ["grow", "Grow"], ["wiggle", "Wiggle"], ["jelly", "Jelly"], ["bounce", "Bounce"], ["glow", "Glow"], ["spin", "Spin the icon"]];
+  const P = (shapes, colors, count, motion, move, extra) => Object.assign({ shapes, colors, count, size: 1, motion, move, c2: "#ffd23f" }, extra || {});
+  const HOVERS = [
+    ["none", "None", P([], ["#ffffff"], 0, "pop", "none")],
+    ["flowers", "Flowers", P(["flower"], ["#ff7eb6", "#ffffff", "#b18cff"], 7, "pop", "grow")],
+    ["garden", "Garden", P(["flower", "butterfly", "leaf"], ["#ff9ad0", "#ffe066", "#7ee08a"], 8, "pop", "lift", { c2: "#ffb703" })],
+    ["sparkles", "Sparkles", P(["sparkle"], ["#fff6b0", "#ffffff", "#7ee7ff"], 8, "ring", "glow")],
+    ["hearts", "Hearts", P(["heart"], ["#ff5c8a", "#ff9ab8", "#ff2e63"], 5, "rise", "jelly")],
+    ["stars", "Stars", P(["star"], ["#ffd23f", "#ffffff", "#ffb703"], 6, "pop", "lift")],
+    ["bubbles", "Bubbles", P(["bubble"], ["#bdf3ff", "#7ee7ff", "#ffffff"], 6, "rise", "bounce")],
+    ["confetti", "Confetti", P(["confetti", "pixel"], ["#ff5c8a", "#3ee0c8", "#ffe14d", "#7a5cff", "#4ddc6a"], 14, "burst", "jelly")],
+    ["leaves", "Falling leaves", P(["leaf"], ["#f08a24", "#c2371b", "#ffc93c"], 5, "fall", "wiggle")],
+    ["snow", "Snowflakes", P(["snow"], ["#ffffff", "#cfe8ff"], 6, "fall", "none")],
+    ["notes", "Music notes", P(["note"], ["#c9a6ff", "#7ee7ff", "#ff9ad0"], 4, "rise", "wiggle")],
+    ["coins", "Coins", P(["coin"], ["#ffd23f", "#ffc300"], 5, "rise", "bounce")],
+    ["embers", "Embers", P(["ember"], ["#ff9a3c", "#ffd23f", "#ff5a1f"], 9, "rise", "glow", { size: 0.55 })],
+    ["orbit", "Orbiting stars", P(["star", "sparkle"], ["#ffe066", "#ffffff", "#7ee7ff"], 6, "orbit", "spin", { size: 0.8 })],
+    ["zap", "Zap", P(["bolt"], ["#ffe14d", "#7ee7ff"], 4, "pop", "bounce")],
+    ["smiles", "Smileys", P(["smile"], ["#ffd23f"], 5, "rise", "jelly")],
+    ["lift", "Just lift", P([], ["#ffffff"], 0, "pop", "lift")],
+    ["glow", "Just glow", P([], ["#7cf3ff"], 0, "pop", "glow")],
+    ["wiggle", "Just wiggle", P([], ["#ffffff"], 0, "pop", "wiggle")],
+    ["jelly", "Just jelly", P([], ["#ffffff"], 0, "pop", "jelly")]
+  ];
+  const HOVER_IDS = HOVERS.map(h => h[0]);
+  const isColor = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+  function cleanHover(raw) {
+    const d = raw && typeof raw === "object" ? raw : {};
+    const num = (v, def, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+    return {
+      on: d.on === true,
+      shapes: (Array.isArray(d.shapes) ? d.shapes : []).filter(s => Object.hasOwn(SHAPES, s)).slice(0, 6),
+      colors: (Array.isArray(d.colors) ? d.colors : []).filter(isColor).slice(0, 5),
+      count: Math.round(num(d.count, 6, 0, 16)), size: num(d.size, 1, 0.4, 2.2),
+      motion: MOTIONS.some(m => m[0] === d.motion) ? d.motion : "pop",
+      move: MOVES.some(m => m[0] === d.move) ? d.move : "none",
+      c2: isColor(d.c2) ? d.c2 : "#ffd23f"
+    };
+  }
+  function hoverDef(key) { const h = HOVERS.find(x => x[0] === key); return h ? cleanHover(h[2]) : cleanHover(HOVERS[0][2]); }
+  const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function ensureCss() {
+    if (document.getElementById("pbfx-css")) return;
+    const st = document.createElement("style"); st.id = "pbfx-css"; st.textContent = CSS; document.head.appendChild(st);
+  }
+  function fxLayer(el) {
+    let l = document.getElementById("pbfx-layer");
+    if (!l) {
+      l = document.createElement("div"); l.id = "pbfx-layer"; l.setAttribute("aria-hidden", "true");
+      // Inline and important: some page-wide rules would otherwise pin it under the game.
+      ["position:fixed", "inset:0", "z-index:2147483647", "pointer-events:none", "overflow:hidden", "contain:strict", "transform:none", "margin:0"].forEach(d => { const [k, v] = d.split(":"); l.style.setProperty(k, v, "important"); });
+    }
+    // Stay on top of whatever is in the browser's top layer (fullscreen shells, open dialogs).
+    // While a game is open the page hides everything outside the player, so live inside it then.
+    const host = document.fullscreenElement || (el && el.closest("#game-player-modal")) || document.body;
+    if (l.parentNode !== host) host.appendChild(l);
+    return l;
+  }
+  // Plays the effect around element el. def comes from hoverDef() or a made theme.
+  function play(el, def) {
+    if (!el || !def || !def.count || !def.shapes.length || reduced()) return;
+    const t = performance.now(); if (el._pbfxT && t - el._pbfxT < 420) return; el._pbfxT = t;
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    const layer = fxLayer(el), cx = r.left + r.width / 2, cy = r.top + r.height / 2, rx = r.width / 2, ry = r.height / 2;
+    const cols = def.colors.length ? def.colors : ["#ffffff"], n = def.count;
+    for (let i = 0; i < n; i++) {
+      const shape = def.shapes[i % def.shapes.length], s = document.createElement("span");
+      s.className = "pbfx-p" + (shape === "ember" || shape === "sparkle" ? " glowy" : "");
+      s.style.color = cols[i % cols.length]; s.style.setProperty("--c2", def.c2 || "#ffd23f");
+      const size = (14 + Math.random() * 8) * def.size; s.style.width = s.style.height = size.toFixed(1) + "px"; s.style.margin = (-size / 2).toFixed(1) + "px 0 0 " + (-size / 2).toFixed(1) + "px";
+      s.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'>" + SHAPES[shape][1] + "</svg>";
+      layer.appendChild(s);
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.6, spin = (Math.random() - 0.5) * 220;
+      const edge = ang => [cx + Math.cos(ang) * (rx + 2), cy + Math.sin(ang) * (ry + 2)];
+      let frames, dur = 760 + Math.random() * 260, delay = 0, easing = "cubic-bezier(.2,.8,.2,1)";
+      const tf = (x, y, sc, rot) => "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + sc + ") rotate(" + rot.toFixed(0) + "deg)";
+      if (def.motion === "pop" || def.motion === "burst") {
+        const [x0, y0] = edge(a), far = (def.motion === "burst" ? 38 : 20) + Math.random() * 16;
+        const x1 = x0 + Math.cos(a) * far, y1 = y0 + Math.sin(a) * far + (def.motion === "burst" ? 14 : 0);
+        frames = [{ transform: tf(x0, y0, 0, 0), opacity: 1 }, { transform: tf((x0 + x1) / 2, (y0 + y1) / 2, 1, spin * 0.5), opacity: 1, offset: 0.4 }, { transform: tf(x1, y1, 0.6, spin), opacity: 0 }];
+      } else if (def.motion === "ring") {
+        const [x0, y0] = edge(a), x1 = x0 + Math.cos(a) * 8, y1 = y0 + Math.sin(a) * 8;
+        delay = i * 35; dur = 620;
+        frames = [{ transform: tf(x0, y0, 0, 0), opacity: 1 }, { transform: tf(x1, y1, 1, 45), opacity: 1, offset: 0.45 }, { transform: tf(x1, y1, 0, 90), opacity: 0 }];
+      } else if (def.motion === "rise") {
+        const x0 = r.left + Math.random() * r.width, y0 = r.bottom + 6, sway = (Math.random() - 0.5) * 26, up = r.height + 14 + Math.random() * 18;
+        delay = i * 60; dur = 1000 + Math.random() * 400; easing = "ease-out";
+        frames = [{ transform: tf(x0, y0, 0.3, 0), opacity: 0 }, { transform: tf(x0 + sway * 0.3, y0 - up * 0.3, 1, spin * 0.2), opacity: 1, offset: 0.25 }, { transform: tf(x0 + sway, y0 - up, 0.8, spin * 0.4), opacity: 0 }];
+      } else if (def.motion === "fall") {
+        const x0 = r.left + Math.random() * r.width, y0 = r.top - 6, sway = (Math.random() - 0.5) * 30, down = r.height + 22 + Math.random() * 18;
+        delay = i * 70; dur = 1100 + Math.random() * 400; easing = "ease-in";
+        frames = [{ transform: tf(x0, y0, 0.8, 0), opacity: 0 }, { transform: tf(x0 + sway * 0.4, y0 + down * 0.3, 1, spin * 0.5), opacity: 1, offset: 0.25 }, { transform: tf(x0 + sway, y0 + down, 0.9, spin * 1.5), opacity: 0 }];
+      } else {
+        const steps = 10; frames = []; dur = 1200; easing = "linear";
+        for (let k = 0; k <= steps; k++) { const ang = a + (k / steps) * Math.PI * 1.6, o = k === 0 ? 0 : k === steps ? 0 : 1, sc = k === 0 || k === steps ? 0.2 : 1; frames.push({ transform: tf(cx + Math.cos(ang) * (rx + 8), cy + Math.sin(ang) * (ry + 8), sc, k * 30), opacity: o }); }
+      }
+      // Ease each step, not the whole run, so the fade-out keeps its place at the end.
+      if (easing !== "linear") frames.slice(0, -1).forEach(f => { f.easing = easing; });
+      const anim = s.animate(frames, { duration: dur, delay, easing: "linear", fill: "both" });
+      anim.onfinish = anim.oncancel = () => s.remove();
+    }
+  }
+  // Plays the right effect when a button in root is pointed at or reached with Tab.
+  function bind(root, getDef, selector) {
+    const sel = selector || ".game-player-action, .pb-hov";
+    root.addEventListener("pointerover", e => {
+      const b = e.target.closest && e.target.closest(sel);
+      if (!b || !root.contains(b) || (e.relatedTarget && b.contains(e.relatedTarget)) || b.disabled) return;
+      if (e.pointerType === "touch") return;
+      play(b, getDef(b));
+    });
+    root.addEventListener("focusin", e => {
+      const b = e.target.closest && e.target.closest(sel);
+      if (b && b.matches(":focus-visible")) play(b, getDef(b));
+    });
+  }
+
+  // ---------- Scenes in an element ----------
+  function sceneEl(scene) {
+    const n = SCENE_LAYERS[scene]; if (!n) return null;
+    const d = document.createElement("div"); d.className = "pbx"; d.dataset.scene = scene; d.setAttribute("aria-hidden", "true");
+    for (let i = 1; i <= n; i++) { const b = document.createElement("b"); b.className = "l" + i; d.appendChild(b); }
+    return d;
+  }
+  function setScene(container, scene, still) {
+    if (!container) return;
+    const old = container.querySelector(":scope > .pbx");
+    if (old && old.dataset.scene === scene) { old.toggleAttribute("data-still", !!still); return; }
+    if (old) old.remove();
+    const el = sceneEl(scene); if (!el) return;
+    if (still) el.setAttribute("data-still", "");
+    container.prepend(el);
+  }
+
+  // ---------- Made bars (from the Theme Maker) ----------
+  const PATTERNS = [["none", "None"], ["dots", "Dots"], ["stripes", "Stripes"], ["grid", "Grid"], ["checks", "Checks"], ["zigzag", "Zigzag"], ["waves", "Waves"]];
+  const BTN_STYLES = [["filled", "Filled"], ["outline", "Outline"], ["glass", "Glass"], ["text", "Words only"]];
+  const SHADOWS = [["none", "None"], ["soft", "Soft"], ["hard", "Cartoon"], ["glow", "Glow"]];
+  function cleanBar(raw) {
+    const d = raw && typeof raw === "object" ? raw : {};
+    const num = (v, def, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+    const pick = (v, list, def) => list.some(x => x[0] === v) ? v : def;
+    return {
+      on: d.on === true, bg: d.bg === "fade" ? "fade" : "solid", c1: isColor(d.c1) ? d.c1 : "#101724", c2: isColor(d.c2) ? d.c2 : "#2a1550", angle: num(d.angle, 90, 0, 360),
+      pattern: pick(d.pattern, PATTERNS, "none"), patternColor: isColor(d.patternColor) ? d.patternColor : "#ffffff", patternAlpha: num(d.patternAlpha, 0.16, 0.03, 0.6),
+      scene: pick(d.scene, SCENES, "none"), sceneStill: d.sceneStill === true,
+      btn: pick(d.btn, BTN_STYLES, "filled"), btnColor: isColor(d.btnColor) ? d.btnColor : "#1b2434", ink: isColor(d.ink) ? d.ink : "#eef2f8",
+      title: isColor(d.title) ? d.title : "#ffffff", line: isColor(d.line) ? d.line : "#2a3548", radius: num(d.radius, 8, 0, 18),
+      shadow: pick(d.shadow, SHADOWS, "none"), shadowColor: isColor(d.shadowColor) ? d.shadowColor : "#000000",
+      font: typeof d.font === "string" && d.font.length < 80 && !/[;{}<>]/.test(d.font) ? d.font : ""
+    };
+  }
+  function barVars(raw) {
+    const b = cleanBar(raw), mixc = (c, p, w) => "color-mix(in srgb, " + c + " " + p + "%, " + (w || "transparent") + ")";
+    const pc = mixc(b.patternColor, Math.round(b.patternAlpha * 100));
+    const pat = {
+      dots: "radial-gradient(" + pc + " 1.3px, transparent 1.7px) 0 0 / 10px 10px",
+      stripes: "repeating-linear-gradient(45deg, " + pc + " 0 5px, transparent 5px 14px)",
+      grid: "linear-gradient(" + pc + " 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(90deg, " + pc + " 1px, transparent 1px) 0 0 / 14px 14px",
+      checks: "conic-gradient(" + pc + " 25%, transparent 0 50%, " + pc + " 0 75%, transparent 0) 0 0 / 18px 18px",
+      zigzag: "linear-gradient(135deg, " + pc + " 25%, transparent 25%) -8px 0 / 16px 16px, linear-gradient(225deg, " + pc + " 25%, transparent 25%) -8px 0 / 16px 16px",
+      waves: "radial-gradient(circle at 50% 100%, transparent 6px, " + pc + " 6.5px 8px, transparent 8.5px) 0 0 / 16px 9px"
+    }[b.pattern];
+    const base = b.bg === "fade" ? "linear-gradient(" + b.angle + "deg, " + b.c1 + ", " + b.c2 + ")" : b.c1;
+    const btn = { filled: [b.btnColor, mixc(b.btnColor, 65, b.ink), mixc(b.btnColor, 80, b.ink)], outline: ["transparent", mixc(b.ink, 55), mixc(b.ink, 14)], glass: ["rgba(255,255,255,.1)", "rgba(255,255,255,.24)", "rgba(255,255,255,.2)"], text: ["transparent", "transparent", mixc(b.ink, 13)] }[b.btn];
+    return {
+      "--pb-bg": (pat ? pat + ", " : "") + base, "--pb-line": b.line, "--pb-btn": btn[0], "--pb-btn-line": btn[1], "--pb-hover": btn[2],
+      "--pb-ink": b.ink, "--pb-title": b.title, "--pb-radius": b.radius >= 18 ? "999px" : b.radius + "px",
+      "--pb-shadow": { none: "none", soft: "0 2px 8px rgba(0,0,0,.35)", hard: "3px 3px 0 " + b.shadowColor, glow: "0 0 12px " + mixc(b.ink, 55) }[b.shadow],
+      "--pb-font": b.font || "inherit"
+    };
+  }
+  const VAR_NAMES = ["--pb-bg", "--pb-line", "--pb-btn", "--pb-btn-line", "--pb-hover", "--pb-ink", "--pb-title", "--pb-radius", "--pb-shadow", "--pb-font", "--pbh-c"];
+  function applyBarVars(el, bar) { const v = barVars(bar); Object.keys(v).forEach(k => el.style.setProperty(k, v[k])); }
+  function clearBarVars(el) { VAR_NAMES.forEach(k => el.style.removeProperty(k)); }
+  // Contrast between two #rrggbb colors (WCAG).
+  function contrast(a, b) {
+    const L = h => { const n = parseInt(h.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+
+  ensureCss();
+  window.InaboxBarFx = { SCENES, STYLE_SCENES, SHAPES, MOTIONS, MOVES, HOVERS, HOVER_IDS, PATTERNS, BTN_STYLES, SHADOWS, cleanHover, cleanBar, hoverDef, play, bind, sceneEl, setScene, barVars, applyBarVars, clearBarVars, contrast, ensureCss };
+})();
