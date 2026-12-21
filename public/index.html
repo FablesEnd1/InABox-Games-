@@ -1882,6 +1882,97 @@
     .pb-thumb .pb-t { width:26px; height:5px; border:0; border-radius:3px; background:var(--pb-title,#e6ebf2); box-shadow:none; opacity:.9; margin-right:auto; }
     .pb-thumb .pb-b { width:14px; }
     html body:not(#_) #site-settings-backdrop .pick-tile.pb-tile { display:flex; flex-direction:column; align-items:stretch; padding:8px; }
+    /* Game bar styles that change shape, and animated ones */
+    html body[class*="pbar-"]:not(#_) .game-player-bar { position:relative; isolation:isolate; }
+    .pb-thumb { position:relative; isolation:isolate; }
+    /* Floating: a rounded bar that sits off the edges */
+    html body.pbar-floating:not(#_), .pb-thumb[data-pb="floating"] { --pb-bg:rgba(17,23,34,.94); --pb-line:rgba(255,255,255,.1); --pb-btn:transparent; --pb-btn-line:transparent; --pb-ink:#dfe6f0; --pb-hover:rgba(255,255,255,.09); --pb-title:#fff; --pb-radius:999px; }
+    html body.pbar-floating:not(#_) .game-player-bar { margin:8px 10px 6px; border-radius:16px; border:1px solid var(--pb-line) !important; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+    .pb-thumb[data-pb="floating"] { margin:3px 6px 11px; width:calc(100% - 12px); border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,.45); }
+    /* Icons only: a slim bar, buttons show just their icon */
+    html body.pbar-icons:not(#_), .pb-thumb[data-pb="icons"] { --pb-bg:#080b11; --pb-line:#1b2433; --pb-btn:transparent; --pb-btn-line:transparent; --pb-ink:#b8c3d3; --pb-hover:rgba(255,255,255,.08); --pb-title:#e6ebf2; --pb-radius:9px; }
+    html body.pbar-icons:not(#_) .game-player-bar { min-height:42px !important; flex-basis:42px !important; padding-top:4px !important; padding-bottom:4px !important; }
+    html body.pbar-icons:not(#_) .game-player-action:not(#game-player-close) { width:34px; padding:0 !important; justify-content:center; font-size:0 !important; gap:0; }
+    html body.pbar-icons:not(#_) .game-player-action::before { width:18px; height:18px; }
+    .pb-thumb[data-pb="icons"] i.pb-b { border-radius:50%; width:10px; height:10px; }
+    /* Underline: plain text buttons with a line that grows on hover */
+    html body.pbar-underline:not(#_), .pb-thumb[data-pb="underline"] { --pb-bg:#0a0d13; --pb-line:#1d2534; --pb-btn:transparent; --pb-btn-line:transparent; --pb-ink:#c9d2df; --pb-hover:transparent; --pb-title:#fff; --pb-radius:0; }
+    html body.pbar-underline:not(#_) .game-player-action { position:relative; }
+    html body.pbar-underline:not(#_) .game-player-action::after { content:""; position:absolute; left:10px; right:10px; bottom:4px; height:2px; border-radius:2px; background:var(--user-outline,#19b8b0); transform:scaleX(0); transform-origin:left; transition:transform .25s var(--ease-out,ease-out); }
+    html body.pbar-underline:not(#_) .game-player-action:hover::after, html body.pbar-underline:not(#_) .game-player-action:focus-visible::after { transform:scaleX(1); }
+    html body.pbar-underline:not(#_) .game-player-action:hover { color:#fff; }
+    .pb-thumb[data-pb="underline"] i.pb-b, .pb-thumb[data-pb="underline"] i.pb-x { height:2px; border:0; background:#c9d2df; margin-top:8px; }
+    .pb-thumb[data-pb="underline"] i.pb-b:last-child { background:var(--user-outline,#19b8b0); }
+    /* Terminal: green text on black, buttons in brackets, blinking cursor */
+    html body.pbar-terminal:not(#_), .pb-thumb[data-pb="terminal"] { --pb-bg:#020604; --pb-line:#0f3d1f; --pb-btn:transparent; --pb-btn-line:transparent; --pb-ink:#39ff88; --pb-hover:rgba(57,255,136,.1); --pb-title:#39ff88; --pb-radius:0; --pb-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    html body.pbar-terminal:not(#_) .game-player-action { text-transform:lowercase; letter-spacing:0; }
+    html body.pbar-terminal:not(#_) #game-player-close::before { content:"[" !important; display:inline !important; -webkit-mask:none !important; mask:none !important; background:none !important; width:auto !important; height:auto !important; opacity:.7; }
+    html body.pbar-terminal:not(#_) #game-player-close::after { content:"]"; opacity:.7; }
+    @media (min-width:900px) { html body.pbar-terminal:not(#_) .game-player-action::before { content:"[" !important; display:inline !important; -webkit-mask:none !important; mask:none !important; background:none !important; width:auto !important; height:auto !important; opacity:.7; } html body.pbar-terminal:not(#_) .game-player-action::after { content:"]"; opacity:.7; } }
+    html body.pbar-terminal:not(#_) #game-player-title::before { content:"> "; opacity:.7; }
+    html body.pbar-terminal:not(#_) #game-player-title::after { content:""; display:inline-block; width:.55em; height:1em; margin-left:3px; vertical-align:-2px; background:currentColor; animation:pbBlink 1s steps(1) infinite; }
+    @keyframes pbBlink { 50% { opacity:0; } }
+    .pb-thumb[data-pb="terminal"] i { background:transparent; border-color:#39ff88; }
+    .pb-thumb[data-pb="terminal"] .pb-t { background:#39ff88; }
+    /* Comic: halftone dots, thick outlines, tilted buttons */
+    html body.pbar-comic:not(#_), .pb-thumb[data-pb="comic"] { --pb-bg:radial-gradient(circle, rgba(0,0,0,.18) 1.2px, transparent 1.6px) 0 0 / 8px 8px, #ffd23f; --pb-line:#111; --pb-btn:#ffffff; --pb-btn-line:#111; --pb-ink:#111; --pb-hover:#fff3b0; --pb-title:#111; --pb-radius:10px; --pb-shadow:3px 3px 0 #111; --pb-font:var(--font-display); }
+    html body.pbar-comic:not(#_) .game-player-bar { border-bottom-width:3px !important; }
+    html body.pbar-comic:not(#_) .game-player-action { border-width:2px !important; font-weight:700; }
+    html body.pbar-comic:not(#_) .game-player-action:nth-of-type(odd) { transform:rotate(-1.5deg); }
+    html body.pbar-comic:not(#_) .game-player-action:nth-of-type(even) { transform:rotate(1.2deg); }
+    html body.pbar-comic:not(#_) .game-player-action:hover { transform:rotate(0) translateY(-1px); }
+    html body.pbar-comic:not(#_) .game-player-action:focus-visible { outline-color:#111; }
+    .pb-thumb[data-pb="comic"] i { border-width:2px; box-shadow:2px 2px 0 #111; }
+    .pb-thumb[data-pb="comic"] i.pb-b:nth-child(odd) { transform:rotate(-6deg); }
+    /* Split: the title sits centred, Exit on the left and the tools joined on the right */
+    html body.pbar-split:not(#_), .pb-thumb[data-pb="split"] { --pb-bg:#0b0f16; --pb-line:#222c3c; --pb-btn:#141b27; --pb-btn-line:#2c3849; --pb-ink:#dbe3ee; --pb-hover:#1d2635; --pb-title:#fff; --pb-radius:0; }
+    html body.pbar-split:not(#_) #game-player-title { position:absolute; left:50%; transform:translateX(-50%); max-width:30%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; pointer-events:none; }
+    html body.pbar-split:not(#_) #game-player-close { border-radius:999px !important; margin-right:auto !important; }
+    html body.pbar-split:not(#_) .game-player-action:not(#game-player-close) { margin-left:-1px; }
+    html body.pbar-split:not(#_) #game-player-refresh { border-radius:10px 0 0 10px !important; margin-left:auto; }
+    html body.pbar-split:not(#_) .game-player-bar > .game-player-action:not(#game-player-close):last-of-type, html body.pbar-split:not(#_) #game-player-download { border-radius:0 10px 10px 0 !important; }
+    @media (max-width:899px) { html body.pbar-split:not(#_) #game-player-report { border-radius:0 10px 10px 0 !important; } html body.pbar-split:not(#_) #game-player-title { display:none; } }
+    .pb-thumb[data-pb="split"] .pb-t { position:absolute; left:50%; transform:translateX(-50%); }
+    .pb-thumb[data-pb="split"] .pb-x { margin-right:auto; border-radius:7px; }
+    .pb-thumb[data-pb="split"] .pb-b { border-radius:0; margin-left:-5px; }
+    .pb-thumb[data-pb="split"] .pb-b:nth-of-type(3) { border-radius:4px 0 0 4px; margin-left:auto; }
+    .pb-thumb[data-pb="split"] .pb-b:last-child { border-radius:0 4px 4px 0; }
+    /* Rainbow flow: colours slide along the bar */
+    html body.pbar-rainbow:not(#_), .pb-thumb[data-pb="rainbow"] { --pb-bg:#0b0f16; --pb-line:transparent; --pb-btn:rgba(0,0,0,.35); --pb-btn-line:rgba(255,255,255,.35); --pb-ink:#fff; --pb-hover:rgba(0,0,0,.5); --pb-title:#fff; }
+    html body.pbar-rainbow:not(#_) .game-player-bar, .pb-thumb[data-pb="rainbow"] { overflow:hidden; }
+    html body.pbar-rainbow:not(#_) .game-player-bar::before, .pb-thumb[data-pb="rainbow"]::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; right:auto; width:200%; background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#06b6d4,#8b5cf6,#ec4899,#ef4444,#f59e0b,#22c55e,#06b6d4,#8b5cf6,#ec4899,#ef4444); animation:pbSlide 12s linear infinite; opacity:.85; }
+    @keyframes pbSlide { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+    /* Aurora: soft glowing colours drift behind the buttons */
+    html body.pbar-aurora:not(#_), .pb-thumb[data-pb="aurora"] { --pb-bg:#050a14; --pb-line:rgba(94,234,212,.2); --pb-btn:rgba(255,255,255,.06); --pb-btn-line:rgba(255,255,255,.16); --pb-ink:#e8fff8; --pb-hover:rgba(255,255,255,.14); --pb-title:#fff; }
+    html body.pbar-aurora:not(#_) .game-player-bar, .pb-thumb[data-pb="aurora"] { overflow:hidden; }
+    html body.pbar-aurora:not(#_) .game-player-bar::before, .pb-thumb[data-pb="aurora"]::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; inset:-60% -10%; background:radial-gradient(40% 120% at 20% 50%, rgba(45,212,191,.55), transparent 70%), radial-gradient(35% 120% at 55% 50%, rgba(139,92,246,.5), transparent 70%), radial-gradient(35% 120% at 85% 50%, rgba(34,197,94,.45), transparent 70%); filter:blur(10px); animation:pbDrift 14s ease-in-out infinite alternate; }
+    @keyframes pbDrift { 0% { transform:translateX(-8%) scaleY(1); } 50% { transform:translateX(6%) scaleY(1.2); } 100% { transform:translateX(-3%) scaleY(.9); } }
+    /* Shimmer: a soft light sweeps across every few seconds */
+    html body.pbar-shimmer:not(#_), .pb-thumb[data-pb="shimmer"] { --pb-bg:#101724; --pb-line:#243047; --pb-btn:#18212f; --pb-btn-line:#2f3d55; --pb-ink:#e6ebf2; --pb-hover:#202b3d; --pb-title:#fff; }
+    html body.pbar-shimmer:not(#_) .game-player-bar, .pb-thumb[data-pb="shimmer"] { overflow:hidden; }
+    html body.pbar-shimmer:not(#_) .game-player-bar::after, .pb-thumb[data-pb="shimmer"]::after { content:""; position:absolute; top:0; bottom:0; left:0; width:30%; z-index:2; pointer-events:none; background:linear-gradient(100deg, transparent, rgba(255,255,255,.13), transparent); transform:translateX(-120%); animation:pbSweep 4.5s ease-in-out infinite; }
+    @keyframes pbSweep { 0%, 55% { transform:translateX(-120%); } 100% { transform:translateX(420%); } }
+    /* Retro TV: scanlines roll and the picture flickers a little */
+    html body.pbar-crt:not(#_), .pb-thumb[data-pb="crt"] { --pb-bg:#06120c; --pb-line:#1b4d32; --pb-btn:rgba(0,0,0,.4); --pb-btn-line:#2b7a50; --pb-ink:#8dffb8; --pb-hover:rgba(141,255,184,.12); --pb-title:#b6ffd0; --pb-radius:3px; --pb-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    html body.pbar-crt:not(#_) .game-player-bar, .pb-thumb[data-pb="crt"] { overflow:hidden; }
+    html body.pbar-crt:not(#_) .game-player-bar::after, .pb-thumb[data-pb="crt"]::after { content:""; position:absolute; left:0; right:0; top:-8px; bottom:-8px; z-index:2; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 4px); animation:pbRoll 1.2s linear infinite, pbFlicker 5s steps(1) infinite; }
+    @keyframes pbRoll { from { transform:translateY(0); } to { transform:translateY(4px); } }
+    @keyframes pbFlicker { 0%, 100% { opacity:1; } 92% { opacity:.55; } 94% { opacity:1; } 96% { opacity:.7; } }
+    html body.pbar-crt:not(#_) #game-player-title { text-shadow:0 0 6px rgba(141,255,184,.6); }
+    /* Pulse: the edge glows in your outline colour, slowly */
+    html body.pbar-pulse:not(#_), .pb-thumb[data-pb="pulse"] { --pb-bg:#070a10; --pb-line:transparent; --pb-btn:#0f1520; --pb-btn-line:color-mix(in srgb, var(--user-outline,#19b8b0) 45%, transparent); --pb-ink:#e9fbf8; --pb-hover:color-mix(in srgb, var(--user-outline,#19b8b0) 16%, #0f1520); --pb-title:#fff; }
+    html body.pbar-pulse:not(#_) .game-player-bar::after, .pb-thumb[data-pb="pulse"]::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; z-index:2; pointer-events:none; background:var(--user-outline,#19b8b0); box-shadow:0 0 14px 2px var(--user-outline,#19b8b0); animation:pbPulse 2.4s ease-in-out infinite; }
+    @keyframes pbPulse { 0%, 100% { opacity:.35; } 50% { opacity:1; } }
+    /* Starfield: tiny stars drift past and twinkle */
+    html body.pbar-stars:not(#_), .pb-thumb[data-pb="stars"] { --pb-bg:#03040a; --pb-line:#141a2b; --pb-btn:rgba(255,255,255,.05); --pb-btn-line:rgba(255,255,255,.14); --pb-ink:#e8ecff; --pb-hover:rgba(255,255,255,.12); --pb-title:#fff; }
+    html body.pbar-stars:not(#_) .game-player-bar, .pb-thumb[data-pb="stars"] { overflow:hidden; }
+    html body.pbar-stars:not(#_) .game-player-bar::before, .pb-thumb[data-pb="stars"]::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; right:auto; width:200%; background:radial-gradient(1px 1px at 10px 12px, #fff, transparent), radial-gradient(1px 1px at 60px 30px, rgba(255,255,255,.8), transparent), radial-gradient(1.5px 1.5px at 110px 8px, #cfe0ff, transparent), radial-gradient(1px 1px at 150px 40px, #fff, transparent), radial-gradient(1px 1px at 190px 22px, rgba(255,255,255,.7), transparent); background-size:200px 50px; animation:pbSlide 40s linear infinite, pbTwinkle 3s ease-in-out infinite alternate; }
+    @keyframes pbTwinkle { from { opacity:.55; } to { opacity:1; } }
+    /* Animated styles hold still when the device asks for less motion */
+    @media (prefers-reduced-motion:reduce) {
+      html body[class*="pbar-"]:not(#_) .game-player-bar::before, html body[class*="pbar-"]:not(#_) .game-player-bar::after, .pb-thumb::before, .pb-thumb::after, html body.pbar-terminal:not(#_) #game-player-title::after { animation:none !important; }
+      html body.pbar-shimmer:not(#_) .game-player-bar::after, .pb-thumb[data-pb="shimmer"]::after { display:none; }
+    }
     /* Web Interface Guidelines pass */
     html { color-scheme:dark; -webkit-tap-highlight-color:transparent; }
     :is(button, a, [role="button"], .card, .category-chip, summary, label, select, input[type="color"]) { touch-action:manipulation; }
@@ -1931,7 +2022,7 @@
         <p id="settings-shared-status" style="margin:0">Upload a looping WebM or MP4 (recommended), or animated GIF/WebP. Maximum 25 MB.</p>
       </div>
       <div class="site-settings-field"><label for="settings-cursor">Cursor style</label><select id="settings-cursor"><option value="default">Default arrow</option><option value="circle">Circle</option><option value="dot">Small dot</option><option value="square">Square</option><option value="diamond">Diamond</option><option value="crosshair">Crosshair</option><option value="star">Star</option><option value="bolt">Lightning bolt</option><option value="neon">Neon arrow</option><option value="pixel">Pixel arrow</option><option value="ghost">Ghost</option></select></div>
-      <div class="site-settings-field"><label for="settings-player-bar">Game bar style</label><select id="settings-player-bar"><option value="classic">Classic</option><option value="accent">Outline color</option><option value="minimal">Minimal</option><option value="glass">Frosted</option><option value="neon">Neon</option><option value="arcade">Arcade</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="light">Light</option></select></div>
+      <div class="site-settings-field"><label for="settings-player-bar">Game bar style</label><select id="settings-player-bar"><option value="classic">Classic</option><option value="accent">Outline color</option><option value="minimal">Minimal</option><option value="glass">Frosted</option><option value="neon">Neon</option><option value="arcade">Arcade</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="light">Light</option><option value="floating">Floating</option><option value="icons">Icons only</option><option value="underline">Underline</option><option value="terminal">Terminal</option><option value="comic">Comic</option><option value="split">Split</option><option value="rainbow">Rainbow flow</option><option value="aurora">Aurora</option><option value="shimmer">Shimmer</option><option value="crt">Retro TV</option><option value="pulse">Pulse</option><option value="stars">Starfield</option></select></div>
       <div id="offline-games-field" class="site-settings-field offline-games-field" hidden>
         <label>Offline games</label>
         <p style="margin:0">Download a pack to play its games with no internet. Each download also saves the whole site in this app, so the home page and the downloaded games open offline.</p>
@@ -5292,7 +5383,7 @@
       });
       function safeSettings(raw) {
         const x = raw && typeof raw === "object" ? raw : {};
-        return { fullscreenGames:x.fullscreenGames === true, hoverEffect:["lift","glow","tilt","shine","pop","pulse","float","zoom","flip","none"].includes(x.hoverEffect) ? x.hoverEffect : "lift", hideHomeTitle:x.hideHomeTitle === true, outline:/^#[0-9a-f]{6}$/i.test(x.outline || "") ? x.outline : "#19b8b0", background:(backgrounds[x.background] || x.background === "custom" || (typeof x.background === "string" && /^(shared:[A-Za-z0-9_-]+|made:[a-z0-9]{1,40})$/i.test(x.background))) ? x.background : "default", cursor:Object.hasOwn(cursorValues, x.cursor) ? x.cursor : "default", playerBar:["classic","accent","minimal","glass","neon","arcade","ocean","sunset","light"].includes(x.playerBar) ? x.playerBar : "classic" };
+        return { fullscreenGames:x.fullscreenGames === true, hoverEffect:["lift","glow","tilt","shine","pop","pulse","float","zoom","flip","none"].includes(x.hoverEffect) ? x.hoverEffect : "lift", hideHomeTitle:x.hideHomeTitle === true, outline:/^#[0-9a-f]{6}$/i.test(x.outline || "") ? x.outline : "#19b8b0", background:(backgrounds[x.background] || x.background === "custom" || (typeof x.background === "string" && /^(shared:[A-Za-z0-9_-]+|made:[a-z0-9]{1,40})$/i.test(x.background))) ? x.background : "default", cursor:Object.hasOwn(cursorValues, x.cursor) ? x.cursor : "default", playerBar:["classic","accent","minimal","glass","neon","arcade","ocean","sunset","light","floating","icons","underline","terminal","comic","split","rainbow","aurora","shimmer","crt","pulse","stars"].includes(x.playerBar) ? x.playerBar : "classic" };
       }
       const customDbName = "inabox-personal-backgrounds-v1";
       let customObjectUrl = "";
@@ -5748,7 +5839,7 @@
         t.style.backgroundImage = 'url("' + (m ? m[1] : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M9 5v20l5.5-5.2 3.6 7.7 3-1.4-3.5-7.6H25z' fill='%23fff' stroke='%23111' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") + '")';
         b.appendChild(t); tileLabel(b, o);
       } });
-      buildPicker(document.getElementById("settings-player-bar"), { cols:3, tileClass:"pb-tile", hint:"The bar above a game. Choose one, then Save.", render:(b, o) => {
+      buildPicker(document.getElementById("settings-player-bar"), { cols:3, tileClass:"pb-tile", hint:"The bar above a game. The last six move. Choose one, then Save.", render:(b, o) => {
         const t = document.createElement("span"); t.className = "pb-thumb"; t.dataset.pb = o.value; t.setAttribute("aria-hidden", "true");
         t.innerHTML = '<i class="pb-x"></i><i class="pb-t"></i><i class="pb-b"></i><i class="pb-b"></i><i class="pb-b"></i>';
         b.appendChild(t); tileLabel(b, o);
