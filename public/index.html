@@ -1675,6 +1675,73 @@
     html body:not(#_) .site-settings-field input[type=file]::file-selector-button, html body .theme-maker-cta button#theme-maker-open { font-weight:600; }
     html.using-pad:not(#_) :focus { box-shadow:none !important; }
     @media (prefers-reduced-motion:reduce) { html body:not(#_) #games .random-game-card.random-landed { animation:none; } }
+    /* ===== Settings redesign: sidebar sections (unslop heavy pass) ===== */
+    html body:not(#_) #site-settings-backdrop .site-settings-panel.set-v2 { width:min(780px,100%) !important; height:min(680px,90vh); max-height:90vh; padding:0; overflow:hidden; display:grid; grid-template-columns:184px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; }
+    .set-v2 > .set-head { grid-column:1 / -1; padding:20px 24px 16px; border-bottom:1px solid var(--set-line); }
+    .set-v2 > .set-head h2 { margin:0 0 4px !important; }
+    .set-v2 > .set-head p { margin:0 !important; }
+    .set-v2 > .set-nav { display:flex; flex-direction:column; gap:4px; padding:12px; border-right:1px solid var(--set-line); overflow:auto; }
+    html body:not(#_) #site-settings-backdrop .set-nav button.set-tab { display:flex; align-items:center; gap:10px; width:100%; height:36px; padding:0 12px; border:0 !important; border-radius:8px; background:transparent; color:var(--set-muted); font-size:13.5px; font-weight:500; text-align:left; cursor:pointer; }
+    html body:not(#_) #site-settings-backdrop .set-nav button.set-tab:hover { background:var(--set-raise); color:var(--set-text); }
+    html body:not(#_) #site-settings-backdrop .set-nav button.set-tab[aria-selected="true"] { background:var(--set-raise); color:var(--set-text); box-shadow:inset 2px 0 0 var(--set-accent); }
+    .set-tab svg { flex:none; width:16px; height:16px; }
+    .set-tab[hidden] { display:none !important; }
+    .set-v2 > .set-body { overflow:auto; padding:20px 24px 24px; scrollbar-width:thin; scrollbar-color:#2c3850 transparent; }
+    .set-section { display:grid; gap:0; }
+    .set-section[hidden] { display:none; }
+    .set-section > h3 { margin:0 0 4px; color:var(--set-text); font-size:16px; font-weight:600; letter-spacing:-.01em; }
+    html body:not(#_) #site-settings-backdrop .set-section .site-settings-field { margin:0; padding:16px 0; border:0; border-top:1px solid var(--set-line); }
+    html body:not(#_) #site-settings-backdrop .set-section > h3 + .site-settings-field { border-top:0; padding-top:8px; }
+    .set-v2 > .site-settings-actions { grid-column:1 / -1; margin:0 !important; padding:12px 24px !important; border-top:1px solid var(--set-line); position:static !important; }
+    /* Two-way choices */
+    .set-seg { display:inline-flex; width:max-content; max-width:100%; padding:3px; gap:2px; border:1px solid var(--set-line); border-radius:9px; background:rgba(255,255,255,.02); }
+    html body:not(#_) #site-settings-backdrop .set-seg button { height:30px; padding:0 14px; border:0 !important; border-radius:6px; background:transparent; color:var(--set-muted); font-size:13px; font-weight:500; cursor:pointer; }
+    html body:not(#_) #site-settings-backdrop .set-seg button:hover { color:var(--set-text); background:transparent; }
+    html body:not(#_) #site-settings-backdrop .set-seg button[aria-checked="true"] { background:var(--set-raise); color:var(--set-text); box-shadow:0 0 0 1px var(--set-line-strong); }
+    .set-v2 select.set-seg-src { display:none !important; }
+    /* Hover effects: name list beside one live card */
+    .set-hover { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:16px; align-items:start; }
+    html body:not(#_) #site-settings-backdrop .set-hover .pick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    html body:not(#_) #site-settings-backdrop .set-hover .pick-tile { flex-direction:row; justify-content:flex-start; min-height:34px; padding:0 12px; }
+    html body:not(#_) #site-settings-backdrop .set-hover .pick-tile .hv-card { display:none; }
+    html body:not(#_) #site-settings-backdrop .set-hover .pick-tile.selected::after { top:50%; transform:translateY(-50%); right:10px; width:8px; height:8px; }
+    html body:not(#_) #site-settings-backdrop .settings-hover-preview { position:sticky; top:0; margin:0; padding:12px; border:1px solid var(--set-line); border-radius:12px; background:rgba(255,255,255,.02); gap:8px; }
+    html body:not(#_) #site-settings-backdrop .settings-hover-preview-label { color:var(--set-muted); }
+    html body:not(#_) #site-settings-backdrop .settings-hover-preview-card { min-height:0; border:1px solid rgba(255,255,255,.08); background:#0b0f16; cursor:pointer; }
+    html body:not(#_) #site-settings-backdrop .settings-hover-preview-card.preview-active { border-color:var(--user-outline,#19b8b0); }
+    html body:not(#_) #site-settings-backdrop .settings-hover-preview-art { height:auto; aspect-ratio:16 / 10; padding:0; background:#121826; overflow:hidden; color:var(--set-muted); font-weight:500; letter-spacing:0; font-size:12px; }
+    .settings-hover-preview-art img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .3s ease; }
+    .settings-hover-preview-card.preview-active.effect-zoom .settings-hover-preview-art img { transform:scale(1.12); }
+    html body:not(#_) #site-settings-backdrop .settings-hover-preview-title { padding:8px 10px 0; font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    html body:not(#_) #site-settings-backdrop .settings-hover-preview-subtitle { padding:2px 10px 10px; color:var(--set-muted); font-size:11.5px; font-weight:400; }
+    /* Cursors: small chips */
+    html body:not(#_) #site-settings-backdrop .set-v2 .pick-grid:has(.cursor-tile) { grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:6px; }
+    html body:not(#_) #site-settings-backdrop .set-v2 .pick-tile.cursor-tile { flex-direction:row; justify-content:flex-start; gap:8px; min-height:36px; padding:0 10px; }
+    html body:not(#_) #site-settings-backdrop .set-v2 .pick-tile.cursor-tile .cur-thumb { flex:none; width:20px !important; height:20px !important; margin:0 !important; background-size:contain !important; }
+    html body:not(#_) #site-settings-backdrop .set-v2 .pick-tile.cursor-tile .pick-label { font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    html body:not(#_) #site-settings-backdrop .set-v2 .pick-tile.cursor-tile.selected::after { display:none; }
+    /* Backgrounds: tighter grid */
+    html body:not(#_) #site-settings-backdrop .set-v2 .pick-grid:has(.bg-thumb) { grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); }
+    /* Theme Maker row */
+    html body:not(#_) #site-settings-backdrop .set-v2 .theme-maker-cta { justify-content:space-between; margin-top:12px; padding:12px; border:1px solid var(--set-line) !important; background:rgba(255,255,255,.02); }
+    html body:not(#_) #site-settings-backdrop .set-v2 .theme-maker-cta button#theme-maker-open { padding:8px 12px; border:1px solid var(--set-line-strong) !important; background:var(--set-raise); color:var(--set-text); font-weight:600; }
+    html body:not(#_) #site-settings-backdrop .set-v2 .theme-maker-cta button#theme-maker-open:hover { background:#1e2737; }
+    .set-hint { margin:4px 0 0 !important; }
+    html body:not(#_) #site-settings-backdrop .set-nav button.set-tab:focus:not(:focus-visible), html body:not(#_) #site-settings-backdrop .set-seg button:focus:not(:focus-visible) { outline:none; }
+    #set-sec-offline > .site-settings-field > label:first-child, #set-sec-saves > .site-settings-field > label:first-child { display:none; }
+    @media (max-width:700px) {
+      html body:not(#_) #site-settings-backdrop .site-settings-panel.set-v2 { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; height:94dvh; max-height:94dvh; }
+      .set-v2 > .set-head { padding:16px 16px 12px; }
+      .set-v2 > .set-nav { flex-direction:row; padding:8px 12px; border-right:0; border-bottom:1px solid var(--set-line); scrollbar-width:none; }
+      html body:not(#_) #site-settings-backdrop .set-nav button.set-tab { width:auto; flex:none; height:32px; padding:0 12px; }
+      html body:not(#_) #site-settings-backdrop .set-nav button.set-tab[aria-selected="true"] { box-shadow:inset 0 -2px 0 var(--set-accent); }
+      .set-tab svg { display:none; }
+      .set-v2 > .set-body { padding:16px; }
+      .set-v2 > .site-settings-actions { padding:10px 16px !important; }
+      .set-hover { grid-template-columns:minmax(0,1fr); }
+      html body:not(#_) #site-settings-backdrop .settings-hover-preview { position:static; grid-template-columns:120px minmax(0,1fr); align-items:center; }
+      html body:not(#_) #site-settings-backdrop .settings-hover-preview-label { display:none; }
+    }
   </style>
 </head>
 
@@ -1696,13 +1763,13 @@
   <div id="site-settings-backdrop" class="site-settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="site-settings-title">
     <div class="site-settings-panel">
       <h2 id="site-settings-title">Personal settings</h2>
-      <p>These choices are saved only in this browser. They do not change the site for anyone else.</p>
+      <p>Saved in this browser only. Nobody else sees these changes.</p>
       <div class="site-settings-field"><label for="settings-outline">Outline color</label><div class="settings-color-row"><input id="settings-outline" type="color" value="#19b8b0"><output id="settings-outline-value" for="settings-outline">#19B8B0</output></div></div>
-      <div class="site-settings-field"><label for="settings-hide-home-title">Home screen title</label><select id="settings-hide-home-title"><option value="show">Show InABox Games title</option><option value="hide">Hide home screen title banner</option></select><p style="margin:0">Hides the large title banner above the game library.</p></div>
-      <div class="site-settings-field"><label for="settings-hover-effect">Game card hover effect</label><select id="settings-hover-effect"><option value="lift">Smooth lift</option><option value="glow">Neon glow</option><option value="tilt">3D tilt</option><option value="shine">Light sweep</option><option value="pop">Soft pop</option><option value="pulse">Pulse glow</option><option value="float">Float</option><option value="zoom">Artwork zoom</option><option value="flip">3D edge tilt</option><option value="none">No animation</option></select><div class="settings-hover-preview"><span class="settings-hover-preview-label">Live card preview</span><div id="settings-hover-preview-card" class="settings-hover-preview-card"><div class="settings-hover-preview-art">GAME ART</div><div class="settings-hover-preview-title">Example Game</div><div class="settings-hover-preview-subtitle">▶ PLAY GAME</div></div><p>Hover an effect above to preview how game cards will look.</p></div></div>
+      <div class="site-settings-field"><label for="settings-hide-home-title">Home screen title</label><select id="settings-hide-home-title"><option value="show">Show InABox Games title</option><option value="hide">Hide home screen title banner</option></select><p style="margin:0">The InABox Games name above the library.</p></div>
+      <div class="site-settings-field"><label for="settings-hover-effect">Game card hover effect</label><select id="settings-hover-effect"><option value="lift">Smooth lift</option><option value="glow">Neon glow</option><option value="tilt">3D tilt</option><option value="shine">Light sweep</option><option value="pop">Soft pop</option><option value="pulse">Pulse glow</option><option value="float">Float</option><option value="zoom">Artwork zoom</option><option value="flip">3D edge tilt</option><option value="none">No animation</option></select><div class="settings-hover-preview"><span class="settings-hover-preview-label">Preview</span><div id="settings-hover-preview-card" class="settings-hover-preview-card"><div class="settings-hover-preview-art">GAME ART</div><div class="settings-hover-preview-title">Example Game</div><div class="settings-hover-preview-subtitle">Hover me</div></div><p>Hover an effect or this card to see it.</p></div></div>
       <div class="site-settings-field"><label for="settings-opening-page">Default opening page</label><select id="settings-opening-page"><option value="home">Home</option><option value="favorites">Favorites</option></select></div>
-      <div class="site-settings-field"><label for="settings-fullscreen-games">Open games</label><select id="settings-fullscreen-games"><option value="window">In the game window</option><option value="fullscreen">In fullscreen</option></select><p style="margin:0">Every game you open goes straight to fullscreen. Press Esc twice to leave fullscreen.</p></div>
-      <div class="site-settings-field"><label for="settings-background">Background theme</label><select id="settings-background"><option value="default">Plain dark</option><option value="aurora">Northern lights</option><option value="starfield">Deep space</option><option value="neongrid">Cyber grid</option><option value="embers">Campfire night</option><option value="ocean">Deep sea</option><option value="sunset">Retro sunset</option><option value="forest">Moonlit forest</option><option value="galaxy">Cosmic spiral</option><option value="rainycity">Midnight rain</option><option value="winter">Frost peaks</option><option value="blossom">Sakura dusk</option><option value="lavalamp">Lava lamp</option><option value="custom">My uploaded background</option></select><div class="theme-maker-cta"><button id="theme-maker-open" type="button">🎨 Theme Maker</button><span>Make your own theme: draw, add stickers, pictures, text and animated effects like snow or stars. Saved themes show up in this list.</span></div><div id="made-theme-actions" class="made-theme-actions" hidden><span class="made-theme-name">Your theme: <b></b></span><button type="button" data-act="edit">Edit</button><button type="button" data-act="download">Download</button><button type="button" data-act="delete" class="made-theme-delete">Delete</button></div></div>
+      <div class="site-settings-field"><label for="settings-fullscreen-games">Open games</label><select id="settings-fullscreen-games"><option value="window">In the game window</option><option value="fullscreen">In fullscreen</option></select><p style="margin:0">In fullscreen, press Esc twice to leave.</p></div>
+      <div class="site-settings-field"><label for="settings-background">Background theme</label><select id="settings-background"><option value="default">Plain dark</option><option value="aurora">Northern lights</option><option value="starfield">Deep space</option><option value="neongrid">Cyber grid</option><option value="embers">Campfire night</option><option value="ocean">Deep sea</option><option value="sunset">Retro sunset</option><option value="forest">Moonlit forest</option><option value="galaxy">Cosmic spiral</option><option value="rainycity">Midnight rain</option><option value="winter">Frost peaks</option><option value="blossom">Sakura dusk</option><option value="lavalamp">Lava lamp</option><option value="custom">My uploaded background</option></select><div class="theme-maker-cta"><span>Draw your own background with stickers, pictures, text and effects like snow. Saved themes appear in the list above.</span><button id="theme-maker-open" type="button">Open Theme Maker</button></div><div id="made-theme-actions" class="made-theme-actions" hidden><span class="made-theme-name">Your theme: <b></b></span><button type="button" data-act="edit">Edit</button><button type="button" data-act="download">Download</button><button type="button" data-act="delete" class="made-theme-delete">Delete</button></div></div>
       <div class="site-settings-field"><label for="settings-custom-background">Upload your own background</label><input id="settings-custom-background" type="file" accept=".webm,.mp4,.gif,.webp,.png,.jpg,.jpeg,.avif,.bmp,.svg,.json,video/webm,video/mp4,image/*,application/json"><p id="settings-custom-status" style="margin:0">Use a picture (PNG, JPG, WebP, AVIF, BMP, SVG), an animated GIF/WebP, a WebM or MP4 video, or a theme file from the Theme Maker. Max file size: 25 MB.</p><button id="settings-custom-remove" type="button">Remove uploaded background</button></div>
       <div id="admin-shared-background-tools" class="site-settings-field" style="display:none;border:1px solid #526078;border-radius:10px;padding:12px;background:rgba(25,184,176,.08)">
         <strong>Admin: Add a background for everyone</strong>
@@ -5587,5 +5654,119 @@
       }, { passive:true });
     })();
 </script>
+  <script>
+  // Settings layout: sidebar sections, two-way toggles and the live sample card.
+  // Design pass after unslop by Damir Sokolovsky (@heydamir), https://github.com/heydamir/unslop, CC BY 4.0.
+  (function () {
+    const backdrop = document.getElementById("site-settings-backdrop");
+    const panel = backdrop && backdrop.querySelector(".site-settings-panel");
+    if (!panel) return;
+    const icon = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    const SECTIONS = [
+      { id:"look", name:"Appearance", icon:icon('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.5-.8 1.2-1.6-.4-1-.1-2.4 1.3-2.4H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/>'), ids:["settings-outline","settings-hover-effect","settings-cursor","settings-hide-home-title"] },
+      { id:"background", name:"Background", icon:icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.5"/>'), ids:["settings-background","settings-custom-background","settings-shared-name"] },
+      { id:"games", name:"Games", icon:icon('<path d="M6 11h4M8 9v4"/><circle cx="15.5" cy="12" r="1"/><circle cx="17.5" cy="10" r="1"/><path d="M7 6h10a5 5 0 0 1 4.9 6l-.6 3.2a2.5 2.5 0 0 1-4.4 1.1L15 14H9l-1.9 2.3a2.5 2.5 0 0 1-4.4-1.1L2.1 12A5 5 0 0 1 7 6z"/>'), ids:["settings-opening-page","settings-fullscreen-games"] },
+      { id:"offline", name:"Offline", icon:icon('<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>'), ids:["offline-games-field"] },
+      { id:"saves", name:"Saves", icon:icon('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><rect x="8" y="13" width="8" height="7"/>'), ids:["settings-saves"] }
+    ];
+    const head = document.createElement("div"); head.className = "set-head";
+    const nav = document.createElement("div"); nav.className = "set-nav"; nav.setAttribute("role", "tablist"); nav.setAttribute("aria-label", "Settings sections");
+    const body = document.createElement("div"); body.className = "set-body";
+    const title = panel.querySelector("#site-settings-title"), intro = title && title.nextElementSibling;
+    head.append(title); if (intro && intro.tagName === "P") head.append(intro);
+    const sections = {}, tabs = {};
+    SECTIONS.forEach(sec => {
+      const el = document.createElement("section"); el.className = "set-section"; el.id = "set-sec-" + sec.id; el.setAttribute("role", "tabpanel"); el.setAttribute("aria-labelledby", "set-tab-" + sec.id);
+      const h = document.createElement("h3"); h.textContent = sec.name; el.append(h); body.append(el); sections[sec.id] = el;
+      const t = document.createElement("button"); t.type = "button"; t.className = "set-tab"; t.id = "set-tab-" + sec.id; t.setAttribute("role", "tab"); t.setAttribute("aria-controls", el.id);
+      t.innerHTML = sec.icon + "<span></span>"; t.lastChild.textContent = sec.name; t.addEventListener("click", () => show(sec.id)); nav.append(t); tabs[sec.id] = t;
+    });
+    const actions = panel.querySelector(".site-settings-actions");
+    panel.insertBefore(head, panel.firstChild); head.after(nav); nav.after(body);
+    panel.classList.add("set-v2");
+    function fieldOf(id) { const el = document.getElementById(id); return el && (el.classList.contains("site-settings-field") ? el : el.closest(".site-settings-field")); }
+    function place() {
+      SECTIONS.forEach(sec => sec.ids.forEach(id => { const f = fieldOf(id); if (f && f.parentNode !== sections[sec.id]) sections[sec.id].append(f); }));
+      [...panel.children].filter(c => c.classList && c.classList.contains("site-settings-field")).forEach(f => sections.games.append(f));
+      if (actions && actions.parentNode === panel) panel.append(actions);
+      const off = document.getElementById("offline-games-field");
+      tabs.offline.hidden = !off || off.hidden;
+      tabs.saves.hidden = !document.getElementById("settings-saves");
+    }
+    let current = "look";
+    function show(id) {
+      if (tabs[id] && tabs[id].hidden) id = "look";
+      current = id;
+      SECTIONS.forEach(sec => { const on = sec.id === id; sections[sec.id].hidden = !on; tabs[sec.id].setAttribute("aria-selected", on ? "true" : "false"); tabs[sec.id].tabIndex = on ? 0 : -1; });
+      body.scrollTop = 0;
+    }
+    nav.addEventListener("keydown", e => {
+      const list = [...nav.querySelectorAll(".set-tab:not([hidden])")], i = list.indexOf(document.activeElement);
+      if (i < 0) return;
+      const k = e.key, n = (k === "ArrowDown" || k === "ArrowRight") ? 1 : (k === "ArrowUp" || k === "ArrowLeft") ? -1 : 0;
+      if (!n) return; e.preventDefault(); const t = list[(i + n + list.length) % list.length]; t.focus(); t.click();
+    });
+
+    // Two-way choices become a pair of buttons; the <select> stays as the source of truth.
+    const segs = [];
+    function segment(id, labels) {
+      const sel = document.getElementById(id); if (!sel) return;
+      const wrap = document.createElement("div"); wrap.className = "set-seg"; wrap.setAttribute("role", "radiogroup");
+      const lab = panel.querySelector('label[for="' + id + '"]'); if (lab) { lab.id = lab.id || id + "-label"; wrap.setAttribute("aria-labelledby", lab.id); }
+      [...sel.options].forEach((o, i) => {
+        const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.dataset.value = o.value; b.textContent = labels[i] || o.textContent;
+        b.addEventListener("click", () => { if (sel.value === o.value) return; sel.value = o.value; sel.dispatchEvent(new Event("change", { bubbles:true })); sync(); });
+        wrap.append(b);
+      });
+      function sync() { wrap.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", b.dataset.value === sel.value ? "true" : "false")); }
+      sel.classList.add("set-seg-src"); sel.after(wrap); segs.push(sync); sync();
+    }
+    segment("settings-hide-home-title", ["Show", "Hide"]);
+    segment("settings-opening-page", ["Home", "Favorites"]);
+    segment("settings-fullscreen-games", ["Game window", "Fullscreen"]);
+    const syncSegs = () => segs.forEach(f => f());
+
+    // Shorter picker hints.
+    const hintFor = id => { const s = document.getElementById(id); let n = s && s.nextElementSibling; while (n && !n.classList.contains("pick-hint")) n = n.nextElementSibling; return n; };
+    [["settings-hover-effect", "Hover a name to preview it on the card."], ["settings-background", "Hover a theme to preview it on the page."], ["settings-cursor", "Hover a cursor to try it."]].forEach(([id, text]) => { const h = hintFor(id); if (h) h.textContent = text; });
+
+    // Hover effects: names on the left, one live card on the right.
+    const hoverSel = document.getElementById("settings-hover-effect");
+    const preview = panel.querySelector(".settings-hover-preview");
+    const card = document.getElementById("settings-hover-preview-card");
+    if (hoverSel && preview) {
+      const grid = hintFor("settings-hover-effect") && hintFor("settings-hover-effect").nextElementSibling;
+      if (grid && grid.classList.contains("pick-grid")) { const row = document.createElement("div"); row.className = "set-hover"; grid.before(row); row.append(grid, preview); }
+    }
+    const effects = ["lift","glow","tilt","shine","pop","pulse","float","zoom","flip","none"];
+    if (card) {
+      card.addEventListener("mouseenter", () => { card.className = "settings-hover-preview-card preview-active effect-" + (effects.includes(hoverSel.value) ? hoverSel.value : "lift"); });
+      card.addEventListener("mouseleave", () => { card.className = "settings-hover-preview-card"; });
+    }
+    function paintSample() {
+      if (!card) return;
+      const covers = [...document.querySelectorAll("#games .card:not(#random-game-card) .cover")].filter(c => { const im = c.querySelector("img"); return im && im.complete && im.naturalWidth > 0; });
+      const art = card.querySelector(".settings-hover-preview-art"), name = card.querySelector(".settings-hover-preview-title");
+      if (!covers.length || !art) return;
+      const pick = covers[Math.floor(Math.random() * Math.min(covers.length, 24))], im = pick.querySelector("img");
+      const img = document.createElement("img"); img.alt = ""; img.decoding = "async"; img.referrerPolicy = "no-referrer"; img.src = im.currentSrc || im.src;
+      art.replaceChildren(img); if (name) name.textContent = pick.dataset.gameTitle || "Example game";
+    }
+    const outline = document.getElementById("settings-outline");
+    if (outline && card) outline.addEventListener("input", () => { preview.style.setProperty("--user-outline", outline.value); });
+
+    let wasOpen = false;
+    new MutationObserver(() => {
+      const open = backdrop.classList.contains("open");
+      if (open && !wasOpen) { place(); syncSegs(); paintSample(); if (preview) preview.style.removeProperty("--user-outline"); show(tabs[current] && !tabs[current].hidden ? current : "look"); }
+      wasOpen = open;
+    }).observe(backdrop, { attributes:true, attributeFilter:["class"] });
+    // Reset and Save rewrite the selects without events.
+    panel.addEventListener("click", e => { if (e.target.closest && e.target.closest("#settings-reset, #settings-save")) setTimeout(syncSegs, 0); });
+    const off = document.getElementById("offline-games-field");
+    if (off) new MutationObserver(() => { tabs.offline.hidden = off.hidden; if (off.hidden && current === "offline") show("look"); }).observe(off, { attributes:true, attributeFilter:["hidden"] });
+    place(); show("look");
+  })();
+  </script>
 </body>
 </html>
