@@ -74,6 +74,7 @@
     text: '<path d="M5 5h14M12 5v15M9 20h6"/>', images: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-6-6-9 9"/>',
     background: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15c5-1 9-6 18-7"/>', mine: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>',
     sparkle: '<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/>',
+    cursor: '<path d="M6 3l12 9-5.2 1.1 3 5.7-2.6 1.4-3-5.8L6 18z"/>',
     bar: '<rect x="3" y="4" width="18" height="7" rx="2"/><path d="M6.5 7.5h3M14 7.5h.5M17 7.5h.5"/><path d="M3 15h18M3 19h11" opacity=".45"/>'
   };
   function icon(name, size) {
@@ -324,6 +325,11 @@
     .tm-barprev .pb-mock.narrow .pb-hide { display:none; }
     .tm-chip { height:auto !important; min-height:58px; padding:8px 4px 6px !important; align-content:start; }
     .tm-chip svg { width:26px; height:26px; display:block; margin:0 auto; }
+    .tm-tile.tm-chip { border-radius:9px; }
+    .tm-curgrid .tm-chip { min-height:62px; }
+    .tm-curart { display:block; width:30px; height:30px; margin:0 auto 2px; background:center/contain no-repeat; }
+    .tm-curprev { position:absolute; z-index:3; transform:translate(-50%,-50%); height:40px; padding:0 18px; border-radius:99px; border:1px solid var(--line2) !important; background:var(--raised) !important; color:var(--text) !important; font-weight:600 !important; box-shadow:0 8px 24px rgba(0,0,0,.35); }
+    .tm-curprev[hidden] { display:none !important; }
     .tm-warn { margin:-4px 0 14px; padding:8px 10px; border-radius:8px; background:rgba(251,191,36,.1); border:1px solid rgba(251,191,36,.35); color:#fde68a; font-size:12px; }
     .tm-note { margin:0 0 14px; color:var(--muted); font-size:12px; }
     .tm-pbthumb { position:relative; isolation:isolate; display:flex; align-items:center; gap:3px; width:100%; height:28px; padding:0 6px; border-radius:6px; overflow:hidden; background:var(--pb-bg,#090c12); border:1px solid var(--pb-line,#253043); box-sizing:border-box; }
@@ -362,6 +368,7 @@
     if (!S) return;
     if (!force && S.dirty && !confirm("Close the Theme Maker? Changes since your last save will be lost.")) return;
     endTour(); endSitePreview();
+    if (window.InaboxCursorFx) window.InaboxCursorFx.preview(null);
     cancelAnimationFrame(S.raf);
     window.removeEventListener("resize", S.onResize);
     document.removeEventListener("keydown", S.onDocKey, true);
@@ -373,7 +380,7 @@
   }
 
   // ----- History -----
-  function snapshot() { return JSON.stringify({ bg: S.doc.bg, panel: S.doc.panel, layers: S.doc.layers, bar: S.doc.bar || null, hover: S.doc.hover || null }); }
+  function snapshot() { return JSON.stringify({ bg: S.doc.bg, panel: S.doc.panel, layers: S.doc.layers, bar: S.doc.bar || null, hover: S.doc.hover || null, cursor: S.doc.cursor || null, trail: S.doc.trail || null }); }
   function resetHistory() { S.hist = [snapshot()]; S.idx = 0; S.dirty = false; updateUndo(); }
   function commit() {
     const snap = snapshot();
@@ -387,6 +394,7 @@
     S.doc.bg = d.bg; S.doc.panel = d.panel; S.doc.layers = d.layers;
     if (d.bar) S.doc.bar = d.bar; else delete S.doc.bar;
     if (d.hover) S.doc.hover = d.hover; else delete S.doc.hover;
+      if (d.cursor) S.doc.cursor = d.cursor; else delete S.doc.cursor; if (d.trail) S.doc.trail = d.trail; else delete S.doc.trail;
     if (S.panel === "bar") selectPanel("bar");
     if (S.selected && !S.doc.layers.some(l => l.id === S.selected)) S.selected = null;
     S.dirty = true; renderSide(); if (S.panel === "background") selectPanel("background");
@@ -459,9 +467,9 @@
       [["templates", "Starters", "starters"]],
       [["select", "Select", "select"], ["draw", "Draw", "draw"]],
       [["shapes", "Shapes", "shapes"], ["scenery", "Scenery", "scenery"], ["effects", "Effects", "effects"], ["text", "Text", "text"], ["stickers", "Stickers", "stickers"], ["images", "Pictures", "images"]],
-      [["background", "Colors", "background"], ["bar", "Game bar", "bar"], ["mine", "Saved", "mine"]]
+      [["background", "Colors", "background"], ["bar", "Game bar", "bar"], ["cursor", "Cursor", "cursor"], ["mine", "Saved", "mine"]]
     ];
-    const tips = { templates: "Start from a ready-made theme", select: "Select and move (V)", draw: "Draw freehand (B)", shapes: "Add shapes", scenery: "Add mountains, cities, suns and more", effects: "Add moving effects", text: "Add words", stickers: "Add emoji stickers", images: "Upload your own pictures", background: "Background colors", bar: "Design the bar above a game and its button effects", mine: "Your saved themes" };
+    const tips = { templates: "Start from a ready-made theme", select: "Select and move (V)", draw: "Draw freehand (B)", shapes: "Add shapes", scenery: "Add mountains, cities, suns and more", effects: "Add moving effects", text: "Add words", stickers: "Add emoji stickers", images: "Upload your own pictures", background: "Background colors", bar: "Design the bar above a game and its button effects", cursor: "Make a cursor and a mouse trail", mine: "Your saved themes" };
     groups.forEach((g, gi) => {
       if (gi) rail.appendChild(h("div", { class: "tm-rail-sep" }));
       g.forEach(([id, text, ic]) => { const b = h("button", { type: "button", title: tips[id], onclick: () => selectPanel(id) }, icon(ic), text); S.railButtons[id] = b; rail.appendChild(b); });
@@ -490,6 +498,8 @@
       wrap.appendChild(S.barPrev);
       window.InaboxBarFx.bind(S.barMock, () => (S && S.doc.hover && S.doc.hover.on ? S.doc.hover : null), ".pb-hov");
     }
+    S.curPrev = h("button", { type: "button", class: "tm-curprev", hidden: true, tabindex: "-1" }, "Point at me");
+    wrap.appendChild(S.curPrev);
     S.propsEl = h("div", { class: "tm-props" });
     S.layersEl = h("div", { class: "tm-layers" });
     const insp = h("div", { class: "tm-inspector" }, S.propsEl, S.layersEl);
@@ -526,7 +536,7 @@
     const dpr = Math.min(1.5, window.devicePixelRatio || 1), pw = Math.round(w * dpr), ph = Math.round(hh * dpr);
     if (S.canvas.style.width !== cssW || S.canvas.style.height !== cssH) { S.canvas.style.width = cssW; S.canvas.style.height = cssH; }
     if (S.canvas.width !== pw || S.canvas.height !== ph) { S.canvas.width = pw; S.canvas.height = ph; }
-    placeBarPrev();
+    placeBarPrev(); updateCurPrev();
   }
 
   // ---------- Stage drawing ----------
@@ -811,6 +821,7 @@
     stickers: ["Stickers", "Click an emoji to add it."],
     images: ["Pictures", "Use your own pictures in your theme."],
     background: ["Background colors", "The colors behind everything else."],
+    cursor: ["Cursor", "Your own mouse pointer, and a trail that follows it. Move the mouse over the preview to try them."],
     bar: ["Game bar", "The bar above a game, and what its buttons do when you point at them. Try it on the bar over the preview."],
     mine: ["Saved themes", "Themes you saved on this device."]
   };
@@ -821,8 +832,8 @@
     const [title, sub] = PANELS[id] || PANELS.select;
     const body = h("div", { class: "tm-panel-body" });
     S.panelEl.replaceChildren(h("div", { class: "tm-panel-head" }, h("h2", {}, title), h("p", {}, say(sub))), body);
-    ({ select: panelSelect, draw: panelDraw, shapes: b => panelShapes(b, E.SHAPES), scenery: b => panelShapes(b, E.SCENERY, SCENERY_GROUPS), stickers: panelStickers, effects: panelEffects, text: panelText, images: panelImages, background: panelBackground, bar: panelBar, templates: panelTemplates, mine: panelMine }[id] || panelSelect)(body);
-    updateBarPrev();
+    ({ select: panelSelect, draw: panelDraw, shapes: b => panelShapes(b, E.SHAPES), scenery: b => panelShapes(b, E.SCENERY, SCENERY_GROUPS), stickers: panelStickers, effects: panelEffects, text: panelText, images: panelImages, background: panelBackground, bar: panelBar, cursor: panelCursor, templates: panelTemplates, mine: panelMine }[id] || panelSelect)(body);
+    updateBarPrev(); updateCurPrev();
     hint(id === "draw" ? (S.brush.tool === "eraser" ? "<b>Eraser</b> rubs out the selected drawing" : "<b>Draw</b>: click and drag on the canvas") : "<b>Click</b> to select, <b>drag</b> to move, <b>corners</b> resize, the <b>top dot</b> spins");
   }
   function field(text, control, out) { return h("label", { class: "tm-field" }, h("span", { class: "tm-field-head" }, text, out || ""), control); }
@@ -1132,6 +1143,90 @@
       p.append(h("button", { class: "tm-btn sm", type: "button", style: "margin-bottom:14px", onclick: () => { const b = S.barMock.querySelectorAll(".pb-hov")[2]; if (b) { b._pbfxT = 0; FX.play(b, hover); } } }, icon("play"), "Play it on the preview"));
     }
     p.append(h("p", { class: "tm-note" }, "Save the theme, then pick it in Settings, Appearance, under Game bar style and Game bar button effect. Use it now does that for you."));
+  }
+  // ---------- Cursor and trail ----------
+  function curData() {
+    const C = window.InaboxCursorFx;
+    if (!S.doc.cursor) S.doc.cursor = C.cleanCursor({});
+    if (!S.doc.trail) S.doc.trail = Object.assign(C.trailDef("sparkles"), { on: false });
+    while (S.doc.trail.colors.length < 3) S.doc.trail.colors.push(S.doc.trail.colors[0]);
+    return [S.doc.cursor, S.doc.trail];
+  }
+  function updateCurPrev() {
+    const C = window.InaboxCursorFx;
+    if (!S || !C) return;
+    const show = S.panel === "cursor";
+    if (S.curPrev) S.curPrev.hidden = !show;
+    if (!show) { S.wrap.style.cursor = ""; if (S.curPrev) S.curPrev.style.cursor = ""; C.preview(null); return; }
+    const [cur, trail] = curData(), c = cur.on ? C.css(cur) : { normal: "", point: "" };
+    S.wrap.style.cursor = c.normal; S.curPrev.style.cursor = c.point;
+    C.preview(trail.on ? trail : { on: false });
+    const cv = S.canvas;
+    S.curPrev.style.left = (cv.offsetLeft + cv.offsetWidth / 2) + "px"; S.curPrev.style.top = (cv.offsetTop + cv.offsetHeight / 2) + "px";
+  }
+  function panelCursor(p) {
+    const C = window.InaboxCursorFx, FX = window.InaboxBarFx;
+    if (!C) { p.append(h("p", { class: "tm-note" }, "The cursor maker couldn't load. Reload the page and try again.")); return; }
+    const [cur, trail] = curData();
+    const keepScroll = () => { const b = S.panelEl.querySelector(".tm-panel-body"); const y = b ? b.scrollTop : 0; selectPanel("cursor"); const nb = S.panelEl.querySelector(".tm-panel-body"); if (nb) nb.scrollTop = y; };
+    const re = () => { commit(); keepScroll(); };
+    const Cs = k => v => { cur[k] = v; updateCurPrev(); refreshArt(); };
+    const Ts = k => v => { trail[k] = v; updateCurPrev(); };
+    const G = (o, k) => () => o[k];
+    const arts = [];
+    const refreshArt = () => arts.forEach(([img, id]) => { const a = C.css(Object.assign({}, cur, { shape: id })); img.style.backgroundImage = a.image || ""; });
+
+    p.append(check("Give this theme its own cursor", G(cur, "on"), v => { cur.on = v; re(); }));
+    if (cur.on) {
+      p.append(label("Shape"));
+      const g = h("div", { class: "tm-grid tm-curgrid", style: "margin-bottom:12px" });
+      const add = (id, name, fresh) => {
+        const on = cur.shape === id, img = h("span", { class: "tm-curart", "aria-hidden": "true" });
+        arts.push([img, id]);
+        g.appendChild(h("button", { type: "button", class: "tm-tile tm-chip" + (on ? " on" : ""), "aria-pressed": String(on), title: name, onclick: () => {
+          if (fresh) Object.assign(cur, C.cleanCursor({ shape: id, on: true, size: cur.size, glow: cur.glow })); else cur.shape = id;
+          re();
+        } }, img, name));
+      };
+      C.CURSOR_IDS.forEach(id => add(id, C.CURSORS[id][0], true));
+      if (FX) Object.entries(FX.SHAPES).forEach(([id, [name]]) => { if (!C.CURSORS[id]) add(id, name, false); });
+      p.append(g);
+      refreshArt();
+      p.append(colorPick("Fill", G(cur, "fill"), Cs("fill"), 6));
+      p.append(colorPick("Outline", G(cur, "line"), Cs("line"), 6));
+      p.append(colorPick("Sparkle and glow", G(cur, "accent"), Cs("accent"), 6));
+      p.append(seg("Size", C.SIZES.map(([v, l]) => [v, l]), G(cur, "size"), v => { cur.size = v; updateCurPrev(); }));
+      p.append(check("Soft glow around it", G(cur, "glow"), v => { cur.glow = v; updateCurPrev(); refreshArt(); }));
+      p.append(h("p", { class: "tm-note" }, "Over buttons and games it gets a small sparkle, so you can tell what can be clicked. Point at the button on the preview to see it."));
+    }
+
+    p.append(label("Trail"));
+    p.append(check("Leave a trail when the mouse moves", G(trail, "on"), v => { trail.on = v; if (v && !trail.shapes.length) trail.shapes = ["sparkle"]; re(); }));
+    if (trail.on) {
+      p.append(selectBox("Start from", [["", "Pick a ready-made trail…"]].concat(C.TRAIL_IDS.filter(x => x !== "none").map(x => [x, C.TRAILS[x][0]])), () => "", v => { if (!v) return; Object.assign(trail, C.trailDef(v)); while (trail.colors.length < 3) trail.colors.push(trail.colors[0]); re(); }));
+      p.append(h("p", { class: "tm-note" }, "Pick what it leaves behind. Choose up to six."));
+      const chips = h("div", { class: "tm-grid", style: "margin-bottom:14px" });
+      if (FX) Object.entries(FX.SHAPES).forEach(([id, [name, body]]) => {
+        const on = trail.shapes.includes(id);
+        const b = h("button", { type: "button", class: "tm-tile tm-chip" + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => {
+          if (on) { if (trail.shapes.length === 1) { toast("A trail needs at least one thing. Turn the trail off instead.", "error"); return; } trail.shapes = trail.shapes.filter(x => x !== id); }
+          else if (trail.shapes.length < 6) trail.shapes = trail.shapes.concat(id);
+          else { toast("You can mix up to six. Turn one off first.", "error"); return; }
+          re();
+        } });
+        const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        sv.setAttribute("viewBox", "0 0 24 24"); sv.setAttribute("aria-hidden", "true"); sv.style.color = trail.colors[0]; sv.style.setProperty("--c2", trail.c2); sv.innerHTML = body;
+        b.append(sv, name); chips.appendChild(b);
+      });
+      p.append(chips);
+      [0, 1, 2].forEach(i => p.append(colorPick(["Main color", "Second color", "Third color"][i], () => trail.colors[i], v => { trail.colors[i] = v; updateCurPrev(); }, i ? 0 : 6)));
+      if (trail.shapes.some(x => x === "flower" || x === "butterfly")) p.append(colorPick("Flower middle", G(trail, "c2"), Ts("c2"), 0));
+      p.append(range("How many", 1, 10, 1, G(trail, "amount"), Ts("amount")), range("Size", 0.3, 2, 0.05, G(trail, "size"), Ts("size"), v => Math.round(v * 100) + "%"));
+      p.append(selectBox("How they move", C.TRAIL_MOTIONS, G(trail, "motion"), v => { trail.motion = v; updateCurPrev(); }));
+      p.append(check("Burst when you click", G(trail, "click"), v => { trail.click = v; updateCurPrev(); }));
+      p.append(h("p", { class: "tm-note" }, "Move the mouse over the preview to try it. Trails stay off for touch screens and for people who turn on reduce motion."));
+    }
+    p.append(h("p", { class: "tm-note" }, "Save the theme, then pick it in Settings, Appearance, under Cursor style and Cursor trail. Use it now does that for you."));
   }
   function panelTemplates(p) {
     p.append(h("button", { class: "tm-btn primary block", type: "button", style: "height:40px;margin:2px 0 14px", onclick: surprise }, icon("dice"), "Surprise me"));

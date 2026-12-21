@@ -374,7 +374,7 @@ function useLocalCover(game) {
   const notAPicture = !original || /\.js(\?|$)/i.test(original);
   const id = (original && COVER_MAP[original]) || (notAPicture ? COVER_MAP["title:" + simpleTitle(game.title)] : "");
   if (!id) return;
-  const local = SITE_ORIGIN + "/covers/" + id + ".webp";
+  const local = SITE_ORIGIN + "/covers/" + id + ".webp?v=2"; // v=2: white covers at full brightness
   const rest = Array.isArray(game.imageCandidates) ? game.imageCandidates.filter(url => url !== local && url !== original) : [];
   game.originalThumbnail = original;
   game.preferredThumbnail = local;

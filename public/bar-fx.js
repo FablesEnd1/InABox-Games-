@@ -305,6 +305,7 @@
   .pbfx-p { position:absolute; left:0; top:0; width:16px; height:16px; margin:-8px 0 0 -8px; display:block; will-change:transform, opacity; }
   .pbfx-p svg { display:block; width:100%; height:100%; overflow:visible; }
   .pbfx-p.glowy { filter:drop-shadow(0 0 4px currentColor); }
+  .pbfx-p.soft { filter:blur(2px); }
   [data-pbm] .game-player-action, [data-pbm] > .pb-hov { transition:translate .2s cubic-bezier(.2,.8,.2,1), scale .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, background-color .15s ease; }
   [data-pbm="lift"] .game-player-action:is(:hover, :focus-visible), [data-pbm="lift"] > .pb-hov:is(:hover, :focus-visible) { translate:0 -2px; }
   [data-pbm="grow"] .game-player-action:is(:hover, :focus-visible), [data-pbm="grow"] > .pb-hov:is(:hover, :focus-visible) { scale:1.07; }
@@ -315,6 +316,10 @@
   [data-pbm="spin"] .game-player-action::before, [data-pbm="spin"] > .pb-hov::before { transition:rotate .5s cubic-bezier(.2,.8,.2,1); }
   [data-pbm="spin"] .game-player-action:is(:hover, :focus-visible)::before, [data-pbm="spin"] > .pb-hov:is(:hover, :focus-visible)::before { rotate:360deg; }
   [data-pbm="spin"] > .pb-hov:is(:hover, :focus-visible) { animation:pbmSpinIn .5s ease-out; }
+  [data-pbm="glitch"] .game-player-action:is(:hover, :focus-visible), [data-pbm="glitch"] > .pb-hov:is(:hover, :focus-visible) { animation:pbmGlitch .42s steps(1, end); }
+  [data-pbm="press"] .game-player-action:is(:hover, :focus-visible), [data-pbm="press"] > .pb-hov:is(:hover, :focus-visible) { animation:pbmPress .32s cubic-bezier(.2,.8,.2,1); }
+  @keyframes pbmGlitch { 0% { translate:2px 0; filter:drop-shadow(-2px 0 #ff2e63) drop-shadow(2px 0 #19f0e0); } 25% { translate:-2px 1px; } 50% { translate:1px -1px; filter:drop-shadow(2px 0 #ff2e63) drop-shadow(-2px 0 #19f0e0); } 75% { translate:-1px 0; } 100% { translate:0 0; filter:none; } }
+  @keyframes pbmPress { 40% { scale:.93; } 100% { scale:1; } }
   @keyframes pbmWiggle { 20% { rotate:-6deg; } 40% { rotate:5deg; } 60% { rotate:-3deg; } 80% { rotate:2deg; } 100% { rotate:0deg; } }
   @keyframes pbmJelly { 30% { scale:1.14 .86; } 50% { scale:.92 1.08; } 70% { scale:1.04 .97; } 100% { scale:1 1; } }
   @keyframes pbmBounce { 30% { translate:0 -5px; } 55% { translate:0 0; } 75% { translate:0 -2px; } 100% { translate:0 0; } }
@@ -344,27 +349,44 @@
     ember: ["Spark", "<circle cx='12' cy='12' r='5' fill='currentColor'/>"],
     bolt: ["Lightning", "<path fill='currentColor' d='M13.5 2L4 14h7l-1.5 8L19 10h-7z'/>"],
     pixel: ["Pixel", "<rect x='5' y='5' width='14' height='14' fill='currentColor'/>"],
+    streak: ["Light streak", "<path fill='currentColor' d='M12 1.5 L13.3 12 L12 22.5 L10.7 12 Z'/>"],
+    shard: ["Shard", "<path fill='currentColor' d='M12 2 L16.5 20.5 L8.5 14.5 Z'/>"],
+    ring: ["Ring", "<circle cx='12' cy='12' r='9' fill='none' stroke='currentColor' stroke-width='1.6'/>"],
+    plus: ["Plus", "<path d='M12 4v16M4 12h16' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'/>"],
+    hex: ["Hexagon", "<path d='M12 3 L19.8 7.5 V16.5 L12 21 L4.2 16.5 V7.5 Z' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round'/>"],
+    chevron: ["Chevron", "<path d='M5.5 15.5 L12 9 L18.5 15.5' fill='none' stroke='currentColor' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/>"],
+    glitch: ["Glitch bar", "<rect x='2' y='9.5' width='20' height='5' fill='currentColor'/>"],
+    smoke: ["Smoke", "<circle cx='12' cy='12' r='9' fill='currentColor' opacity='.35'/><circle cx='10' cy='10' r='5' fill='currentColor' opacity='.3'/>"],
     smile: ["Smiley", "<circle cx='12' cy='12' r='10' fill='currentColor'/><circle cx='8.6' cy='10' r='1.4' fill='#1b1b1b'/><circle cx='15.4' cy='10' r='1.4' fill='#1b1b1b'/><path d='M7.8 14c2.3 2.8 6.1 2.8 8.4 0' stroke='#1b1b1b' stroke-width='1.6' fill='none' stroke-linecap='round'/>"]
   };
-  const MOTIONS = [["pop", "Pop out"], ["ring", "Ring around"], ["rise", "Float up"], ["fall", "Fall down"], ["orbit", "Circle around"], ["burst", "Big burst"]];
-  const MOVES = [["none", "Stay still"], ["lift", "Lift up"], ["grow", "Grow"], ["wiggle", "Wiggle"], ["jelly", "Jelly"], ["bounce", "Bounce"], ["glow", "Glow"], ["spin", "Spin the icon"]];
+  const MOTIONS = [["pop", "Pop out"], ["ring", "Ring around"], ["rise", "Float up"], ["fall", "Fall down"], ["orbit", "Circle around"], ["burst", "Big burst"], ["wave", "Wave out"]];
+  const MOVES = [["none", "Stay still"], ["lift", "Lift up"], ["grow", "Grow"], ["wiggle", "Wiggle"], ["jelly", "Jelly"], ["bounce", "Bounce"], ["glow", "Glow"], ["spin", "Spin the icon"], ["press", "Press in"], ["glitch", "Glitch"]];
   const P = (shapes, colors, count, motion, move, extra) => Object.assign({ shapes, colors, count, size: 1, motion, move, c2: "#ffd23f" }, extra || {});
   const HOVERS = [
     ["none", "None", P([], ["#ffffff"], 0, "pop", "none")],
+    ["electric", "Electric", P(["bolt", "streak"], ["#7ee7ff", "#ffffff", "#3aa8ff"], 8, "burst", "glow", { size: 1 })],
+    ["shockwave", "Shockwave", P(["ring"], ["#7cf3ff", "#ffffff", "#19b8b0"], 3, "wave", "press", { size: 2 })],
+    ["warp", "Warp speed", P(["streak"], ["#ffffff", "#9fd4ff", "#7cf3ff"], 12, "pop", "lift", { size: 1.1 })],
+    ["shatter", "Shatter", P(["shard"], ["#e8edf4", "#9fb3c8", "#ffffff"], 10, "burst", "press", { size: 0.8 })],
+    ["glitch", "Glitch", P(["glitch", "pixel"], ["#ff2e63", "#19f0e0", "#ffffff"], 8, "pop", "glitch", { size: 0.6 })],
+    ["laser", "Laser", P(["streak"], ["#ff3b3b", "#ff8a8a", "#ffffff"], 8, "ring", "glow", { size: 0.9 })],
+    ["hud", "Scanner", P(["plus", "hex"], ["#4dff9a", "#b8ffd6", "#19b8b0"], 6, "pop", "press", { size: 0.7 })],
+    ["boost", "Boost", P(["chevron"], ["#ffb347", "#ffe14d", "#ff5a1f"], 6, "pop", "lift", { size: 0.8 })],
+    ["smoke", "Smoke", P(["smoke"], ["#9aa4b2", "#c7ced8", "#6b7482"], 8, "pop", "none", { size: 1.2 })],
+    ["embers", "Embers", P(["ember"], ["#ff9a3c", "#ffd23f", "#ff5a1f"], 9, "rise", "glow", { size: 0.55 })],
+    ["zap", "Zap", P(["bolt"], ["#ffe14d", "#7ee7ff"], 4, "pop", "bounce")],
+    ["orbit", "Orbiting stars", P(["star", "sparkle"], ["#ffe066", "#ffffff", "#7ee7ff"], 6, "orbit", "spin", { size: 0.8 })],
+    ["sparkles", "Sparkles", P(["sparkle"], ["#fff6b0", "#ffffff", "#7ee7ff"], 8, "ring", "glow")],
+    ["stars", "Stars", P(["star"], ["#ffd23f", "#ffffff", "#ffb703"], 6, "pop", "lift")],
+    ["snow", "Snowflakes", P(["snow"], ["#ffffff", "#cfe8ff"], 6, "fall", "none")],
+    ["coins", "Coins", P(["coin"], ["#ffd23f", "#ffc300"], 5, "rise", "bounce")],
+    ["notes", "Music notes", P(["note"], ["#c9a6ff", "#7ee7ff", "#ff9ad0"], 4, "rise", "wiggle")],
+    ["leaves", "Falling leaves", P(["leaf"], ["#f08a24", "#c2371b", "#ffc93c"], 5, "fall", "wiggle")],
+    ["confetti", "Confetti", P(["confetti", "pixel"], ["#ff5c8a", "#3ee0c8", "#ffe14d", "#7a5cff", "#4ddc6a"], 14, "burst", "jelly")],
+    ["bubbles", "Bubbles", P(["bubble"], ["#bdf3ff", "#7ee7ff", "#ffffff"], 6, "rise", "bounce")],
     ["flowers", "Flowers", P(["flower"], ["#ff7eb6", "#ffffff", "#b18cff"], 7, "pop", "grow")],
     ["garden", "Garden", P(["flower", "butterfly", "leaf"], ["#ff9ad0", "#ffe066", "#7ee08a"], 8, "pop", "lift", { c2: "#ffb703" })],
-    ["sparkles", "Sparkles", P(["sparkle"], ["#fff6b0", "#ffffff", "#7ee7ff"], 8, "ring", "glow")],
     ["hearts", "Hearts", P(["heart"], ["#ff5c8a", "#ff9ab8", "#ff2e63"], 5, "rise", "jelly")],
-    ["stars", "Stars", P(["star"], ["#ffd23f", "#ffffff", "#ffb703"], 6, "pop", "lift")],
-    ["bubbles", "Bubbles", P(["bubble"], ["#bdf3ff", "#7ee7ff", "#ffffff"], 6, "rise", "bounce")],
-    ["confetti", "Confetti", P(["confetti", "pixel"], ["#ff5c8a", "#3ee0c8", "#ffe14d", "#7a5cff", "#4ddc6a"], 14, "burst", "jelly")],
-    ["leaves", "Falling leaves", P(["leaf"], ["#f08a24", "#c2371b", "#ffc93c"], 5, "fall", "wiggle")],
-    ["snow", "Snowflakes", P(["snow"], ["#ffffff", "#cfe8ff"], 6, "fall", "none")],
-    ["notes", "Music notes", P(["note"], ["#c9a6ff", "#7ee7ff", "#ff9ad0"], 4, "rise", "wiggle")],
-    ["coins", "Coins", P(["coin"], ["#ffd23f", "#ffc300"], 5, "rise", "bounce")],
-    ["embers", "Embers", P(["ember"], ["#ff9a3c", "#ffd23f", "#ff5a1f"], 9, "rise", "glow", { size: 0.55 })],
-    ["orbit", "Orbiting stars", P(["star", "sparkle"], ["#ffe066", "#ffffff", "#7ee7ff"], 6, "orbit", "spin", { size: 0.8 })],
-    ["zap", "Zap", P(["bolt"], ["#ffe14d", "#7ee7ff"], 4, "pop", "bounce")],
     ["smiles", "Smileys", P(["smile"], ["#ffd23f"], 5, "rise", "jelly")],
     ["lift", "Just lift", P([], ["#ffffff"], 0, "pop", "lift")],
     ["glow", "Just glow", P([], ["#7cf3ff"], 0, "pop", "glow")],
@@ -407,6 +429,7 @@
     return l;
   }
   // Plays the effect around element el. def comes from hoverDef() or a made theme.
+  const GLOWY = { ember: 1, sparkle: 1, streak: 1, ring: 1, bolt: 1, plus: 1 }, AIMED = { streak: 1, shard: 1, chevron: 1 };
   function play(el, def) {
     if (!el || !def || !def.count || !def.shapes.length || reduced()) return;
     const t = performance.now(); if (el._pbfxT && t - el._pbfxT < 420) return; el._pbfxT = t;
@@ -415,7 +438,7 @@
     const cols = def.colors.length ? def.colors : ["#ffffff"], n = def.count;
     for (let i = 0; i < n; i++) {
       const shape = def.shapes[i % def.shapes.length], s = document.createElement("span");
-      s.className = "pbfx-p" + (shape === "ember" || shape === "sparkle" ? " glowy" : "");
+      s.className = "pbfx-p" + (GLOWY[shape] ? " glowy" : "") + (shape === "smoke" ? " soft" : "");
       s.style.color = cols[i % cols.length]; s.style.setProperty("--c2", def.c2 || "#ffd23f");
       const size = (14 + Math.random() * 8) * def.size; s.style.width = s.style.height = size.toFixed(1) + "px"; s.style.margin = (-size / 2).toFixed(1) + "px 0 0 " + (-size / 2).toFixed(1) + "px";
       s.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'>" + SHAPES[shape][1] + "</svg>";
@@ -423,11 +446,18 @@
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.6, spin = (Math.random() - 0.5) * 220;
       const edge = ang => [cx + Math.cos(ang) * (rx + 2), cy + Math.sin(ang) * (ry + 2)];
       let frames, dur = 760 + Math.random() * 260, delay = 0, easing = "cubic-bezier(.2,.8,.2,1)";
-      const tf = (x, y, sc, rot) => "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + sc + ") rotate(" + rot.toFixed(0) + "deg)";
+      // Streaks, shards and chevrons point away from the button instead of tumbling.
+      const aim = AIMED[shape], base = aim ? a * 180 / Math.PI + 90 : 0, sp = aim ? 0 : 1;
+      const tf = (x, y, sc, rot) => "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + sc + ") rotate(" + (base + rot * sp).toFixed(0) + "deg)";
       if (def.motion === "pop" || def.motion === "burst") {
         const [x0, y0] = edge(a), far = (def.motion === "burst" ? 38 : 20) + Math.random() * 16;
         const x1 = x0 + Math.cos(a) * far, y1 = y0 + Math.sin(a) * far + (def.motion === "burst" ? 14 : 0);
         frames = [{ transform: tf(x0, y0, 0, 0), opacity: 1 }, { transform: tf((x0 + x1) / 2, (y0 + y1) / 2, 1, spin * 0.5), opacity: 1, offset: 0.4 }, { transform: tf(x1, y1, 0.6, spin), opacity: 0 }];
+      } else if (def.motion === "wave") {
+        // rings that grow out from the middle of the button, one after another
+        const big = Math.min(3.2, Math.max(r.width, r.height) * 1.3 / size);
+        delay = i * 140; dur = 700; easing = "cubic-bezier(.15,.7,.3,1)";
+        frames = [{ transform: tf(cx, cy, 0.3, 0), opacity: 0.9 }, { transform: tf(cx, cy, big, 0), opacity: 0 }];
       } else if (def.motion === "ring") {
         const [x0, y0] = edge(a), x1 = x0 + Math.cos(a) * 8, y1 = y0 + Math.sin(a) * 8;
         delay = i * 35; dur = 620;

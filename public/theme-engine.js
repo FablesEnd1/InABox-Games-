@@ -168,6 +168,9 @@
     const FX = typeof window !== "undefined" && window.InaboxBarFx;
     if (FX && raw.bar && typeof raw.bar === "object") d.bar = FX.cleanBar(raw.bar);
     if (FX && raw.hover && typeof raw.hover === "object") d.hover = FX.cleanHover(raw.hover);
+    const CFX = typeof window !== "undefined" ? window.InaboxCursorFx : null;
+    if (CFX && raw.cursor && typeof raw.cursor === "object") d.cursor = CFX.cleanCursor(raw.cursor);
+    if (CFX && raw.trail && typeof raw.trail === "object") d.trail = CFX.cleanTrail(raw.trail);
     return d;
   }
 
@@ -965,7 +968,7 @@
     } finally { db.close(); }
   }
   const db = {
-    list: async () => ((await dbRun("readonly", s => s.getAll())) || []).map(r => ({ id: r.id, name: r.name, cover: r.cover, updatedAt: r.updatedAt, bar: r.doc && r.doc.bar, hover: r.doc && r.doc.hover })).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)),
+    list: async () => ((await dbRun("readonly", s => s.getAll())) || []).map(r => ({ id: r.id, name: r.name, cover: r.cover, updatedAt: r.updatedAt, bar: r.doc && r.doc.bar, hover: r.doc && r.doc.hover, cursor: r.doc && r.doc.cursor, trail: r.doc && r.doc.trail })).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)),
     get: id => dbRun("readonly", s => s.get(id)),
     save: rec => dbRun("readwrite", s => s.put(rec)),
     remove: id => dbRun("readwrite", s => s.delete(id))

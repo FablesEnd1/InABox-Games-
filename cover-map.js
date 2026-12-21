@@ -1,6 +1,5 @@
 // Small WebP copies of game covers, stored in public/covers/ and served by
-// the site itself (made by shrinking each listed cover to 640px wide; very
-// white covers are toned down so they sit better on the dark page).
+// the site itself (made by shrinking each listed cover to 640px wide).
 // Keyed by the cover address in the game list. A cover changed later in the
 // sheet is not in this list, so its own address is used instead. Keys
 // starting "title:" are for games whose saved cover is not a picture.
