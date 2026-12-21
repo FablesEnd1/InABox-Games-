@@ -65,12 +65,13 @@ function injectAppsScriptBridge(html) {
   // The site's COEP:credentialless policy also applies to nested frames.
   // Mark only external/embedded game frames credentialless so third-party
   // games can load without changing same-origin games' normal storage.
+  // (Matches the line however the page words it: it has changed over time.)
   html = html.replace(
-    '      const needsEmbedFetch = !code && !!(game && game.hasEmbed);',
-    '      const needsEmbedFetch = !code && !!(game && game.hasEmbed);\n' +
-    '      const externalGameUrl = !!source && new URL(source, location.href).origin !== location.origin;\n' +
-    '      gamePlayerFrame.credentialless = externalGameUrl || !!code || needsEmbedFetch;\n' +
-    '      gamePlayerFrame.allow = [gamePlayerFrame.allow, "cross-origin-isolated"].filter(Boolean).join("; ");'
+    /\n(\s*)const needsEmbedFetch = [^\n]*game\.hasEmbed\);/,
+    (line, indent) => line + '\n' +
+    indent + 'const externalGameUrl = !!source && new URL(source, location.href).origin !== location.origin;\n' +
+    indent + 'gamePlayerFrame.credentialless = externalGameUrl || !!code || needsEmbedFetch;\n' +
+    indent + 'if (!String(gamePlayerFrame.allow).includes("cross-origin-isolated")) gamePlayerFrame.allow = [gamePlayerFrame.allow, "cross-origin-isolated"].filter(Boolean).join("; ");'
   );
   if (html.includes("window.__INABOX_APPS_SCRIPT_BRIDGE__")) return html;
 
@@ -163,7 +164,9 @@ function injectAppsScriptBridge(html) {
 // Persistent game saves + the Refresh button live in /inabox-saves.js.
 // Added to the library page only (not to standalone game pages).
 function injectSaveSupport(html) {
-  if (html.includes("/inabox-saves.js")) return html;
+  // Look for the tag itself: the page also names the file elsewhere (the list of
+  // files saved for offline use), which used to stop the script being added.
+  if (/<script[^>]+src=["']\/inabox-saves\.js["']/i.test(html)) return html;
   const tag = '<script src="/inabox-saves.js"></script>';
   if (/<\/head\s*>/i.test(html)) return html.replace(/<\/head\s*>/i, tag + "</head>");
   return tag + html;
@@ -996,6 +999,13 @@ async function r2SignedRequest(env, method, key, range) {
   out.set("Authorization", "AWS4-HMAC-SHA256 Credential=" + env.R2_ACCESS_KEY_ID + "/" + scope + ", SignedHeaders=" + names.join(";") + ", Signature=" + signature);
   return new Request("https://" + host + path, { method, headers: out });
 }
+// The same guard sw.js puts in downloaded game pages (keep the two in step).
+const GAME_GUARD = "<script id=\"__inaboxGuard\">(function(){try{var P=Storage.prototype,C=P.clear,K=P.key,R=P.removeItem;" +
+  "P.clear=function(){for(var i=this.length-1;i>=0;i--){var k=K.call(this,i);if(k!==null&&k.indexOf(\"inabox_\")!==0)R.call(this,k)}};" +
+  "P.removeItem=function(k){if(String(k).indexOf(\"inabox_\")===0)return;return R.apply(this,arguments)};" +
+  "if(self.CacheStorage){var D=CacheStorage.prototype[\"delete\"];CacheStorage.prototype[\"delete\"]=function(n){if(/^inabox-/.test(String(n)))return Promise.resolve(false);return D.apply(this,arguments)}}" +
+  "if(self.IDBFactory){var F=IDBFactory.prototype,X=F.deleteDatabase;F.deleteDatabase=function(n){if(/^inabox-/.test(String(n)))n=\"__inabox_protected_no_op__\";return X.apply(this,[n].concat([].slice.call(arguments,1)))}}" +
+  "}catch(e){}})();</script>";
 const R2_TYPES = { html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", wasm: "application/wasm", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav", mp4: "video/mp4", webm: "video/webm", swf: "application/x-shockwave-flash", txt: "text/plain; charset=utf-8", xml: "application/xml" };
 // Offline games marked "isolate": true in /offline-packs.json need SharedArrayBuffer.
 // Their pages get Document-Isolation-Policy (as the library page does); every other
@@ -1075,6 +1085,19 @@ async function serveFromR2(request, env, url) {
   if (/html/.test(headers.get("Content-Type"))) {
     for (const entry of await isolatedEntries(env)) {
       if (url.pathname.startsWith(entry)) { headers.set("Document-Isolation-Policy", "isolate-and-credentialless"); break; }
+    }
+    // Games share the site's storage, so their pages get the same guard as the
+    // downloaded copies (see GAME_GUARD in sw.js): a game clearing its own saves
+    // can't wipe the site's settings, favorites or downloaded games.
+    if (request.method === "GET" && res.status === 200) {
+      let html = await res.text();
+      if (!html.includes("__inaboxGuard")) {
+        const m = /<head[^>]*>/i.exec(html) || /<html[^>]*>/i.exec(html);
+        const at = m ? m.index + m[0].length : 0;
+        html = html.slice(0, at) + GAME_GUARD + html.slice(at);
+      }
+      for (const name of ["Content-Length", "ETag", "Accept-Ranges"]) headers.delete(name);
+      return new Response(html, { status: 200, headers });
     }
   }
   return new Response(request.method === "HEAD" ? null : res.body, { status: res.status, headers });

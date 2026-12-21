@@ -602,15 +602,18 @@
   }
 
 
-  /* ---------------- Games served at /g/<id> ---------------- */
-  // Link games that run from their code on this site open at /g/<id> (see
-  // code-games.js in the Worker). They are sandboxed: they can do everything
-  // a game needs (scripts, saves, fullscreen, pop-ups, controls) but cannot
-  // navigate the site itself away, which some games try to do.
+  /* ---------------- Games served by this site ---------------- */
+  // Games that run on this site: link games running from their code at /g/<id>
+  // (see code-games.js in the Worker) and the site's own copies of games at
+  // /offline/... (in R2; the same copies the offline downloads use). They are
+  // sandboxed: they can do everything a game needs (scripts, saves, fullscreen,
+  // pop-ups, controls) but cannot navigate the site itself away, which some
+  // games try to do. They keep their saves in the site's own permanent storage.
   function isSiteGame(value) {
     try {
       var u = new URL(String(value), location.href);
-      return u.origin === location.origin && /^\/g\/[A-Za-z0-9_-]+(\/|$)/.test(u.pathname);
+      return u.origin === location.origin &&
+        (/^\/g\/[A-Za-z0-9_-]+(\/|$)/.test(u.pathname) || /^\/offline\/[^/]+\/[^/]+\//.test(u.pathname));
     } catch (_) { return false; }
   }
   var GAME_SANDBOX = "allow-scripts allow-same-origin allow-forms allow-modals allow-popups " +
@@ -668,7 +671,22 @@
         var frame = this;
         if (frame.id === FRAME_ID) {
           frame.__inaboxRouteToken = null;
-          if (isSiteGame(value)) {
+          if (isSiteGame(value) && playerOpen()) {
+            sandboxGame(frame, true);
+            // Same-site pages never need a temporary storage partition, in either
+            // isolation mode: their saves go straight to permanent storage.
+            if (supported) frame.credentialless = false;
+            // Saves this game made under the earlier copy-based save layer (for
+            // example when it was an embedded game) are moved in before it starts.
+            var token = {};
+            frame.__inaboxRouteToken = token;
+            moveOldSave(currentGameKey()).then(function () {
+              if (frame.__inaboxRouteToken !== token || !frame.isConnected) return;
+              frame.__inaboxRouteToken = null;
+              srcDesc.set.call(frame, value);
+            });
+            return;
+          } else if (isSiteGame(value)) {
             sandboxGame(frame, true);
             setCredentialless(frame, false);
           } else {

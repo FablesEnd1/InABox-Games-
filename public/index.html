@@ -1788,7 +1788,6 @@
     <div class="game-player-shell">
       <div class="game-player-bar">
         <div id="game-player-title" class="game-player-title">Loading game...</div>
-        <button id="game-player-reload" class="game-player-action" type="button" title="Start this game again from the beginning">Reload</button>
         <button id="game-player-fullscreen" class="game-player-action" type="button">Fullscreen</button>
         <button id="game-player-copy-link" class="game-player-action" type="button" title="Copy a link that opens this game">Copy link</button>
         <button id="game-player-report" class="game-player-action" type="button" title="Tell the site owner this game isn't working">Report</button>
@@ -2201,14 +2200,6 @@
       gamePlayerFrame = freshFrame;
       attachGameFrameEscape(gamePlayerFrame);
     }
-
-    // Reload: a fresh frame (stops everything the old one was running), then the game again.
-    document.getElementById("game-player-reload").addEventListener("click", () => {
-      const game = activeGame;
-      if (!game || !gamePlayerModal.classList.contains("open")) return;
-      destroyGameFrame();
-      requestAnimationFrame(() => { if (activeGame === game && gamePlayerModal.classList.contains("open")) startGameInFrame(game); });
-    });
 
     function closeGame() {
       if (!gamePlayerModal.classList.contains("open")) return;
