@@ -79,6 +79,67 @@
     return "<path d='M0 " + y + " Q" + q + " " + (y - amp) + " " + (q * 2) + " " + y + " T" + w + " " + y + " V" + h + " H0 Z' fill='" + fill + "'/>";
   }
 
+  // ---------- Smooth pieces (no hard corners) ----------
+  // A ridge made of gentle waves that repeat exactly every w pixels, so tiles join without a seam.
+  function waveFn(w, o) {
+    const r = rng(o.seed), parts = [];
+    for (const k of o.ks || [1, 2, 3, 5]) parts.push([k, r() * Math.PI * 2, (0.5 + r() * 0.5) / Math.sqrt(k)]);
+    const tot = parts.reduce((a, p) => a + p[2], 0);
+    return x => parts.reduce((a, p) => a + p[2] * Math.sin(p[0] * Math.PI * 2 * x / w + p[1]), 0) / tot; // -1 … 1
+  }
+  // Catmull-Rom points to a smooth cubic path
+  function curve(pts) {
+    let d = "M" + f1(pts[0][0]) + " " + f1(pts[0][1]);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      d += " C" + f1(p1[0] + (p2[0] - p0[0]) / 6) + " " + f1(p1[1] + (p2[1] - p0[1]) / 6) + " " + f1(p2[0] - (p3[0] - p1[0]) / 6) + " " + f1(p2[1] - (p3[1] - p1[1]) / 6) + " " + f1(p2[0]) + " " + f1(p2[1]);
+    }
+    return d;
+  }
+  // Smooth hills or mountains. o.peak > 1 makes tops pointier while keeping them rounded.
+  function softRidge(w, h, o) {
+    const fn = waveFn(w, o), n = o.steps || 40, pts = [];
+    for (let i = -2; i <= n + 2; i++) {
+      const x = w * i / n; let v = (fn(x) + 1) / 2; v = Math.pow(v, o.peak || 1);
+      pts.push([x, h - h * (o.lo + v * (o.hi - o.lo))]);
+    }
+    return curve(pts) + " L" + f1(w * (n + 2) / n) + " " + h + " L" + f1(-2 * w / n) + " " + h + " Z";
+  }
+  // A soft pine: drooping tiers with curved edges.
+  function softPine(x, base, th, tiers) {
+    const tw = th * 0.42; let d = "";
+    for (let t = 0; t < tiers; t++) {
+      const top = base - th + th * t * 0.26, bot = base - th * (0.62 - t * 0.21) + (t === tiers - 1 ? th * 0.1 : 0), half = tw * (0.45 + t * 0.28);
+      d += "M" + f1(x) + " " + f1(top) + " Q" + f1(x + half * 0.35) + " " + f1(top + (bot - top) * 0.55) + " " + f1(x + half) + " " + f1(bot) + " Q" + f1(x) + " " + f1(bot - th * 0.05) + " " + f1(x - half) + " " + f1(bot) + " Q" + f1(x - half * 0.35) + " " + f1(top + (bot - top) * 0.55) + " " + f1(x) + " " + f1(top) + "Z";
+    }
+    return d + "M" + f1(x - th * 0.035) + " " + f1(base - th * 0.12) + "h" + f1(th * 0.07) + "V" + f1(base) + "h" + f1(-th * 0.07) + "Z";
+  }
+  function softPines(w, h, o) {
+    const r = rng(o.seed); let d = "", x = r() * 8;
+    while (x < w) {
+      const th = h * (o.lo + r() * (o.hi - o.lo));
+      for (const off of [0, -w, w]) { const X = x + off; if (X > -th && X < w + th) d += softPine(X, h + 0.5, th, 3); }
+      x += th * (o.gap || 0.42) * (0.7 + r() * 0.7);
+    }
+    return d;
+  }
+  // Ribbon-like light that fades up and to the sides (northern lights), seamless across w.
+  function auroraTile(w, h, o) {
+    const id = "a" + o.seed; let body = "";
+    // soft curtain rays: a sideways gradient whose brightness rises and falls smoothly and repeats every w
+    const ray = waveFn(w, { seed: o.seed + 99, ks: [6, 9, 12, 15, 19] }); let stops = "";
+    for (let i = 0; i <= 300; i++) { const v = 0.22 + 0.78 * Math.pow(0.5 + 0.5 * ray(w * i / 300), 1.4); stops += "<stop offset='" + (i / 300).toFixed(4) + "' stop-color='#fff' stop-opacity='" + v.toFixed(2) + "'/>"; }
+    body += "<linearGradient id='" + id + "r' x1='0' y1='0' x2='" + w + "' y2='0' gradientUnits='userSpaceOnUse' spreadMethod='repeat'>" + stops + "</linearGradient><mask id='" + id + "m' maskUnits='userSpaceOnUse' x='" + -w + "' y='0' width='" + 3 * w + "' height='" + h + "'><rect x='" + -w + "' y='0' width='" + 3 * w + "' height='" + h + "' fill='url(#" + id + "r)'/></mask><g filter='url(#" + id + "b)'><g mask='url(#" + id + "m)'>";
+    o.bands.forEach((b, i) => {
+      const fn = waveFn(w, { seed: o.seed + i * 7, ks: [1, 2, 3] }), tf = waveFn(w, { seed: o.seed + i * 7 + 3, ks: [2, 3, 5] }), pts = [], top = [];
+      for (let k = -48; k <= 96; k++) { const x = w * k / 48; const y = h * b.y + fn(x) * h * b.amp; pts.push([x, y]); top.push([x, y - h * b.tall * (0.7 + 0.3 * tf(x))]); }
+      const d = curve(pts) + " L" + f1(top[top.length - 1][0]) + " " + f1(top[top.length - 1][1]) + " " + curve(top.slice().reverse()).slice(1) + "Z";
+      body += "<linearGradient id='" + id + "g" + i + "' x1='0' y1='" + f1(h * (b.y - b.tall - b.amp)) + "' x2='0' y2='" + f1(h * (b.y + b.amp)) + "' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='" + b.top + "' stop-opacity='0'/><stop offset='.45' stop-color='" + b.top + "' stop-opacity='.55'/><stop offset='.85' stop-color='" + b.low + "' stop-opacity='.95'/><stop offset='1' stop-color='" + b.low + "' stop-opacity='0'/></linearGradient>";
+      body += "<path d='" + d + "' fill='url(#" + id + "g" + i + ")' opacity='" + (b.a || 1) + "'/>";
+    });
+    return "<defs><filter id='" + id + "b' x='-20%' y='-60%' width='140%' height='220%'><feGaussianBlur stdDeviation='" + (o.blur || 4) + " " + (o.blurY || 2.5) + "'/></filter></defs>" + body + "</g></g>";
+  }
+
   // ---------- Tiles ----------
   const T = {};
   T.farStars = svg(300, 50, dots(300, 50, { seed: 3, n: 30, r0: 0.35, r1: 0.8, a0: 0.35, fill: "#fff" }));
@@ -87,27 +148,35 @@
   T.noise = svg(160, 160, "<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.4'/></filter><rect width='160' height='160' filter='url(#n)'/>", true);
   T.waveBack = svg(160, 28, wave(160, 28, 7, "rgba(120,220,255,.22)", 12));
   T.waveFront = svg(120, 18, wave(120, 18, 5, "rgba(3,24,44,.92)", 8));
+  T.seaRays = svg(300, 60, (function () { const r = rng(13); let p = ""; for (let i = 0; i < 6; i++) { const x = i * 50 + r() * 20, wd = 8 + r() * 14; for (const off of [0, -300, 300]) p += "<path d='M" + f1(x + off) + " -4 h" + f1(wd) + " L" + f1(x + off + wd - 18) + " 64 h" + f1(-wd * 1.6) + " Z'/>"; } return "<defs><linearGradient id='sr' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#bff3ff' stop-opacity='.32'/><stop offset='1' stop-color='#bff3ff' stop-opacity='0'/></linearGradient><filter id='sb' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='4 1'/></filter></defs><g fill='url(#sr)' filter='url(#sb)'>" + p + "</g>"; })());
   T.bubbles = svg(140, 100, "<g fill='rgba(220,250,255,.08)' stroke='rgba(220,250,255,.55)' stroke-width='.8'><circle cx='20' cy='80' r='2.4'/><circle cx='64' cy='30' r='1.6'/><circle cx='100' cy='70' r='3'/><circle cx='118' cy='14' r='1.8'/><circle cx='44' cy='52' r='1.2'/></g>", true);
   T.fish = svg(18, 10, "<path d='M0 5c3-4 9-5 13-1l5-4v10l-5-4c-4 4-10 3-13-1z' fill='#03182b' fill-opacity='.75'/>", true);
-  T.duskFar = svg(360, 30, peaks(360, 30, { seed: 5, n: 5, lo: 0.4, hi: 0.95, fill: "#6b2a6e" }));
+  T.duskFar = svg(360, 30, "<defs><linearGradient id='df' x1='0' y1='0' x2='0' y2='30' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='#8a3c7c'/><stop offset='1' stop-color='#3f1749'/></linearGradient></defs><path d='" + softRidge(360, 30, { seed: 5, ks: [2, 3, 5, 7], lo: 0.25, hi: 1, peak: 2.2, steps: 60 }) + "' fill='url(#df)'/>");
   T.duskNear = svg(260, 20, "<path d='" + ridge(260, 20, { seed: 2, n: 4, lo: 0.35, hi: 0.9, smooth: true }).d + "' fill='#2a0f33'/>");
   T.birds = svg(60, 12, "<path d='M4 6q3-3 6 0q3-3 6 0M26 3q2-2 4 0q2-2 4 0M44 8q2.5-2.5 5 0q2.5-2.5 5 0' fill='none' stroke='#2a0f33' stroke-width='1.2' stroke-linecap='round'/>", true);
-  T.arcticMtn = svg(300, 26, peaks(300, 26, { seed: 11, n: 6, lo: 0.45, hi: 1, fill: "#2a4266", caps: "#dfeaff" }));
+  T.arcticMtn = svg(300, 26, "<defs><linearGradient id='am' x1='0' y1='0' x2='0' y2='26' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='#f2f7ff'/><stop offset='.4' stop-color='#c7d6ef'/><stop offset='.55' stop-color='#3a5680'/><stop offset='1' stop-color='#14223a'/></linearGradient></defs><path d='" + softRidge(300, 26, { seed: 11, ks: [3, 4, 6, 9], lo: 0.15, hi: 1, peak: 1.5, steps: 60 }) + "' fill='url(#am)'/>");
+  T.arcticFar = svg(420, 30, "<path d='" + softRidge(420, 30, { seed: 19, ks: [2, 3, 5, 8], lo: 0.3, hi: 0.95, peak: 2, steps: 60 }) + "' fill='#22395c' fill-opacity='.9'/>");
+  T.auroraA = svg(600, 60, auroraTile(600, 60, { seed: 5, blur: 2.5, blurY: 1.6, bands: [
+    { y: 0.72, amp: 0.14, tall: 0.6, low: "#4dffb8", top: "#9b6cff", a: 1 },
+    { y: 0.5, amp: 0.13, tall: 0.4, low: "#2dd4bf", top: "#c084fc", a: 0.6 }] }));
+  T.auroraB = svg(520, 60, auroraTile(520, 60, { seed: 23, blur: 4, blurY: 2, bands: [
+    { y: 0.64, amp: 0.16, tall: 0.5, low: "#86efac", top: "#22d3ee", a: 0.7 }] }));
   T.arcticStars = svg(260, 50, dots(260, 50, { seed: 21, n: 22, r0: 0.3, r1: 0.9, a0: 0.4, fill: "#fff" }));
   T.pxClouds = svg(240, 50, "<g fill='#ffffff' fill-opacity='.16' shape-rendering='crispEdges'><path d='M20 10h16v4h6v4h-30v-4h8z'/><path d='M120 24h12v3h5v4h-24v-4h7z'/><path d='M190 6h10v3h4v3h-20v-3h6z'/></g>", true);
   T.pxHills = svg(200, 16, "<path d='M0 16V12h20V8h16V4h18v4h14v4h24V6h22V2h20v4h16v6h22V9h28v3h0V16z' fill='#3b2a7a' shape-rendering='crispEdges'/>", false);
   T.pxGround = svg(16, 6, "<rect width='16' height='6' fill='#5a3aa8'/><path d='M0 0h16M0 3h16M8 0v3M0 3v3M15.5 3v3' stroke='#1b1035' stroke-width='.8' shape-rendering='crispEdges'/>", false);
   T.pxCoins = svg(180, 50, "<g shape-rendering='crispEdges'><path d='M30 12h4v1h1v6h-1v1h-4v-1h-1v-6h1z' fill='#ffd23f'/><path d='M31 13h1v6h-1z' fill='#fff6b0'/><path d='M110 26h4v1h1v6h-1v1h-4v-1h-1v-6h1z' fill='#ffd23f'/><path d='M111 27h1v6h-1z' fill='#fff6b0'/><path d='M150 8h4v1h1v6h-1v1h-4v-1h-1v-6h1z' fill='#ffd23f'/></g>", true);
+  T.gridFan = svg(1000, 20, (function () { let l = ""; for (let i = -14; i <= 14; i++) l += "<path d='M" + (500 + i * 16) + " 0 L" + (500 + i * 48) + " 20'/>"; return "<g stroke='rgba(62,232,255,.75)' stroke-width='1.2' vector-effect='non-scaling-stroke' fill='none'>" + l + "</g>"; })());
   T.synthSun = svg(60, 60, "<defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffe14d'/><stop offset='1' stop-color='#ff3d81'/></linearGradient></defs><circle cx='30' cy='30' r='28' fill='url(#s)'/><g fill='#000'><rect y='33' width='60' height='2'/><rect y='39' width='60' height='3'/><rect y='46' width='60' height='4'/><rect y='53' width='60' height='5'/></g>", true);
-  T.forestFar = svg(240, 30, pinesTile(240, 30, { seed: 4, lo: 0.5, hi: 0.95, fill: "#1d4a46" }));
-  T.forestNear = svg(200, 26, pinesTile(200, 26, { seed: 9, lo: 0.6, hi: 1, fill: "#05120f" }));
+  T.forestFar = svg(240, 30, "<path d='" + softPines(240, 30, { seed: 4, lo: 0.55, hi: 0.95, gap: 0.5 }) + "' fill='#1f4c47'/>");
+  T.forestNear = svg(200, 26, "<path d='" + softPines(200, 26, { seed: 9, lo: 0.62, hi: 1, gap: 0.55 }) + "' fill='#06140f'/><rect y='24' width='200' height='2' fill='#06140f'/>");
   T.fireflies = svg(220, 50, dots(220, 50, { seed: 14, n: 7, r0: 0.9, r1: 1.4, a0: 0.7, fill: "#d8ff6a" }));
   const cityFar = cityTiles(300, 34, { seed: 3, fill: "#2a2d5c", win: "rgba(255,213,106,.35)" });
   const cityNear = cityTiles(260, 28, { seed: 7, fill: "#0c0e22", win: "#ffd56a" });
   T.cityFar = svg(300, 34, cityFar.body);
   T.cityNear = svg(260, 28, cityNear.body);
   T.cityBlink = svg(260, 28, cityNear.blink);
-  T.snowHills = svg(300, 22, "<path d='" + ridge(300, 22, { seed: 6, n: 3, lo: 0.35, hi: 0.85, smooth: true }).d + "' fill='#e8f1ff'/>" + pinesTile(300, 22, { seed: 2, lo: 0.25, hi: 0.5, fill: "#2b4a75" }).replace(/<path/g, "<path opacity='.85'"));
+  T.snowHills = svg(300, 22, "<defs><linearGradient id='sh' x1='0' y1='0' x2='0' y2='22' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='#ffffff'/><stop offset='1' stop-color='#c9dbf5'/></linearGradient></defs><path d='" + softRidge(300, 22, { seed: 6, ks: [1, 2, 3], lo: 0.3, hi: 0.85 }) + "' fill='url(#sh)'/><path d='" + softPines(300, 22, { seed: 2, lo: 0.32, hi: 0.6, gap: 1.6 }) + "' fill='#2b4a75' fill-opacity='.85'/>");
   T.snowFar = svg(120, 60, dots(120, 60, { seed: 31, n: 16, r0: 0.5, r1: 0.9, a0: 0.5, fill: "#fff" }), true);
   T.snowNear = svg(90, 50, dots(90, 50, { seed: 33, n: 6, r0: 1.1, r1: 1.7, a0: 0.75, fill: "#fff" }), true);
   T.cloudsSoft = svg(280, 30, "<g fill='#fff'><ellipse cx='40' cy='16' rx='22' ry='7' opacity='.9'/><ellipse cx='56' cy='12' rx='12' ry='7' opacity='.9'/><ellipse cx='170' cy='9' rx='18' ry='5' opacity='.75'/><ellipse cx='182' cy='6' rx='9' ry='5' opacity='.75'/><ellipse cx='240' cy='20' rx='14' ry='4' opacity='.6'/></g>", true);
@@ -119,7 +188,7 @@
     for (let i = 0; i < 9; i++) { const x = r() * 116 + 2, y = 4 + r() * 4; fl += "<circle cx='" + f1(x) + "' cy='" + f1(y) + "' r='1.3' fill='" + cols[i % 4] + "'/><circle cx='" + f1(x) + "' cy='" + f1(y) + "' r='.5' fill='#f5a623'/>"; }
     T.grass = svg(120, 12, "<g stroke='#3f9a46' stroke-width='1' fill='none' stroke-linecap='round'>" + g + "</g>" + fl + "<rect y='10.5' width='120' height='1.5' fill='#3f9a46'/>");
   })();
-  T.rainClouds = svg(260, 24, "<path d='" + ridge(260, 24, { seed: 17, n: 7, lo: 0.3, hi: 0.8, smooth: true }).d + "' fill='#3a4656' transform='translate(0 24) scale(1 -1)'/>");
+  T.rainClouds = svg(260, 24, "<defs><filter id='rc' x='-10%' y='-40%' width='120%' height='180%'><feGaussianBlur stdDeviation='1.6'/></filter></defs><path d='" + softRidge(260, 24, { seed: 17, ks: [2, 3, 5, 7], lo: 0.25, hi: 0.8 }) + "' fill='#3a4656' filter='url(#rc)' transform='translate(0 24) scale(1 -1)'/>");
   T.rainFar = svg(60, 50, (function () { const r = rng(5); let s = ""; for (let i = 0; i < 9; i++) { const x = r() * 60, y = r() * 50; s += "<path d='M" + f1(x) + " " + f1(y) + "l-1.5 7'/>"; } return "<g stroke='rgba(170,200,230,.35)' stroke-width='.7'>" + s + "</g>"; })(), true);
   T.rainNear = svg(80, 50, (function () { const r = rng(9); let s = ""; for (let i = 0; i < 6; i++) { const x = r() * 80, y = r() * 50; s += "<path d='M" + f1(x) + " " + f1(y) + "l-2 10'/>"; } return "<g stroke='rgba(190,215,240,.55)' stroke-width='1'>" + s + "</g>"; })(), true);
 
@@ -130,7 +199,7 @@
     ["arctic", "Northern lights"], ["pixels", "Pixel world"], ["synth", "Retro grid"], ["forest", "Night forest"],
     ["city", "City at night"], ["snow", "Snowfall"], ["meadow", "Sunny meadow"], ["rain", "Rainy day"]
   ];
-  const SCENE_LAYERS = { space: 5, tv: 5, sea: 5, dusk: 5, arctic: 3, pixels: 4, synth: 3, forest: 4, city: 4, snow: 3, meadow: 4, rain: 4 };
+  const SCENE_LAYERS = { space: 5, tv: 5, sea: 5, dusk: 5, arctic: 5, pixels: 4, synth: 3, forest: 4, city: 4, snow: 3, meadow: 4, rain: 4 };
   // Built-in Game bar styles that carry a scene.
   const STYLE_SCENES = { stars: "space", crt: "tv", ocean: "sea", sunset: "dusk", aurora: "arctic", arcade: "pixels", synth: "synth", forest: "forest", city: "city", snowy: "snow", meadow: "meadow", rainy: "rain" };
 
@@ -157,17 +226,18 @@
 
   ${S}tv] { animation:pbxFlicker 6s steps(1) infinite; }
   @keyframes pbxFlicker { 0%,100% { opacity:1; } 91% { opacity:.6; } 93% { opacity:1; } 95% { opacity:.75; } }
-  ${S}tv] .l1 { background:repeating-linear-gradient(90deg, rgba(255,70,70,.07) 0 1px, rgba(70,255,140,.07) 1px 2px, rgba(80,130,255,.07) 2px 3px); }
-  ${S}tv] .l2 { top:-8px; height:calc(100% + 16px); background:repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px); animation:pbxScan 1.2s linear infinite; }
+  ${S}tv] .l1 { background:radial-gradient(70% 140% at 50% 50%, rgba(140,255,190,.16), transparent 70%); animation:pbxBreathe 2.8s ease-in-out infinite alternate; }
+  ${S}tv] .l2 { top:-8px; height:calc(100% + 16px); background:repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0, rgba(0,0,0,.2) .8px, transparent 1.6px, transparent 3px); animation:pbxScan 1.2s linear infinite; }
   @keyframes pbxScan { to { transform:translateY(3px); } }
   ${S}tv] .l3 { inset:-80px; width:auto; height:auto; background:${T.noise}; opacity:.13; mix-blend-mode:screen; animation:pbxNoise .6s steps(1) infinite; }
   @keyframes pbxNoise { 0% { transform:translate(0,0); } 20% { transform:translate(-31px,17px); } 40% { transform:translate(23px,-41px); } 60% { transform:translate(-47px,-9px); } 80% { transform:translate(11px,37px); } }
   ${S}tv] .l4 { height:45%; background:linear-gradient(180deg, transparent, rgba(190,255,215,.12), transparent); animation:pbxBand 5.5s linear infinite; }
   @keyframes pbxBand { from { transform:translateY(-110%); } to { transform:translateY(240%); } }
   ${S}tv] .l5 { box-shadow:inset 0 0 22px 6px rgba(0,0,0,.75); border-radius:inherit; }
-  ${S}tv] .l5::after { content:""; position:absolute; left:0; right:0; bottom:0; height:3px; opacity:.55; background:linear-gradient(90deg, #c0c0c0 0 14.3%, #c0c000 0 28.6%, #00c0c0 0 42.9%, #00c000 0 57.2%, #c000c0 0 71.5%, #c00000 0 85.8%, #0000c0 0); }
+  ${S}tv] .l5::after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; opacity:.4; filter:blur(1.5px); background:linear-gradient(90deg, #c0c0c0, #c0c000, #00c0c0, #00c000, #c000c0, #c00000, #0000c0); }
 
-  ${S}sea] .l1 { left:-30px; width:calc(100% + 60px); background:repeating-linear-gradient(105deg, rgba(180,240,255,.10) 0 14px, transparent 14px 46px); -webkit-mask-image:linear-gradient(180deg,#000,transparent 85%); mask-image:linear-gradient(180deg,#000,transparent 85%); animation:pbxSway 9s ease-in-out infinite alternate; }
+  ${S}sea] .l1 { left:-30px; width:calc(100% + 60px); background:${T.seaRays} 0 0 / 300px 100% repeat-x, radial-gradient(60% 90% at 50% -20%, rgba(150,230,255,.22), transparent 70%); animation:pbxSway 9s ease-in-out infinite alternate, pbxBreathe 5s ease-in-out infinite alternate; }
+  @keyframes pbxBreathe { from { opacity:.7; } to { opacity:1; } }
   @keyframes pbxSway { from { transform:translateX(-18px); } to { transform:translateX(18px); } }
   ${S}sea] .l2 { ${slide(T.waveBack, 160, "58%", 26)} }
   ${S}sea] .l3 { ${slide(T.waveFront, 120, "32%", 15)} animation-direction:reverse; }
@@ -182,8 +252,10 @@
   .pb-thumb ${S}dusk] .l1 { width:30px; height:30px; bottom:-12px; }
 
   ${S}arctic] .l1 { background:${T.arcticStars} 0 0 / 260px 50px repeat-x; animation:pbxTwinkle 3s ease-in-out infinite alternate; }
-  ${S}arctic] .l2 { inset:-60% -10%; width:auto; height:auto; background:radial-gradient(40% 120% at 20% 50%, rgba(45,212,191,.55), transparent 70%), radial-gradient(35% 120% at 55% 50%, rgba(139,92,246,.5), transparent 70%), radial-gradient(35% 120% at 85% 50%, rgba(34,197,94,.45), transparent 70%); -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 3px, rgba(0,0,0,.55) 3px 7px); mask-image:repeating-linear-gradient(90deg,#000 0 3px, rgba(0,0,0,.55) 3px 7px); filter:blur(5px); animation:pbxDrift 14s ease-in-out infinite alternate; }
-  ${S}arctic] .l3 { ${slide(T.arcticMtn, 300, "54%", 180)} }
+  ${S}arctic] .l2 { ${slide(T.auroraA, 600, "100%", 70, "pbxBreathe 6s ease-in-out infinite alternate")} top:-6%; bottom:auto; height:100%; }
+  ${S}arctic] .l3 { ${slide(T.auroraB, 520, "100%", 46, "pbxBreathe 4.4s ease-in-out infinite alternate-reverse")} top:-18%; bottom:auto; height:100%; animation-direction:reverse, alternate-reverse; mix-blend-mode:screen; }
+  ${S}arctic] .l4 { ${slide(T.arcticFar, 420, "56%", 260)} bottom:8%; }
+  ${S}arctic] .l5 { ${slide(T.arcticMtn, 300, "50%", 180)} }
 
   ${S}pixels] .l1 { ${slide(T.pxClouds, 240, "100%", 70)} image-rendering:pixelated; }
   ${S}pixels] .l2 { ${slide(T.pxHills, 200, "34%", 45)} bottom:6px; }
@@ -193,13 +265,15 @@
 
   ${S}synth] .l1 { left:45%; right:auto; top:auto; bottom:28%; width:46px; height:46px; background:${T.synthSun} center / contain no-repeat; filter:drop-shadow(0 0 10px rgba(255,61,129,.6)); }
   ${S}synth] .l2 { top:auto; bottom:0; height:30%; perspective:30px; overflow:hidden; background:linear-gradient(180deg, #2a0640, #14002b); border-top:1px solid #ff3ec8; box-shadow:0 -2px 12px rgba(255,62,200,.6); }
-  ${S}synth] .l2::before { content:""; position:absolute; left:-50%; right:-50%; top:-100%; bottom:0; transform-origin:50% 100%; transform:rotateX(55deg); background:linear-gradient(90deg, rgba(62,232,255,.8) 1px, transparent 1px) 0 0 / 22px 100%, linear-gradient(0deg, rgba(62,232,255,.8) 1px, transparent 1px) 0 0 / 100% 10px; animation:pbxGrid 1s linear infinite; }
-  @keyframes pbxGrid { from { background-position:0 0, 0 0; } to { background-position:0 0, 0 10px; } }
+  ${S}synth] .l2::before { content:""; position:absolute; left:-50%; right:-50%; top:-100%; bottom:0; transform-origin:50% 100%; transform:rotateX(55deg); -webkit-mask-image:linear-gradient(180deg, transparent 10%, #000 55%); mask-image:linear-gradient(180deg, transparent 10%, #000 55%); background:linear-gradient(0deg, rgba(62,232,255,.85) 0, rgba(62,232,255,.85) 1.4px, rgba(62,232,255,0) 2.6px) 0 0 / 100% 10px; animation:pbxGrid 1s linear infinite; }
+  ${S}synth] .l2::after { content:""; position:absolute; inset:0; background:${T.gridFan} center / 100% 100% no-repeat; }
+  @keyframes pbxGrid { from { background-position:0 0; } to { background-position:0 10px; } }
   ${S}synth] .l3 { background:${T.farStars} 0 0 / 300px 50px repeat-x; opacity:.6; height:70%; }
   .pb-thumb ${S}synth] .l1 { width:24px; height:24px; }
 
   ${S}forest] .l1 { left:40%; right:auto; top:6px; width:13px; height:13px; border-radius:50%; background:#f4f1d0; box-shadow:0 0 14px 3px rgba(244,241,208,.35); }
   ${S}forest] .l2 { ${slide(T.forestFar, 240, "72%", 170)} opacity:.85; }
+  ${S}forest] .l2::after { content:""; position:absolute; inset:auto 0 0 0; height:60%; background:linear-gradient(180deg, transparent, rgba(150,200,180,.18)); }
   ${S}forest] .l3 { ${slide(T.forestNear, 200, "56%", 90)} }
   ${S}forest] .l4 { ${slide(T.fireflies, 220, "100%", 60, "pbxTwinkle 1.8s ease-in-out infinite alternate")} filter:drop-shadow(0 0 3px #d8ff6a); }
 
