@@ -1733,7 +1733,8 @@
       html body:not(#_) #site-settings-backdrop .site-settings-panel.set-v2 { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; height:94dvh; max-height:94dvh; }
       .set-v2 > .set-head { padding:16px 16px 12px; }
       .set-v2 > .set-nav { flex-direction:row; padding:8px 12px; border-right:0; border-bottom:1px solid var(--set-line); scrollbar-width:none; }
-      html body:not(#_) #site-settings-backdrop .set-nav button.set-tab { width:auto; flex:none; height:32px; padding:0 12px; }
+      .set-v2 > .set-nav { gap:2px; padding:8px; }
+      html body:not(#_) #site-settings-backdrop .set-nav button.set-tab { width:auto; flex:1 0 auto; justify-content:center; height:32px; padding:0 8px; font-size:13px; }
       html body:not(#_) #site-settings-backdrop .set-nav button.set-tab[aria-selected="true"] { box-shadow:inset 0 -2px 0 var(--set-accent); }
       .set-tab svg { display:none; }
       .set-v2 > .set-body { padding:16px; }
@@ -5728,7 +5729,8 @@
 
     // Shorter picker hints.
     const hintFor = id => { const s = document.getElementById(id); let n = s && s.nextElementSibling; while (n && !n.classList.contains("pick-hint")) n = n.nextElementSibling; return n; };
-    [["settings-hover-effect", "Hover a name to preview it on the card."], ["settings-background", "Hover a theme to preview it on the page."], ["settings-cursor", "Hover a cursor to try it."]].forEach(([id, text]) => { const h = hintFor(id); if (h) h.textContent = text; });
+    const touch = matchMedia("(hover:none)").matches;
+    [["settings-hover-effect", touch ? "Tap a name to choose it." : "Hover a name to preview it on the card."], ["settings-background", touch ? "Tap a theme to choose it, then Save." : "Hover a theme to preview it on the page."], ["settings-cursor", touch ? "Cursors show when you use a mouse." : "Hover a cursor to try it."]].forEach(([id, text]) => { const h = hintFor(id); if (h) h.textContent = text; });
 
     // Hover effects: names on the left, one live card on the right.
     const hoverSel = document.getElementById("settings-hover-effect");
@@ -5765,6 +5767,16 @@
     panel.addEventListener("click", e => { if (e.target.closest && e.target.closest("#settings-reset, #settings-save")) setTimeout(syncSegs, 0); });
     const off = document.getElementById("offline-games-field");
     if (off) new MutationObserver(() => { tabs.offline.hidden = off.hidden; if (off.hidden && current === "offline") show("look"); }).observe(off, { attributes:true, attributeFilter:["hidden"] });
+    // Keep Tab inside the open dialog.
+    backdrop.addEventListener("keydown", e => {
+      if (e.key !== "Tab" || !backdrop.classList.contains("open")) return;
+      const list = [...panel.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+      if (!list.length) return;
+      const first = list[0], last = list[list.length - 1], a = document.activeElement;
+      if (e.shiftKey && (a === first || a === panel)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    });
+    if (card && matchMedia("(hover:none)").matches) { const tip = preview && preview.querySelector("p"); if (tip) tip.textContent = "Tap the card to see the chosen effect."; card.addEventListener("click", () => { card.classList.contains("preview-active") ? card.dispatchEvent(new Event("mouseleave")) : card.dispatchEvent(new Event("mouseenter")); }); }
     place(); show("look");
   })();
   </script>
