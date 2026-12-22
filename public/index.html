@@ -1260,6 +1260,15 @@
     html body:not(#_) .ctl-switch { appearance:none; flex:none; width:42px; height:24px; margin:0; padding:0; border:1px solid var(--ctl-line); border-radius:12px; background:var(--ctl-raise) radial-gradient(circle at 12px 50%,#b8c3d3 7px,transparent 7.6px) no-repeat; cursor:pointer; }
     html body:not(#_) .ctl-switch:checked { border-color:var(--ctl-accent); background:var(--ctl-accent) radial-gradient(circle at 28px 50%,#06110f 7px,transparent 7.6px) no-repeat; }
     html body:not(#_) .ctl-warn { margin:4px 0; color:#fbbf6a; font-size:12.5px; line-height:1.45; }
+    #settings-credits { display:grid; gap:14px; min-width:0; }
+    #settings-credits p { margin:0; color:var(--set-muted); font-size:13px; line-height:1.5; }
+    #settings-credits .credits-list { display:grid; margin:0; padding:0; list-style:none; }
+    #settings-credits li { display:grid; gap:3px; min-width:0; padding:12px 0; border-top:1px solid var(--set-line); color:var(--set-muted); font-size:12.5px; line-height:1.45; }
+    #settings-credits strong { color:var(--set-text); font-size:14px; font-weight:600; }
+    #settings-credits .credits-links { display:flex; flex-wrap:wrap; gap:4px 16px; }
+    #settings-credits a, #settings-credits summary { width:fit-content; padding:4px 0; color:var(--set-accent); font-size:12.5px; font-weight:500; cursor:pointer; }
+    #settings-credits :is(a,summary,pre):focus-visible { outline:2px solid var(--set-accent); outline-offset:2px; }
+    #settings-credits pre { max-height:240px; margin:4px 0 0; padding:12px; overflow:auto; border:1px solid var(--set-line); border-radius:8px; color:var(--set-text); font-size:11.5px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
     #settings-controllers p { margin:0; color:var(--ctl-muted); font-size:12.5px; line-height:1.5; }
     #settings-controllers .ctl-status:empty { display:none; }
     .ctl-list { display:grid; gap:14px; }
@@ -2124,6 +2133,7 @@
       <div class="site-settings-field"><label for="settings-player-bar">Game bar style</label><select id="settings-player-bar"><option value="classic">Classic</option><option value="accent">Outline color</option><option value="minimal">Minimal</option><option value="glass">Frosted</option><option value="neon">Neon</option><option value="arcade">Arcade</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="light">Light</option><option value="floating">Floating</option><option value="icons">Icons only</option><option value="underline">Underline</option><option value="terminal">Terminal</option><option value="comic">Comic</option><option value="split">Split</option><option value="rainbow">Rainbow flow</option><option value="aurora">Aurora</option><option value="shimmer">Shimmer</option><option value="crt">Retro TV</option><option value="pulse">Pulse</option><option value="stars">Starfield</option><option value="synth">Retro grid</option><option value="forest">Night forest</option><option value="city">City night</option><option value="snowy">Snow day</option><option value="meadow">Meadow</option><option value="rainy">Rainy day</option></select></div>
       <div class="site-settings-field"><label for="settings-bar-hover">Game bar button effect</label><select id="settings-bar-hover"></select></div>
       <div class="site-settings-field"><div id="settings-controllers"></div></div>
+      <div class="site-settings-field"><div id="settings-credits"></div></div>
       <div id="offline-games-field" class="site-settings-field offline-games-field" hidden>
         <label>Offline games</label>
         <p style="margin:0">Download a pack to play its games with no internet. Each download also saves the whole site in this app, so the home page and the downloaded games open offline.</p>
@@ -2290,6 +2300,7 @@
   <script src="/cursor-fx.js"></script>
   <script src="/joycon2.js"></script>
   <script src="/controls.js"></script>
+  <script src="/credits.js"></script>
   <script>
     const manualThumbnails = {
       "20 Minutes Till Dawn":
@@ -6216,7 +6227,8 @@
       { id:"games", name:"Games", icon:icon('<path d="M6 11h4M8 9v4"/><circle cx="15.5" cy="12" r="1"/><circle cx="17.5" cy="10" r="1"/><path d="M7 6h10a5 5 0 0 1 4.9 6l-.6 3.2a2.5 2.5 0 0 1-4.4 1.1L15 14H9l-1.9 2.3a2.5 2.5 0 0 1-4.4-1.1L2.1 12A5 5 0 0 1 7 6z"/>'), ids:["settings-opening-page","settings-fullscreen-games"] },
       { id:"controllers", name:"Controllers", icon:icon('<rect x="4" y="3" width="6.5" height="18" rx="3.2"/><rect x="13.5" y="3" width="6.5" height="18" rx="3.2"/><circle cx="7.2" cy="8" r="1.2"/><circle cx="16.8" cy="14" r="1.2"/><path d="M7.2 13v3M5.7 14.5h3M16.8 8h.01"/>'), ids:["settings-controllers"] },
       { id:"offline", name:"Offline", icon:icon('<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>'), ids:["offline-games-field"] },
-      { id:"saves", name:"Saves", icon:icon('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><rect x="8" y="13" width="8" height="7"/>'), ids:["settings-saves"] }
+      { id:"saves", name:"Saves", icon:icon('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><rect x="8" y="13" width="8" height="7"/>'), ids:["settings-saves"] },
+      { id:"credits", name:"Credits", icon:icon('<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'), ids:["settings-credits"] }
     ];
     const head = document.createElement("div"); head.className = "set-head";
     const nav = document.createElement("div"); nav.className = "set-nav"; nav.setAttribute("role", "tablist"); nav.setAttribute("aria-label", "Settings sections");

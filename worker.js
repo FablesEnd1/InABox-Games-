@@ -336,7 +336,11 @@ function simpleTitle(title) {
 }
 // Listed games whose listed embed or address is broken, played from the site's own
 // copy (the same files the offline download uses, in R2). Keyed by simpleTitle.
-const OWN_COPY = { rimworld: "/offline/over-50-mb/rimworld/" };
+const OWN_COPY = {
+  rimworld: "/offline/over-50-mb/rimworld/",
+  rainworld: "/offline/over-50-mb/rain-world/",
+  starbound: "/offline/over-50-mb/starbound/"
+};
 function useOwnCopy(game) {
   const path = game && OWN_COPY[simpleTitle(game.title)];
   if (!path) return;
@@ -520,7 +524,7 @@ async function handleApi(request, env, ctx) {
           }
         };
         walk(data);
-        out = JSON.stringify(data);
+        out = withSiteOrigin(JSON.stringify(data), request);
       } catch (_) {}
       response = new Response(out, { status: response.status, headers: response.headers });
     } catch (_) {}
@@ -573,8 +577,19 @@ function fixCdnContentType(target, headers) {
 }
 
 // The address the game list uses for a listed game; anything else unchanged.
+// Games first hosted on the owner's own Cloudflare account. Its address must never be
+// sent to a browser, so they are known by the first part of it and always replaced.
+const OWNER_HOSTED = {
+  "dewdropdynastyfilepass": GAME_PATH + "dewdrop-dynasty",
+  "forager-host": GAME_PATH + "forager",
+  "rainworld": SITE_ORIGIN + OWN_COPY.rainworld,
+  "starbound-host": SITE_ORIGIN + OWN_COPY.starbound
+};
 function gameAddress(playUrl) {
-  const id = CODE_GAME_BY_URL[String(playUrl || "").trim()];
+  const address = String(playUrl || "").trim();
+  const owned = /^https?:\/\/([a-z0-9-]+)\.[a-z0-9-]+\.workers\.dev(?:\/|$)/i.exec(address);
+  if (owned && Object.prototype.hasOwnProperty.call(OWNER_HOSTED, owned[1].toLowerCase())) return OWNER_HOSTED[owned[1].toLowerCase()];
+  const id = CODE_GAME_BY_URL[address];
   return id ? GAME_PATH + id : playUrl;
 }
 // The real address behind /g/<id> (used when an admin saves a game unchanged).
@@ -926,6 +941,11 @@ async function checkOneGame(playUrl, env) {
   if (m) {
     const game = Object.prototype.hasOwnProperty.call(CODE_GAMES, m[1]) ? CODE_GAMES[m[1]] : null;
     if (!game) result = { ok:false, problem:"Unknown game address" };
+    else if (game.local) {
+      const copy = new URL(game.local, "https://assets.local");
+      const response = await serveOfflineFile(new Request(copy, { method:"HEAD" }), env, copy).catch(() => null);
+      result = response && response.ok ? { ok:true, problem:"" } : { ok:false, problem:"Game page won't load" };
+    }
     else {
       const { folder, page, search } = gameFolder(game);
       let loaded = null;

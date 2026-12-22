@@ -279,7 +279,8 @@ export default {
  },
  "dewdrop-dynasty": {
   "title": "DewDrop Dynasty",
-  "url": "https://dewdropdynastyfilepass.weight-joseph1.workers.dev/",
+  "url": "https://inabox-games.fables-end.workers.dev/g/dewdrop-dynasty",
+  "local": "/offline/over-50-mb/dewdrop-dynasty/index.html",
   "mode": "code"
  },
  "doodle-god": {
@@ -359,7 +360,8 @@ export default {
  },
  "forager": {
   "title": "Forager",
-  "url": "https://forager-host.weight-joseph1.workers.dev/",
+  "url": "https://inabox-games.fables-end.workers.dev/g/forager",
+  "local": "/offline/over-50-mb/forager/index.html",
   "mode": "code"
  },
  "fox-simulator": {
