@@ -794,7 +794,7 @@ function gameFrame(ID, FOLDER, PREFIX) {
 const GAME_FRAME_SOURCE = "(function (__name) { return " + gameFrame.toString() + "; })(function (f) { return f; })";
 
 function gameFrameTag(id, folder, prefix) {
-  return "<script>(" + GAME_FRAME_SOURCE + ")(" + JSON.stringify(id) + "," + JSON.stringify(folder || "") + "," +
+  return "<script src=\"/game-keys.js\"></script><script>(" + GAME_FRAME_SOURCE + ")(" + JSON.stringify(id) + "," + JSON.stringify(folder || "") + "," +
     JSON.stringify(prefix) + ");<\/script>";
 }
 
@@ -1047,6 +1047,32 @@ const GAME_GUARD = "<script id=\"__inaboxGuard\">(function(){try{var P=Storage.p
   "}catch(e){}})();</script>" +
   // On-screen buttons, controllers and changed keys reach the game through this.
   "<script src=\"/game-keys.js\"></script>";
+
+// ---------------- Games only play here ----------------
+// Other websites can't show the games inside their own pages or load the game files.
+// Opening a game directly, and files made with the Download button (opened from a
+// computer or phone), still work. game-keys.js has the matching check for game pages:
+// it covers sites that hide their address from the server.
+const ELSEWHERE_PATH = "/__inabox_elsewhere";
+function elsewherePage(status) {
+  return new Response("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Play this on InABox Games</title>" +
+    "<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0f16;color:#e6ebf2;font:16px/1.5 system-ui,sans-serif;text-align:center}main{padding:24px}h1{margin:0 0 8px;font-size:22px}p{margin:0 0 18px;color:#a9b5c6}a{display:inline-block;padding:11px 18px;border-radius:8px;background:#1bbbb3;color:#06110f;font-weight:600;text-decoration:none}a:focus-visible{outline:3px solid #fff;outline-offset:3px}</style>" +
+    "<main><h1>This game is on InABox Games</h1><p>It can't be played on other websites.</p><a href=\"/\" target=\"_blank\" rel=\"noopener\">Play it there</a></main></html>",
+    { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+function usedElsewhere(request, url) {
+  const from = name => {
+    const value = request.headers.get(name) || "";
+    if (!/^https?:\/\//i.test(value)) return "";
+    try { return new URL(value).host === url.host ? "own" : "other"; } catch (_) { return ""; }
+  };
+  const dest = request.headers.get("Sec-Fetch-Dest") || "";
+  if (dest === "document") return false; // a link to the game: it opens here
+  const origin = from("Origin"), referer = from("Referer");
+  if (origin === "other" || referer === "other") return true;
+  // Files (not pages) asked for by another site that hides its address.
+  return request.headers.get("Sec-Fetch-Site") === "cross-site" && referer !== "own" && origin !== "own" && !/^(iframe|frame|embed|object|)$/.test(dest);
+}
 const R2_TYPES = { html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", wasm: "application/wasm", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav", mp4: "video/mp4", webm: "video/webm", swf: "application/x-shockwave-flash", txt: "text/plain; charset=utf-8", xml: "application/xml" };
 // Offline games marked "isolate": true in /offline-packs.json need SharedArrayBuffer.
 // Their pages get Document-Isolation-Policy (as the library page does); every other
@@ -1241,6 +1267,8 @@ export default {
       }
       return handleApi(request, env, ctx);
     }
+    if (url.pathname === ELSEWHERE_PATH) return elsewherePage(200);
+    if ((url.pathname.startsWith(GAME_PATH) || url.pathname.startsWith("/offline/")) && usedElsewhere(request, url)) return elsewherePage(403);
     if (url.pathname.startsWith(GAME_PATH)) {
       return handleGame(request, env, url);
     }

@@ -2979,7 +2979,9 @@
     document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
     document.getElementById("game-player-download").addEventListener("click", () => {
       if (!activeGame) return;
-      if (activeGame.hasEmbed && !String(activeGame.embedCode || "").trim() && window.google && google.script && google.script.run) {
+      // Games with a copy on this site: the file opens that copy, so it needs no game code.
+      const ownCopy = validUrl(activeGame.r2Url);
+      if (!ownCopy && activeGame.hasEmbed && !String(activeGame.embedCode || "").trim() && window.google && google.script && google.script.run) {
         const pending = activeGame;
         google.script.run
           .withSuccessHandler(result => { pending.embedCode = String(result && result.embedCode || ""); if (!pending.embedCode) pending.hasEmbed = false; document.getElementById("game-player-download").click(); })
@@ -2987,15 +2989,19 @@
           .getGameEmbed(pending.url);
         return;
       }
-      const gameCode = String(activeGame.embedCode || "").trim();
-      const source = validUrl(activeGame.playUrl);
+      const gameCode = ownCopy ? "" : String(activeGame.embedCode || "").trim();
+      const source = ownCopy || validUrl(activeGame.playUrl);
       const html = gameCode || `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>${String(activeGame.title || "Game").replace(/[&<>"]/g, "")}</title><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#05070b;overflow:clip}</style></head><body><iframe src="${source}" allow="autoplay;fullscreen;gamepad;pointer-lock" allowfullscreen${source.indexOf(location.origin + "/g/") === 0 ? ' sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-downloads allow-orientation-lock allow-presentation"' : ""} referrerpolicy="no-referrer"></iframe></body></html>`;
       // "From InABox Games" button: bottom-right of the downloaded page, fades out after 10 seconds.
       // It opens this site (the address the game was downloaded from).
       const siteHome = /^https?:$/.test(location.protocol) ? location.origin + "/" : "https://inabox-games.fables-end.workers.dev/";
       const badgeHtml = '<a id="inabox-from-badge" href="' + siteHome + '" target="_blank" rel="noopener noreferrer" style="position:fixed;right:14px;bottom:14px;z-index:2147483647;padding:9px 14px;border-radius:10px;background:rgba(10,14,20,.86);color:#e6ebf2;font:600 13px/1 system-ui,Segoe UI,Arial,sans-serif;text-decoration:none;box-shadow:0 6px 20px -6px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);transition:opacity .4s">From InABox Games</a>'
         + '<scr' + 'ipt>setTimeout(function(){var b=document.getElementById("inabox-from-badge");if(!b)return;b.style.opacity="0";setTimeout(function(){b.remove()},450)},10000)<\/scr' + 'ipt>';
-      const finalHtml = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, m => badgeHtml + m) : html + badgeHtml;
+      // The file plays from a computer or phone, but not when it's put on another website.
+      const lockHtml = '<scr' + 'ipt>if(/^https?:$/.test(location.protocol)||(location.ancestorOrigins&&[].some.call(location.ancestorOrigins,function(o){return/^https?:/.test(o)}))){try{window.stop()}catch(e){}location.replace(' + JSON.stringify(siteHome + "__inabox_elsewhere") + ')}<\/scr' + 'ipt>';
+      const lockAt = /<head[^>]*>/i.exec(html) || /<html[^>]*>/i.exec(html) || /<!doctype[^>]*>/i.exec(html);
+      const lockedHtml = lockAt ? html.slice(0, lockAt.index + lockAt[0].length) + lockHtml + html.slice(lockAt.index + lockAt[0].length) : lockHtml + html;
+      const finalHtml = /<\/body>/i.test(lockedHtml) ? lockedHtml.replace(/<\/body>(?![\s\S]*<\/body>)/i, m => badgeHtml + m) : lockedHtml + badgeHtml;
       const blob = new Blob([finalHtml], {type:"text/html"});
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = (String(activeGame.title || "game").toLowerCase().replace(/[^a-z0-9]+/g,"_") || "game") + ".html";

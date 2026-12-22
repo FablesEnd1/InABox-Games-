@@ -2,6 +2,24 @@
 // scripts). The library page (controls.js) can't reach into a game, so it sends
 // messages and this presses the keys: on-screen buttons, controllers, changed keys
 // and the controller's mouse pointer. Does nothing when a game is opened on its own.
+
+// Games only play on this site or from a downloaded file: when another website shows a
+// game inside its own page, a short message with a link opens instead (see worker.js).
+(function () {
+  "use strict";
+  if (window.parent === window) return;
+  var here = "";
+  try { here = new URL(document.currentScript.src).origin; } catch (e) { return; }
+  // Only for pages that came from this site; a downloaded page that has its own copy is left alone.
+  if (location.origin !== here) return;
+  var above = location.ancestorOrigins ? [].slice.call(location.ancestorOrigins) : [];
+  if (!location.ancestorOrigins && document.referrer) { try { above = [new URL(document.referrer).origin]; } catch (e) {} }
+  if (!above.some(function (o) { return /^https?:/i.test(o) && o !== here; })) return;
+  try { window.stop(); } catch (e) {}
+  location.replace(here + "/__inabox_elsewhere");
+  throw new Error("This game plays on InABox Games.");
+})();
+
 (function () {
   "use strict";
   if (window.__inaboxKeys || window.parent === window) return;
