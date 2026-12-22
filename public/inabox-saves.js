@@ -373,7 +373,7 @@
   }
 
   function withGuard(html) {
-    return insertEarly(html, "<script>(" + storageGuard.toString() + ")();<\/script>");
+    return insertEarly(html, "<script>(" + storageGuard.toString() + ")();<\/script><script src=\"" + location.origin + "/game-keys.js\"><\/script>");
   }
 
   // Saves made by the earlier copy-based save layer are moved into the

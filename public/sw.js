@@ -201,7 +201,9 @@ const GAME_GUARD = "<script id=\"__inaboxGuard\">(function(){try{var P=Storage.p
   "P.removeItem=function(k){if(String(k).indexOf(\"inabox_\")===0)return;return R.apply(this,arguments)};" +
   "if(self.CacheStorage){var D=CacheStorage.prototype[\"delete\"];CacheStorage.prototype[\"delete\"]=function(n){if(/^inabox-/.test(String(n)))return Promise.resolve(false);return D.apply(this,arguments)}}" +
   "if(self.IDBFactory){var F=IDBFactory.prototype,X=F.deleteDatabase;F.deleteDatabase=function(n){if(/^inabox-/.test(String(n)))n=\"__inabox_protected_no_op__\";return X.apply(this,[n].concat([].slice.call(arguments,1)))}}" +
-  "}catch(e){}})();</script>";
+  "}catch(e){}})();</script>" +
+  // On-screen buttons, controllers and changed keys reach the game through this.
+  "<script src=\"/game-keys.js\"></script>";
 async function guarded(response) {
   if (!response || !/text\/html/i.test(response.headers.get("Content-Type") || "")) return response;
   const html = await response.text();
