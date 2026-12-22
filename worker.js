@@ -1036,17 +1036,26 @@ let offlineInfoCache = null;
 async function offlineInfo(env) {
   const now = Date.now();
   if (offlineInfoCache && now - offlineInfoCache.at < 10 * 60 * 1000) return offlineInfoCache;
-  const isolated = new Set(), entries = new Map();
+  const isolated = new Set(), entries = new Map(), parts = new Map();
   try {
     const res = await env.ASSETS.fetch(new Request("https://assets.local/offline-packs.json"));
     const data = await res.json();
+    // Sizes of the pieces of each split file, keyed by the whole file's R2 key.
+    for (const pack of (data && data.packs) || []) for (const f of pack.files || []) {
+      const m = f && typeof f.path === "string" && /^\/(.+)\.part(\d{3})$/.exec(f.path);
+      if (!m) continue;
+      let key = m[1];
+      try { key = key.split("/").map(decodeURIComponent).join("/"); } catch (_) {}
+      if (!parts.has(key)) parts.set(key, []);
+      parts.get(key)[Number(m[2])] = Number(f.bytes) || 0;
+    }
     for (const pack of (data && data.packs) || []) for (const g of pack.games || []) {
       if (!g || typeof g.entry !== "string" || !g.entry.startsWith("/offline/")) continue;
       if (g.isolate) isolated.add(g.entry);
       if (!entries.has(simpleTitle(g.title))) entries.set(simpleTitle(g.title), g.entry);
     }
   } catch (_) {}
-  offlineInfoCache = { at: now, isolated, entries };
+  offlineInfoCache = { at: now, isolated, entries, parts };
   return offlineInfoCache;
 }
 async function isolatedEntries(env) {
@@ -1056,30 +1065,63 @@ async function isolatedEntries(env) {
 // Downloaded games are joined by the app's service worker; for games played online
 // from here, join the pieces into one response.
 async function joinedFromR2(request, env, key) {
-  const sizes = [];
-  for (let i = 0; i < 40; i++) {
-    let head;
-    try { head = await fetch(await r2SignedRequest(env, "HEAD", key + ".part" + String(i).padStart(3, "0"), "")); } catch (_) { return null; }
-    if (head.status !== 200) break;
-    sizes.push(Number(head.headers.get("Content-Length")) || 0);
+  const pieceKey = i => key + ".part" + String(i).padStart(3, "0");
+  // The piece sizes come from /offline-packs.json; files it doesn't list are found
+  // by asking R2 for each piece, a few at a time, until one is missing.
+  let sizes = ((await offlineInfo(env)).parts || new Map()).get(key);
+  if (!sizes || !sizes.length || sizes.some(n => !(n > 0))) {
+    sizes = [];
+    for (let base = 0; base < 1000; base += 8) {
+      let heads;
+      try {
+        heads = await Promise.all(Array.from({ length: 8 }, async (_, j) => {
+          const head = await fetch(await r2SignedRequest(env, "HEAD", pieceKey(base + j), ""));
+          return head.status === 200 ? Number(head.headers.get("Content-Length")) || 0 : -1;
+        }));
+      } catch (_) { return null; }
+      const end = heads.indexOf(-1);
+      sizes.push(...(end < 0 ? heads : heads.slice(0, end)));
+      if (end >= 0) break;
+    }
   }
-  if (!sizes.length) return null;
+  if (!sizes.length || sizes.some(n => !(n > 0))) return null;
+  const total = sizes.reduce((a, b) => a + b, 0);
   const ext = (key.split(".").pop() || "").toLowerCase();
-  const headers = new Headers({ "Content-Type": R2_TYPES[ext] || "application/octet-stream", "Cache-Control": "public, max-age=86400" });
-  if (sizes.every(n => n > 0)) headers.set("Content-Length", String(sizes.reduce((a, b) => a + b, 0)));
-  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
+  const headers = new Headers({ "Content-Type": R2_TYPES[ext] || "application/octet-stream", "Cache-Control": "public, max-age=86400", "Accept-Ranges": "bytes" });
+  // One byte range ("bytes=a-b", "bytes=a-" or "bytes=-n") is answered with just
+  // the pieces it covers.
+  let from = 0, to = total - 1, partial = false;
+  const range = /^bytes=(\d*)-(\d*)$/.exec((request.headers.get("Range") || "").trim());
+  if (range && (range[1] || range[2])) {
+    if (range[1]) { from = Number(range[1]); if (range[2]) to = Math.min(Number(range[2]), total - 1); }
+    else { from = Math.max(0, total - Number(range[2])); }
+    if (from > to || from >= total) {
+      return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + total } });
+    }
+    partial = true;
+    headers.set("Content-Range", "bytes " + from + "-" + to + "/" + total);
+  }
+  headers.set("Content-Length", String(to - from + 1));
+  const status = partial ? 206 : 200;
+  if (request.method === "HEAD") return new Response(null, { status, headers });
   const { readable, writable } = new TransformStream();
   (async () => {
     try {
+      let at = 0;
       for (let i = 0; i < sizes.length; i++) {
-        const part = await fetch(await r2SignedRequest(env, "GET", key + ".part" + String(i).padStart(3, "0"), ""));
-        if (part.status !== 200 || !part.body) throw new Error("missing part");
+        const start = at, end = at + sizes[i] - 1;
+        at += sizes[i];
+        if (end < from || start > to) continue;
+        const a = Math.max(from, start) - start, b = Math.min(to, end) - start;
+        const whole = a === 0 && b === sizes[i] - 1;
+        const part = await fetch(await r2SignedRequest(env, "GET", pieceKey(i), whole ? "" : "bytes=" + a + "-" + b));
+        if ((part.status !== 200 && part.status !== 206) || !part.body) throw new Error("missing part");
         await part.body.pipeTo(writable, { preventClose: true });
       }
       await writable.close();
     } catch (e) { try { await writable.abort(e); } catch (_) {} }
   })();
-  return new Response(readable, { status: 200, headers });
+  return new Response(readable, { status, headers });
 }
 async function serveFromR2(request, env, url) {
   let key = url.pathname.slice(1);
