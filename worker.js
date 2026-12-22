@@ -1069,7 +1069,10 @@ async function joinedFromR2(request, env, key) {
   // The piece sizes come from /offline-packs.json; files it doesn't list are found
   // by asking R2 for each piece, a few at a time, until one is missing.
   let sizes = ((await offlineInfo(env)).parts || new Map()).get(key);
-  if (!sizes || !sizes.length || sizes.some(n => !(n > 0))) {
+  // Every piece from .part000 up must be known; a file whose pieces start at .part001
+  // is split by its game's own loader, which asks for the pieces itself.
+  const complete = list => !!list && list.length > 0 && Array.from(list, n => n > 0).every(Boolean);
+  if (!complete(sizes)) {
     sizes = [];
     for (let base = 0; base < 1000; base += 8) {
       let heads;
@@ -1084,7 +1087,7 @@ async function joinedFromR2(request, env, key) {
       if (end >= 0) break;
     }
   }
-  if (!sizes.length || sizes.some(n => !(n > 0))) return null;
+  if (!complete(sizes)) return null;
   const total = sizes.reduce((a, b) => a + b, 0);
   const ext = (key.split(".").pop() || "").toLowerCase();
   const headers = new Headers({ "Content-Type": R2_TYPES[ext] || "application/octet-stream", "Cache-Control": "public, max-age=86400", "Accept-Ranges": "bytes" });
@@ -1104,7 +1107,10 @@ async function joinedFromR2(request, env, key) {
   headers.set("Content-Length", String(to - from + 1));
   const status = partial ? 206 : 200;
   if (request.method === "HEAD") return new Response(null, { status, headers });
-  const { readable, writable } = new TransformStream();
+  // A native stream: the bytes pass through without running JavaScript per chunk
+  // (a JavaScript TransformStream ran out of CPU time after about 100 MB).
+  const { readable, writable } = typeof FixedLengthStream === "function"
+    ? new FixedLengthStream(to - from + 1) : new TransformStream();
   (async () => {
     try {
       let at = 0;
