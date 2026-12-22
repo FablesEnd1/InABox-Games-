@@ -82,7 +82,7 @@
   function readJoy(joy, event) {
     if (event.reportId !== 0x30 || event.data.byteLength < 11) return;
     const d = event.data;
-    joy.reports++;
+    joy.reports++; joy.problem = "";
     joy.battery = d.getUint8(1) >> 5; // 0 empty to 4 full
     const r = d.getUint8(2), m = d.getUint8(3), l = d.getUint8(4);
     joy.state = {
@@ -110,9 +110,10 @@
   }
   async function lights() {
     const list = joyPads();
-    for (const [i, pad] of list.entries()) for (const joy of pad.joys) { try { await command(joy, 0x30, (1 << (i + 1)) - 1); } catch (_) {} }
+    for (const [i, pad] of list.entries()) for (const joy of pad.joys) { if (joy.light) { joy.light(i); continue; } try { await command(joy, 0x30, (1 << (i + 1)) - 1); } catch (_) {} }
   }
   function dropJoy(device) { const i = joys.findIndex(j => j.device === device); if (i >= 0) { joys.splice(i, 1); changed(); lights(); } }
+  function removeJoy(joy) { const i = joys.indexOf(joy); if (i >= 0) { joys.splice(i, 1); changed(); lights(); } }
   const blank = () => ({ buttons: Array(17).fill(0), axes: [0, 0, 0, 0] });
   function upright(left, right) {
     const p = blank(), b = p.buttons, L = left && left.state, R = right && right.state;
@@ -130,7 +131,7 @@
       Object.assign(p.buttons, { 0: s.left, 1: s.down, 2: s.up, 3: s.right, 9: s.minus, 10: s.ls, 16: s.capture });
     } else {
       p.axes[0] = s.right2[1]; p.axes[1] = s.right2[0];
-      Object.assign(p.buttons, { 0: s.A, 1: s.X, 2: s.B, 3: s.Y, 9: s.plus, 10: s.rs, 16: s.home });
+      Object.assign(p.buttons, { 0: s.A, 1: s.X, 2: s.B, 3: s.Y, 8: s.C, 9: s.plus, 10: s.rs, 16: s.home });
     }
     p.buttons[4] = s.SL; p.buttons[5] = s.SR;
     p.buttons[6] = joy.side === "left" ? s.L : s.R; p.buttons[7] = joy.side === "left" ? s.ZL : s.ZR;
@@ -159,7 +160,7 @@
     return id.replace(/\s*\(.*$/, "").trim() || "Controller";
   }
   // Controllers opened directly are also listed by the browser; don't count them twice.
-  const openedDirectly = id => { const name = padName(id); return joys.some(j => j.side === "pro" ? name === "Switch Pro Controller" : /Joy-Con/.test(name)); };
+  const openedDirectly = id => { const name = padName(id); return joys.some(j => j.gen !== 2 && j.side === "pro" ? name === "Switch Pro Controller" : /Joy-Con/.test(name) && j.gen !== 2); };
   function realPads() { try { return [...navigator.getGamepads()].filter(p => p && p.connected !== false); } catch (_) { return []; } }
   function fromLearned(pad, map) {
     const p = blank();
@@ -399,15 +400,17 @@
     parts.list = el("div", "ctl-list"); parts.list.setAttribute("aria-live", "polite");
     parts.status = el("p", "ctl-status"); parts.status.setAttribute("role", "status");
     parts.wizard = el("div", "ctl-wizard"); parts.wizard.hidden = true;
-    const connect = el("button", "", "Connect Joy-Cons"); connect.type = "button"; connect.addEventListener("click", askForJoys);
-    parts.connect = connect;
+    const connect = el("button", "", "Connect Switch 1 Joy-Cons"); connect.type = "button"; connect.addEventListener("click", askForJoys);
+    const two = window.InaboxJoycon2 && InaboxJoycon2.supported ? el("button", "", "Connect Switch 2 Joy-Cons") : null;
+    if (two) { two.type = "button"; two.addEventListener("click", () => askForJoys2(two)); }
     const steps = el("details", "ctl-help"); steps.append(el("summary", "", "How to connect"));
     const how = (title, lines) => { steps.append(el("strong", "", title)); const ol = el("ol"); lines.forEach(t => ol.append(el("li", "", t))); steps.append(ol); };
-    how("Joy-Cons", ["Take them off the Switch. On each one, hold the small round button on the rail until the lights run back and forth.", "Open Bluetooth settings on this computer, add a device, and pick Joy-Con (L). Do the same for Joy-Con (R).", "Come back here and press a button on them. If they don't show up, or act strangely, choose Connect Joy-Cons and pick one at a time."]);
+    how("Switch 2 Joy-Cons and Pro Controller 2", ["Don't pair them in Bluetooth settings. If they are already listed there, remove them, and turn off any Switch they belong to.", "Hold the small sync button on one until its lights run, then choose Connect Switch 2 Joy-Cons within a few seconds and pick it.", "Do the same for the other one. After closing this page you connect them again."]);
+    how("Switch 1 Joy-Cons", ["Take them off the Switch. On each one, hold the small round button on the rail until the lights run back and forth.", "Open Bluetooth settings on this computer, add a device, and pick Joy-Con (L). Do the same for Joy-Con (R).", "Come back here and press a button on them. If they don't show up, or act strangely, choose Connect Switch 1 Joy-Cons and pick one at a time."]);
     how("Xbox, PlayStation, Switch Pro and others", ["Plug it in with a cable, or pair it in this device's Bluetooth settings.", "Come back here and press any button on it."]);
     box.append(el("strong", "", "Your controllers"), parts.list, parts.wizard);
-    const row = el("div", "ctl-actions"); row.append(connect); box.append(row, parts.status, steps);
-    box.append(field("Two Joy-Cons are", choose([["pair", "One controller"], ["single", "Two players"]], S.joy, "Two Joy-Cons are", v => { S.joy = v; save(); lights(); changed(); }), "For two players, hold each one sideways. This works for Joy-Cons connected with the button above."));
+    const row = el("div", "ctl-actions"); row.append(connect); if (two) row.append(two); box.append(row, parts.status, steps);
+    box.append(field("Two Joy-Cons are", choose([["pair", "One controller"], ["single", "Two players"]], S.joy, "Two Joy-Cons are", v => { S.joy = v; save(); lights(); changed(); }), "For two players, hold each one sideways. This works for Joy-Cons connected with the buttons above."));
     const range = (label, key, min, max, step, show) => {
       const i = el("input"); i.type = "range"; i.min = min; i.max = max; i.step = step; i.value = S[key]; i.setAttribute("aria-label", label);
       const out = el("span", "ctl-out", show(S[key])), wrap = el("span", "ctl-range"); wrap.append(i, out);
@@ -417,7 +420,7 @@
     const pct = v => Math.round(v * 100) + "%";
     box.append(range("Ignore small stick movements", "dead", 0.1, 0.7, 0.05, pct), range("On-screen button size", "padSize", 0.7, 1.5, 0.05, pct), range("On-screen button strength", "padOpacity", 0.25, 1, 0.05, pct));
     box.append(el("p", "", "Which key each button presses is set per game: open a game and choose Controls. Changes here save by themselves. With a controller, hold B to go back."));
-    if (!hid) { connect.hidden = true; parts.status.textContent = "Joy-Cons can only be connected directly in Chrome or Edge on a computer. Here, pair them in Bluetooth settings and press a button."; }
+    if (!hid) { connect.hidden = true; parts.status.textContent = two ? "Switch 1 Joy-Cons: pair them in Bluetooth settings and press a button." : "Joy-Cons connect best in Chrome or Edge on a computer. Here, Switch 1 Joy-Cons may work after pairing them in Bluetooth settings; Switch 2 ones can't connect."; }
     drawList();
   }
   async function askForJoys() {
@@ -429,7 +432,17 @@
     S.joyDirect = true; save();
     for (const device of picked) await openJoy(device);
   }
-  function forget(pad) { pad.joys.slice().forEach(j => { const d = j.device; dropJoy(d); (async () => { try { await command(j, 0x03, 0x3f); } catch (_) {} try { await d.close(); } catch (_) {} try { if (d.forget) await d.forget(); } catch (_) {} })(); }); if (!joys.length) { S.joyDirect = false; save(); } }
+  async function askForJoys2(button) {
+    parts.status.textContent = ""; button.disabled = true;
+    try { await InaboxJoycon2.connect({ settle, changed, add: j => { joys.push(j); changed(); }, remove: removeJoy }); await lights(); }
+    catch (error) {
+      parts.status.textContent = error.name === "NotFoundError" ? "Nothing was picked. If the list was empty, turn on Bluetooth, hold the sync button until the lights run, and try again."
+        : error.stage === "connect" ? "Couldn't connect. Remove it from Bluetooth settings if it's listed there, turn off any Switch it belongs to, wait a minute, then hold sync and try again."
+        : error.stage ? "That connected, but it doesn't act like a Switch 2 controller. For original Joy-Cons use the Switch 1 button." : "Bluetooth is off or blocked in this browser.";
+    }
+    button.disabled = false;
+  }
+  function forget(pad) { pad.joys.slice().forEach(j => { if (j.close) { j.close(); removeJoy(j); return; } const d = j.device; dropJoy(d); (async () => { try { await command(j, 0x03, 0x3f); } catch (_) {} try { await d.close(); } catch (_) {} try { if (d.forget) await d.forget(); } catch (_) {} })(); }); if (!joys.some(j => j.gen !== 2)) { S.joyDirect = false; save(); } }
 
   let shown = "";
   function drawList() {
@@ -442,7 +455,7 @@
       top.append(el("strong", "", "Player " + (i + 1) + ": " + p.name));
       const battery = p.joys.map(j => j.battery).filter(v => v != null); if (battery.length) top.append(el("span", "ctl-out", Math.min(...battery) <= 1 ? "Battery low" : "Battery OK"));
       card.append(top);
-      const problem = p.joys.map(j => j.problem && !j.reports ? j.problem : "").find(Boolean);
+      const problem = p.joys.map(j => j.problem).find(Boolean);
       if (problem) card.append(el("p", "ctl-warn", problem));
       if (p.odd) card.append(el("p", "ctl-warn", "This browser doesn't know this controller's layout. Choose Set up buttons if they come out mixed up."));
       const view = el("div", "ctl-live"), sticks = [0, 1].map(() => { const s = el("i", "ctl-mini"); s.append(el("b")); view.append(s); return s.firstChild; });
@@ -462,7 +475,7 @@
       card.append(row); parts.list.append(card);
     });
   }
-  const signature = pads => pads.map(p => p.name + (p.virtual ? "v" : "") + p.joys.map(j => (j.reports ? "r" : "") + j.problem.length + (j.battery <= 1 ? "low" : "")).join()).join("|");
+  const signature = pads => pads.map(p => p.name + (p.virtual ? "v" : "") + p.joys.map(j => (j.reports ? "r" : "") + j.problem + (j.battery <= 1 ? "low" : "")).join()).join("|");
   function drawLive() {
     const pads = list();
     if (signature(pads) !== shown) { drawList(); return; }
