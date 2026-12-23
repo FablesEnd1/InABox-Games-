@@ -300,6 +300,31 @@ const CATALOG_CHANGING_METHODS = new Set([
 ]);
 let catalogCache = null;      // { body: string, savedAt: number }
 let catalogRefresh = null;    // in-flight refresh promise
+
+// Games from the first version of the library are still filed in the game list under
+// their page on the old website. That address is never sent to a browser: it is
+// replaced by GAME_ID_PREFIX on the way out and put back on the way in. The old
+// address isn't written here; it is read from the game list itself.
+const GAME_ID_PREFIX = "https://inaboxgames.local/library/";
+const OLD_ID_PREFIX = /https:\/\/sites\.google\.com\/[^"'\\\/\s]+\/[^"'\\\/\s]+\/games-a-z\//g;
+const SCRIPT_ACCOUNT = /(https:\/\/script\.google\.com)\/a\/macros\/[^"'\\\/\s]+\//g;
+let oldIdPrefix = "";
+function publicText(text) {
+  const found = String(text).match(OLD_ID_PREFIX);
+  if (found && !oldIdPrefix) oldIdPrefix = found[0];
+  return String(text).replace(OLD_ID_PREFIX, GAME_ID_PREFIX).replace(SCRIPT_ACCOUNT, "$1/macros/");
+}
+async function callWithRealIds(body, env) {
+  if (body.indexOf(GAME_ID_PREFIX) >= 0) {
+    if (!oldIdPrefix) { try { await refreshCatalog(env); } catch (_) {} }
+    if (!oldIdPrefix) return jsonResponse({ ok:false, error:"The game list could not be read. Please try again." }, 502);
+    body = body.split(GAME_ID_PREFIX).join(oldIdPrefix);
+  }
+  const response = await callAppsScript(body, env);
+  const headers = new Headers(response.headers);
+  headers.delete("Content-Length"); headers.delete("Content-Encoding");
+  return new Response(publicText(await response.text()), { status: response.status, headers });
+}
 let catalogGeneration = 0;    // bumps when an admin change clears the cache
 
 // The catalog lists every game's picture links twice (imageCandidates and
@@ -339,7 +364,8 @@ function simpleTitle(title) {
 const OWN_COPY = {
   rimworld: "/offline/over-50-mb/rimworld/",
   rainworld: "/offline/over-50-mb/rain-world/",
-  starbound: "/offline/over-50-mb/starbound/"
+  starbound: "/offline/over-50-mb/starbound/",
+  escaperoad: "/offline/over-50-mb/escape-road/"
 };
 function useOwnCopy(game) {
   const path = game && OWN_COPY[simpleTitle(game.title)];
@@ -390,7 +416,7 @@ function refreshCatalog(env) {
   const generation = catalogGeneration;
   catalogRefresh = callAppsScript(JSON.stringify({ method: "getGames", args: [] }), env)
     .then(async response => {
-      let text = await response.text();
+      let text = publicText(await response.text());
       let ok = false;
       try {
         const data = JSON.parse(text);
@@ -475,7 +501,7 @@ async function handleApi(request, env, ctx) {
         const cached = fresh ? null : await caches.default.match(key);
         if (cached) { const text = await cached.text(); embedCache.set(gameUrl, { body:text, at:Date.now(), generation:catalogGeneration }); return embedResponse(text, "edge"); }
       } catch (_) {}
-      const response = await callAppsScript(JSON.stringify({ method:"getGameEmbed", args:[gameUrl] }), env);
+      const response = await callWithRealIds(JSON.stringify({ method:"getGameEmbed", args:[gameUrl] }), env);
       const text = await response.text();
       let good = false;
       try { const data = JSON.parse(text); good = response.status === 200 && data && data.ok !== false && !data.error; } catch (_) {}
@@ -499,7 +525,7 @@ async function handleApi(request, env, ctx) {
       }
     } catch (_) {}
   }
-  let response = await callAppsScript(sendBody, env);
+  let response = await callWithRealIds(sendBody, env);
   if (CATALOG_CHANGING_METHODS.has(method) && response.status === 200) {
     catalogGeneration++;
     catalogCache = null;

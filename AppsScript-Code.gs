@@ -1,9 +1,9 @@
 
-const SITE_URL =
-  "https://sites.google.com/sd215.net/iliveinaboxgames/games-a-z";
+// Only for the import from the old website (refreshGameCatalogFromSource_): put its
+// address in Project Settings -> Script Properties as OLD_SITE_URL. Not needed otherwise.
+const SITE_URL = String(PropertiesService.getScriptProperties().getProperty("OLD_SITE_URL") || "").replace(/\/+$/, "");
 
-const SITE_PREFIX =
-  "https://sites.google.com/sd215.net/iliveinaboxgames/games-a-z/";
+const SITE_PREFIX = SITE_URL + "/";
 
 const CACHE_SECONDS = 21600;
 const SAVED_ARTWORK_FILE = "InABoxGames_ArtworkCache_v1.json";
@@ -675,6 +675,7 @@ function refreshGameCatalogFromSource_() {
 }
 
 function buildGameCatalogFromGoogleSites_() {
+  if (!SITE_URL) throw new Error("Set OLD_SITE_URL in Script Properties to import from the old website.");
   const response = UrlFetchApp.fetch(SITE_URL, {
     followRedirects: true, muteHttpExceptions: true,
     headers: { "User-Agent": "Mozilla/5.0" }
@@ -684,7 +685,7 @@ function buildGameCatalogFromGoogleSites_() {
   }
   const html = response.getContentText();
   const found = new Map();
-  const pattern = /href\s*=\s*["']([^"'#?]*\/iliveinaboxgames\/games-a-z\/[^"'#?]*)["']/gi;
+  const pattern = /href\s*=\s*["']([^"'#?]*\/games-a-z\/[^"'#?]*)["']/gi;
   let match;
   while ((match = pattern.exec(html)) !== null) {
     let url = match[1].replace(/&amp;/g, "&");
@@ -3156,7 +3157,7 @@ function normalizeArtworkGameUrl_(gameUrl) {
   // Older games use their Google Sites page URL. Games created in the admin
   // panel use this stable internal key, so both formats must be accepted by
   // every shared-artwork operation (upload, paste, switch, and search).
-  const isLegacyGame = /^https:\/\/sites\.google\.com\/sd215\.net\/iliveinaboxgames\/games-a-z\//i.test(value);
+  const isLegacyGame = /^https:\/\/sites\.google\.com\/[^\/]+\/[^\/]+\/games-a-z\//i.test(value);
   const isManualGame = /^https:\/\/inaboxgames\.local\/manual\/[a-z0-9-]+\/?$/i.test(value);
   if (!isLegacyGame && !isManualGame) throw new Error("Invalid game URL.");
   return value.replace(/\/+$/, "");

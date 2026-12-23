@@ -44,12 +44,28 @@
     if (records[key]) return Promise.resolve(records[key]);
     return openStore().then(function (db) {
       return new Promise(function (resolve, reject) {
-        var req = db.transaction("saves", "readonly").objectStore("saves").get(key);
-        req.onsuccess = function () {
-          if (!records[key]) records[key] = req.result || { ls: null, idb: null };
+        var store = db.transaction("saves", "readonly").objectStore("saves");
+        var req = store.get(key);
+        function found(rec) {
+          if (!records[key]) records[key] = rec || { ls: null, idb: null };
           resolve(records[key]);
-        };
+        }
         req.onerror = function () { reject(req.error); };
+        req.onsuccess = function () {
+          var id = /^game:https:\/\/inaboxgames\.local\/library\/(.+)$/.exec(key);
+          if (req.result || !id) return found(req.result);
+          // Saved before games got their new address: find it by the last part of the old one.
+          var names = store.getAllKeys();
+          names.onerror = function () { found(null); };
+          names.onsuccess = function () {
+            var end = "/games-a-z/" + id[1];
+            var old = names.result.filter(function (k) { return typeof k === "string" && k.slice(0, 13) === "game:https://" && k.slice(-end.length) === end; })[0];
+            if (!old) return found(null);
+            var again = store.get(old);
+            again.onerror = function () { found(null); };
+            again.onsuccess = function () { found(again.result); };
+          };
+        };
       });
     });
   }

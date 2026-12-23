@@ -37,7 +37,7 @@ export default {
  },
  "abandoned": {
   "title": "Abandoned",
-  "url": "https://script.google.com/a/macros/sd215.net/s/AKfycby6NyBKr5sGwJ5lGXSwGEq6DlpfC794H6eMj8ymQmt7T5l8_4Tk9yIXJhwNjzoifKIx/exec",
+  "url": "https://script.google.com/macros/s/AKfycby6NyBKr5sGwJ5lGXSwGEq6DlpfC794H6eMj8ymQmt7T5l8_4Tk9yIXJhwNjzoifKIx/exec",
   "mode": "code"
  },
  "after-the-fall": {
@@ -47,12 +47,12 @@ export default {
  },
  "age-of-war": {
   "title": "Age Of War",
-  "url": "https://script.google.com/a/macros/sd215.net/s/AKfycby2JlS7zrXUMn8a63H8TXhROmx6rrUrwjDAIGXeNrfRaoihzYLALwKC7MDq7fuzxWIoCw/exec",
+  "url": "https://script.google.com/macros/s/AKfycby2JlS7zrXUMn8a63H8TXhROmx6rrUrwjDAIGXeNrfRaoihzYLALwKC7MDq7fuzxWIoCw/exec",
   "mode": "code"
  },
  "age-of-war-2": {
   "title": "Age Of War 2",
-  "url": "https://script.google.com/a/macros/sd215.net/s/AKfycby-iGW7nI13rNOfHdtQvt2g3ik1HWzcZyr0US6sz_OeR2eN0flkKMyKjvvXVPs49WKE/exec",
+  "url": "https://script.google.com/macros/s/AKfycby-iGW7nI13rNOfHdtQvt2g3ik1HWzcZyr0US6sz_OeR2eN0flkKMyKjvvXVPs49WKE/exec",
   "mode": "code"
  },
  "alien-hominid": {
@@ -62,7 +62,7 @@ export default {
  },
  "angry-birds": {
   "title": "Angry Birds",
-  "url": "https://script.google.com/a/macros/sd215.net/s/AKfycby30nrhMSPeJyfgpPQfLsVVhOxjjyErkIsQtoYAzPkRYenYcSBpVyMcOwXy_flMCjFm/exec",
+  "url": "https://script.google.com/macros/s/AKfycby30nrhMSPeJyfgpPQfLsVVhOxjjyErkIsQtoYAzPkRYenYcSBpVyMcOwXy_flMCjFm/exec",
   "mode": "code"
  },
  "apes-vs-helium": {
@@ -451,7 +451,7 @@ export default {
  },
  "janissary-battles": {
   "title": "Janissary Battles",
-  "url": "https://script.google.com/a/macros/sd215.net/s/AKfycbxkgWTq7Z09MjU-FAC4srFy_tKhjd6By65M0vg7F59C5kr1fRJv296XrLOE5FB8sDBfbw/exec",
+  "url": "https://script.google.com/macros/s/AKfycbxkgWTq7Z09MjU-FAC4srFy_tKhjd6By65M0vg7F59C5kr1fRJv296XrLOE5FB8sDBfbw/exec",
   "mode": "code"
  },
  "jelly-truck": {
@@ -641,22 +641,22 @@ export default {
  },
  "riddle-school-year-1": {
   "title": "Riddle School Year 1",
-  "url": "https://script.google.com/a/macros/sd215.net/s/AKfycbxQeDhASmelte1oY_NJpEsnw1PIjziUOztZmK25TjhVLylqu_VCDT5kJKfSc7pZTuTU/exec",
+  "url": "https://script.google.com/macros/s/AKfycbxQeDhASmelte1oY_NJpEsnw1PIjziUOztZmK25TjhVLylqu_VCDT5kJKfSc7pZTuTU/exec",
   "mode": "code"
  },
  "riddle-school-year-2": {
   "title": "Riddle School Year 2",
-  "url": "https://script.google.com/a/macros/sd215.net/s/AKfycbxQbZi8_LzPQRe8ZIRnRnb-e-FkStpvHYKLyXzQC5CsdFQc8Es4zp8XakyTRUrQRx1V/exec",
+  "url": "https://script.google.com/macros/s/AKfycbxQbZi8_LzPQRe8ZIRnRnb-e-FkStpvHYKLyXzQC5CsdFQc8Es4zp8XakyTRUrQRx1V/exec",
   "mode": "code"
  },
  "riddle-school-3": {
   "title": "Riddle School Year 3",
-  "url": "https://script.google.com/a/macros/sd215.net/s/AKfycbyqcEj3msv9KxPJ_ujCdvjX0Iu1_b-q1X6AzemGus8diKjtQr1FF14H8GO1dlUm-Sk22w/exec",
+  "url": "https://script.google.com/macros/s/AKfycbyqcEj3msv9KxPJ_ujCdvjX0Iu1_b-q1X6AzemGus8diKjtQr1FF14H8GO1dlUm-Sk22w/exec",
   "mode": "code"
  },
  "riddle-school-year-5": {
   "title": "Riddle School Year 5",
-  "url": "https://script.google.com/a/macros/sd215.net/s/AKfycbzaiTqZUl_1QkCITqvgXyd6q394uwmDLrwXyeU5jizgelskTLy5bHja3yMNC9aeIAUZZg/exec",
+  "url": "https://script.google.com/macros/s/AKfycbzaiTqZUl_1QkCITqvgXyd6q394uwmDLrwXyeU5jizgelskTLy5bHja3yMNC9aeIAUZZg/exec",
   "mode": "code"
  },
  "rooftop-snipers": {
@@ -736,7 +736,7 @@ export default {
  },
  "stick-archers": {
   "title": "Stick Archers",
-  "url": "https://script.google.com/a/macros/sd215.net/s/AKfycbyeS0KMc5hv54TcVBgAh-bExO1c_itGoG-Mv93cqBA75fEBVG7_P1aydWFGD8Dpqgp46g/exec",
+  "url": "https://script.google.com/macros/s/AKfycbyeS0KMc5hv54TcVBgAh-bExO1c_itGoG-Mv93cqBA75fEBVG7_P1aydWFGD8Dpqgp46g/exec",
   "mode": "code"
  },
  "stick-fight-the-game": {

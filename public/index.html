@@ -2318,6 +2318,12 @@
     let selectedCategory = "all";
     const favoriteStorageKey = "inabox_favorite_games_v1";
     let favoriteGameUrls = new Set();
+    // Older visits stored games under the address of the old website; they now use a
+    // neutral one. Anything saved in this browser is converted before it is read.
+    const newGameId = value => String(value).replace(/https:\/\/sites\.google\.com\/[^"'\\\/\s]+\/[^"'\\\/\s]+\/games-a-z\//g, "https://inaboxgames.local/library/");
+    ["inabox_favorite_games_v1", "inabox_random_history_v1", "inabox_saves_moved_to_native_v1"].forEach(key => {
+      try { const old = localStorage.getItem(key); if (old && newGameId(old) !== old) localStorage.setItem(key, newGameId(old)); } catch (_) {}
+    });
     try { favoriteGameUrls = new Set(JSON.parse(localStorage.getItem(favoriteStorageKey) || "[]")); } catch (_) {}
     const openingPageKey = "inabox_default_opening_page_v1";
     function getOpeningPagePref() {
@@ -5451,6 +5457,7 @@
       if (json === shownCatalogJson) return;
       shownCatalogJson = json;
       allGames = Array.isArray(games) ? games : [];
+      allGames.forEach(game => { if (game && game.url) game.url = newGameId(game.url); }); // a list saved before the change
       allGames.forEach((game, index) => { if (game._originalOrder == null) game._originalOrder = index; });
       if (Object.keys(offlineState()).length) setTimeout(saveOfflineMap, 0);
 
